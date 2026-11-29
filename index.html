@@ -14,6 +14,8 @@
   <meta name="robots" content="index, follow">
   <meta name="description" data-i18n="metaDesc" content="ethics.click — freelancer independente. Hacking ético, OSINT, forense digital e segurança operacional: formação e soluções.">
   <title data-i18n="siteTitle">ethics.click — Cibersegurança &amp; Privacidade</title>
+  <!-- rss -->
+  <link rel="alternate" type="application/rss+xml" title="ethics.click — Blogue" href="/rss.xml">
   <!-- Favicon embutido (data URI, sem pedido externo) -->
   <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%233f9e80'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='11'%20fill='%23fcfbf9'/%3E%3C/svg%3E">
@@ -88,20 +90,24 @@
     <section id="about">
       <h2 data-i18n="aboutTitle">Sobre</h2>
       <div class="about-layout">
+
         <div class="about-photo" id="photoWrap">
           <!-- A foto troca sozinha: modo claro usa PERFIL.light, modo escuro usa PERFIL.dark.
-               Pode ser ficheiro local (ex.: "perfil.webp") ou base64.
-               Se falhar a carga, o JS mostra automaticamente a silhueta abaixo. -->
-          <img id="profilePhoto" alt="Fotografia de perfil"
-                src="perfil.webp"
-                data-fallback="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20200'%3E%3Crect%20width='200'%20height='200'%20fill='%233f9e80'/%3E%3Ccircle%20cx='100'%20cy='76'%20r='36'%20fill='%23fcfbf9'/%3E%3Cpath%20d='M38%20172a62%2062%200%200%201%20124%200'%20fill='%23fcfbf9'/%3E%3C/svg%3E">
-        </div>
+               Se falhar a carga, o JS mostra automaticamente a silhueta (data-fallback).
+               As camadas .glitch-layer são preenchidas pelo JS (setGlitchImage). -->
+          <img id="profilePhoto" alt="Fotografia de perfil" src="perfil.webp"
+               data-fallback="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20200'%3E%3Crect%20width='200'%20height='200'%20fill='%233f9e80'/%3E%3Ccircle%20cx='100'%20cy='76'%20r='36'%20fill='%23fcfbf9'/%3E%3Cpath%20d='M38%20172a62%2062%200%200%201%20124%200'%20fill='%23fcfbf9'/%3E%3C/svg%3E">
+          <span class="glitch-layer" aria-hidden="true"></span>
+          <span class="glitch-layer" aria-hidden="true"></span>
+        </div><!-- /about-photo -->
+
         <div class="about-texts">
           <p class="about-text" data-i18n="aboutP1">Sou freelancer independente por trás da ethics.click. Trabalho em cibersegurança, hacking ético, OSINT avançado, forense digital e segurança operacional — construindo e ensinando soluções práticas que protegem pessoas e os seus dados.</p>
           <p class="about-text" data-i18n="aboutP2">Acredito na segurança, privacidade e liberdade através da colaboração e da educação — e no Software Livre/Open Source (FLOSS) como fundação para a transparência e a segurança orientada pela comunidade.</p>
           <p class="about-text" data-i18n="aboutP3">Para lá do trabalho, a vida divide-se entre muitas atividades — profissionais e de lazer. É desse equilíbrio que nasce a minha forma de trabalhar: prática, direta e centrada nas pessoas — em como usam a tecnologia e em qual escolhem usar.</p>
-        </div>
-      </div>
+        </div><!-- /about-texts -->
+
+      </div><!-- /about-layout -->
     </section>
 
     <!-- Blogue -->
@@ -602,7 +608,16 @@
 
   <footer>
     <p><span data-i18n="footerNote">sem cookies, sem rastreio, sem JavaScript além de um seletor de tema e idioma.</span>
-       © <span id="year">2026</span> <span data-i18n="brand">ethics.click</span></p>
+       © <span id="year">2027</span> <span data-i18n="brand">ethics.click</span>
+    </p>
+     <!-- Feed RSS -->
+  <a class="rss-link" href="/rss.xml" type="application/rss+xml" title="ethics.click — Blogue (RSS)">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+      <path d="M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7V4zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7v-3zm2.5 6.5A2.5 2.5 0 0 1 9 19H6.5A2.5 2.5 0 0 1 4 16.5V14h.5a2.5 2.5 0 0 1 2 1z" fill="currentColor"/>
+      <circle cx="6.2" cy="17.8" r="2.2" fill="currentColor"/>
+    </svg>
+    <span>RSS</span>
+  </a>
   </footer>
 
 <script src="app.js"></script>
