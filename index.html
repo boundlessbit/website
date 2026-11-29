@@ -2,13 +2,8 @@
 <html lang="pt-PT" data-theme="auto">
 <head>
   <meta charset="utf-8">
-  <!-- CSP sem 'unsafe-inline': todo o CSS/JS vive em ficheiros externos
-       (estilos.css / app.js), autorizados via 'self'.
-       NOTA: frame-ancestors e HSTS exigem cabeçalhos HTTP — configurar
-       no servidor (Nginx/Apache/Netlify/_headers). Esta meta é a rede
-       de segurança para quem alojar o ficheiro sem acesso ao servidor. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="index, follow">
@@ -30,6 +25,7 @@
       <a href="#services" data-i18n="navServices">Serviços</a>
       <a href="#about" data-i18n="navAbout">Sobre</a>
       <a href="#blog" data-i18n="navBlog">Blogue</a>
+      <a href="#tools" data-i18n="navTools">Ferramentas</a>
       <a href="#contact" data-i18n="navContact">Contacto</a>
     </nav>
     <div class="header-right">
@@ -119,6 +115,69 @@
         <button class="slider-btn" id="blogNext" type="button" data-i18n-aria="nextLabel" aria-label="Artigo seguinte">›</button>
       </div>
     </section>
+
+    <!-- ================= Ferramentas ================= -->
+<section id="tools">
+  <h2 data-i18n="toolsTitle">Ferramentas</h2>
+  <p class="intro-note" data-i18n="toolsIntro"></p>
+
+  <div class="tools-grid">
+    <a class="tool-card" href="https://signal.org/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/signal.svg" alt="Signal" width="48" height="48" loading="lazy">
+      <span class="tool-name">Signal</span>
+      <span class="tool-desc" data-i18n="toolSignalDesc"></span>
+    </a>
+    <a class="tool-card" href="https://molly.im/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/molly.svg" alt="Molly" width="48" height="48" loading="lazy">
+      <span class="tool-name">Molly</span>
+      <span class="tool-desc" data-i18n="toolMollyDesc"></span>
+    </a>
+    <a class="tool-card" href="https://grapheneos.org/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/grapheneos.svg" alt="GrapheneOS" width="48" height="48" loading="lazy">
+      <span class="tool-name">GrapheneOS</span>
+      <span class="tool-desc" data-i18n="toolGrapheneDesc"></span>
+    </a>
+    <a class="tool-card" href="https://tuta.com/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/tuta.svg" alt="Tuta" width="48" height="48" loading="lazy">
+      <span class="tool-name">Tuta</span>
+      <span class="tool-desc" data-i18n="toolTutaDesc"></span>
+    </a>
+    <a class="tool-card" href="https://www.qubes-os.org/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/qubes.svg" alt="Qubes OS" width="48" height="48" loading="lazy">
+      <span class="tool-name">Qubes OS</span>
+      <span class="tool-desc" data-i18n="toolQubesDesc"></span>
+    </a>
+    <a class="tool-card" href="https://mullvad.net/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/mullvad.svg" alt="Mullvad VPN" width="48" height="48" loading="lazy">
+      <span class="tool-name">Mullvad</span>
+      <span class="tool-desc" data-i18n="toolMullvadDesc"></span>
+    </a>
+    <a class="tool-card" href="https://www.torproject.org/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/tor.svg" alt="Tor Project" width="48" height="48" loading="lazy">
+      <span class="tool-name">Tor</span>
+      <span class="tool-desc" data-i18n="toolTorDesc"></span>
+    </a>
+    <a class="tool-card" href="https://www.keepassdx.com/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/keepassdx.svg" alt="KeePassDX" width="48" height="48" loading="lazy">
+      <span class="tool-name">KeePassDX</span>
+      <span class="tool-desc" data-i18n="toolKeePassDXDesc"></span>
+    </a>
+    <a class="tool-card" href="https://keepassxc.org/" target="_blank" rel="noopener noreferrer">
+      <img src="imagens/logos/keepassxc.svg" alt="KeePassXC" width="48" height="48" loading="lazy">
+      <span class="tool-name">KeePassXC</span>
+      <span class="tool-desc" data-i18n="toolKeePassXCDesc"></span>
+    </a>
+  </div>
+</section>
+<section>
+  <!-- Jogo Zero → Hero -->
+  <div class="play-wrap">
+    <button type="button" class="cta" id="playBtn" data-i18n="playCta">▶ Testa os teus conhecimentos</button>
+    <br>
+    <br>
+    <p class="play-hint" data-i18n="playHint"></p>
+  </div>
+</section>
 
     <!-- Contacto -->
     <section id="contact">
