@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero → Hero · Digital Hygiene Game</title>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<div class="terminal">
+  <div class="term-bar">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="term-title">zero2hero@ethics.click — randomized digital hygiene trainer</span>
+  </div>
+  <div class="term-body">
+
+    <section id="intro">
+      <h1>&gt; ZERO → HERO_</h1>
+      <div class="intro">
+        <p>A <strong>never-the-same</strong> challenge on digital hygiene, privacy, security, freedom and FLOSS. Question order, answer order and difficulty mix are reshuffled every run — many answers look right, but only one <em>really</em> is. Read carefully.</p>
+        <p>You draw <strong>20 random questions</strong> from a growing vault, earn XP scaled by difficulty, stack streak bonuses, and climb from <strong>Lost Sheep</strong> to <strong>Digital Hero</strong>. Every answer explains <em>why</em>.</p>
+        <p class="tagline">"Without privacy, there is no freedom; without freedom, there is no security worth having."</p>
+      </div>
+      <button class="btn-primary" id="btnStart">▶ Draw your mission</button>
+    </section>
+
+    <section id="game" class="hidden">
+      <div class="hud">
+        <span class="rank" id="rankLabel"></span>
+        <span class="streak" id="streakLabel"></span>
+        <span class="xp" id="xpLabel"></span>
+      </div>
+      <div class="progress"><div id="xpBar"></div></div>
+      <div class="q-meta" id="qMeta"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="answers" id="answers"></div>
+      <div class="explain" id="explain"></div>
+      <button class="btn-primary next-btn" id="nextBtn">Next ▶</button>
+    </section>
+
+    <section id="final" class="hidden">
+      <div class="badge" id="finalBadge"></div>
+      <div class="final-rank" id="finalRank"></div>
+      <div class="final-score" id="finalScore"></div>
+      <div class="tips">
+        <strong>Your hero checklist — apply it today:</strong>
+        <ul id="finalTips"></ul>
+      </div>
+      <button class="btn-primary" id="btnRestart">↻ Run a fresh mission</button>
+      <p class="credit">Built for <a href="https://ethics.click/">ethics.click</a> · security, privacy &amp; freedom through education</p>
+    </section>
+
+  </div>
+</div>
+<script src="game.js" defer></script>
+</body>
+</html>
