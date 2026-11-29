@@ -132,12 +132,13 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 /* O círculo estica-se à altura do bloco de texto e é sempre perfeito
    (largura = altura, garantida pelo aspect-ratio) */
 .about-photo {
+  position: relative;             /* referência para as camadas de glitch */
   align-self: stretch;
   width: auto; height: auto;
   aspect-ratio: 1 / 1;
   max-width: 20rem;
   border-radius: 50%;
-  overflow: hidden;
+  overflow: hidden;               /* recorta também as camadas de glitch */
   border: 3px solid var(--accent);
   box-shadow: var(--shadow-md);
   -webkit-user-select: none; user-select: none;
@@ -249,6 +250,38 @@ a.cta:hover, button.cta:hover { text-decoration: none; filter: brightness(1.08);
 .pros li::before { content: "✓ "; color: var(--accent); }
 .cons li::before { content: "✗ "; color: var(--muted); }
 
+/* ---- Modal Signal (desktop) ---- */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0, 0, 0, .5);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.modal-box {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 2rem 2.5rem 1.5rem;
+  text-align: center;
+  max-width: 20rem;
+}
+.modal-close {
+  position: absolute; top: .6rem; right: .6rem;
+  font: inherit; cursor: pointer;
+  background: none; border: none; color: var(--muted);
+  font-size: 1.1rem; line-height: 1;
+}
+.modal-close:hover { color: var(--accent); }
+.modal-box img {
+  display: block; margin: 0 auto 1rem;
+  width: 220px; height: 220px; object-fit: contain;
+  border-radius: 8px; background: #fff; padding: .5rem;
+}
+.modal-hint { color: var(--muted); font-size: .85rem; margin-bottom: .6rem; }
+.modal-link { font-weight: 600; word-break: break-all; }
+
 /* Utilitários — substituem os antigos atributos style="" inline */
 .intro-note { margin-bottom: 1.5rem; }
 .quote-wrap { width: 50%; margin-inline: auto; text-align: center; }
@@ -258,6 +291,19 @@ footer {
   padding: 1.5rem; text-align: center;
   color: var(--muted); font-size: .85rem;
 }
+
+/* Link RSS no rodapé */
+.rss-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .8rem;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 600;
+}
+.rss-link svg { display: block; }
+.rss-link:hover { color: var(--accent); text-decoration: none; }
 
 /* ---- Impressão: a foto sai pixelizada ----------------------------------- */
 @media print {
@@ -335,11 +381,13 @@ footer {
 }
 
 .post-article ol {
-  padding: 1.1rem 1.4rem;
+  padding: 1.5rem 2.5rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
+.post-article ol li { padding-left: .35rem; }
+
 .post-article ol li::marker {
   color: var(--accent);
   font-weight: 700;
@@ -353,7 +401,7 @@ footer {
 .post-meta { color: var(--muted); font-size: .9rem; margin-bottom: 2.2rem; }
 .post-article h2 { font-size: 1.3rem; margin: 2.2rem 0 .7rem; letter-spacing: -.01em; }
 .post-article p { margin-bottom: 1.1rem; }
-.post-article ol, .post-article ul { margin: 0 0 1.1rem 1.4rem; }
+.post-article ul { margin: 0 0 1.1rem 1.4rem; }
 .post-article li { margin-bottom: .4rem; }
 .post-article em.q { color: var(--muted); }
 .post-article strong { color: var(--text); }
@@ -375,4 +423,70 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 
 @media print {
   .post-view[hidden] { display: none; }
+}
+
+/* ---- Glitch na foto de perfil (contínuo, com cortes aleatórios) ---------
+   A camada 1 mostra a foto do tema (preenchida pelo JS, app.js).
+   A camada 2 mostra o NEGATIVO, direto no CSS — funciona mesmo sem JS.
+   O glitch corre sempre, à velocidade "normal"; o JS (randomGlitchLoop)
+   corta-o de vez em quando durante 0,4–2,5 s (classe .glitch-off),
+   como um sinal de TV a falhar.                                          */
+.glitch-layer {
+  --shift: 5px;                       /* amplitude horizontal do glitch */
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  background-image: none;             /* camada 1: preenchida via JS */
+  pointer-events: none;               /* não interfere com a proteção da foto */
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform, clip-path;  /* animação promovida a GPU */
+}
+
+/* Camada 2 = negativo, fixo no CSS (à prova de falhas de JS) */
+.glitch-layer:nth-of-type(2) {
+  background-image: url("perfil-inv.webp");
+}
+
+.glitch-layer:nth-of-type(1) { animation: glitch-anim 4s infinite linear alternate; }
+.glitch-layer:nth-of-type(2) { animation: glitch-anim-2 5s infinite linear alternate; }
+
+/* Reage mais depressa quando o rato passa por cima */
+.about-photo:hover .glitch-layer:nth-of-type(1) { animation-duration: 1s; }
+.about-photo:hover .glitch-layer:nth-of-type(2) { animation-duration: .7s; }
+
+/* Corte aleatório disparado por JS: as camadas desaparecem por instantes */
+.about-photo.glitch-off .glitch-layer { visibility: hidden; }
+
+@keyframes glitch-anim {
+  0%   { clip-path: inset(80% 0 0 0);   transform: translate(calc(var(--shift) * -1)); opacity: .8; }
+  10%  { clip-path: inset(10% 0 85% 0); transform: translate(var(--shift)); }
+  20%  { clip-path: inset(30% 0 25% 0); transform: translate(calc(var(--shift) * -1)); }
+  30%  { clip-path: inset(15% 0 65% 0); transform: translate(var(--shift)); }
+  40%  { clip-path: inset(60% 0 15% 0); transform: translate(var(--shift)); }
+  50%  { clip-path: inset(10% 0 85% 0); transform: translate(calc(var(--shift) * -1)); }
+  60%  { clip-path: inset(40% 0 43% 0); transform: translate(var(--shift)); }
+  70%  { clip-path: inset(33% 0 33% 0); transform: translate(calc(var(--shift) * -1)); }
+  80%  { clip-path: inset(66% 0 20% 0); transform: translate(var(--shift)); }
+  90%  { clip-path: inset(20% 0 60% 0); transform: translate(calc(var(--shift) * -1)); }
+  100% { clip-path: inset(60% 0 20% 0); transform: translate(var(--shift)); opacity: .8; }
+}
+
+@keyframes glitch-anim-2 {
+  0%   { clip-path: inset(40% 0 60% 0); transform: translate(calc(var(--shift) * -1)); opacity: .6; }
+  20%  { clip-path: inset(60% 0 20% 0); transform: translate(var(--shift)); }
+  40%  { clip-path: inset(25% 0 75% 0); transform: translate(calc(var(--shift) * -1)); }
+  60%  { clip-path: inset(10% 0 60% 0); transform: translate(var(--shift)); }
+  80%  { clip-path: inset(80% 0 15% 0); transform: translate(calc(var(--shift) * -1)); }
+  100% { clip-path: inset(50% 0 30% 0); transform: translate(var(--shift)); opacity: .6; }
+}
+
+/* Acessibilidade e impressão: sem movimento, sem glitch */
+@media (prefers-reduced-motion: reduce) {
+  .glitch-layer { animation: none !important; display: none !important; }
+}
+@media print {
+  .glitch-layer { display: none !important; }
 }
