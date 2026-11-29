@@ -9,14 +9,31 @@ const CONTACT = {
   phonePretty: "+351 9XX XXX XXX"
 };
 
-/* ---- Fotos de perfil (edite aqui) ----------------------------------------
-   A foto do "Sobre" troca automaticamente com o tema:
-   light → usado em modo claro | dark → usado em modo escuro.
-   Pode ser um ficheiro junto ao HTML ou base64.                            */
+/* ---- QR code do Signal (apenas desktop) ----------------------------------
+   Guarde a imagem do seu QR code como "signal-qr.png" junto ao index.html.
+   No Signal: Definições → Imagem de perfil → QR code (o do seu username)  */
+const SIGNAL_QR = "signal-qr.png";
+
+/* Desktop = ecrã acima do breakpoint do CSS (720px) + rato/trackpad.
+   Em telemóvel mantém-se o comportamento atual (abre o link do Signal).  */
+const isDesktop = matchMedia("(min-width: 721px) and (pointer: fine)");
+
+/* ---- Fotos de perfil ------------------------------------------------------
+   A camada 1 do glitch usa a foto do tema (abaixo).
+   A camada 2 (negativo) vive no CSS — ver estilos.css — e não precisa de JS. */
 const PERFIL = {
   light: "perfil.webp",
   dark: "perfil-dark.webp"
 };
+
+/* ---- Tema ---------------------------------------------------------------- */
+const mqDark = matchMedia("(prefers-color-scheme: dark)");
+
+/* Tema efetivamente visível: o escolhido, ou o do sistema se estiver em "auto" */
+function effectiveDark() {
+  const t = document.documentElement.dataset.theme || "auto";
+  return t === "dark" || (t === "auto" && mqDark.matches);
+}
 
 /* ---- Blogue --------------------------------------------------------------
    Edite só este array para gerir os artigos: cada entrada cria um card
@@ -76,7 +93,7 @@ const I18N = {
     post3Title: "FLOSS: segurança orientada pela comunidade",
     post3Excerpt: "Porque o software livre e open source é a base da transparência — e porque a auditoria coletiva vale mais do que qualquer promessa fechada.",
     post4Title: "Extreme Privacy: as 20 ações essenciais",
-    post4Excerpt: "O manual que o ex-investigador do FBI entregava a novos clientes: 20 ações concretas, em seis fases, para tornar a sua vida online radicalamente mais difícil de rastrear — e o essencial que qualquer pessoa pode começar hoje.",
+    post4Excerpt: "O manual que o ex-investigador do FBI entregava a novos clientes: 20 ações concretas, em seis fases, para tornar a sua vida online radicalmente mais difícil de rastrear — e o essencial que qualquer pessoa pode começar hoje.",
     contactTitle: "Contacto",
     contactIntro: "Um clique abre a conversa diretamente — e o contacto fica visível no cartão para poder guardá-lo ou copiá-lo.",
     cmEmailTitle: "Email",
@@ -177,7 +194,7 @@ const I18N = {
     cmPhoneCon1: "Calls and SMS are not encrypted",
     cmPhoneCon2: "Exposes the number and is subject to network interception",
     quote: "Without privacy, there is no freedom; without freedom, there is no security worth having.",
-    footerNote: "No cookies, no tracking, no JavaScript beyond a theme and language toggle."
+    footerNote: "no cookies, no tracking, no JavaScript beyond a theme and language toggle."
   }
 };
 
@@ -266,15 +283,6 @@ function setLang(lang, persist = true) {
   if (persist) localStorage.setItem("lang", currentLang);
 }
 
-/* ---- Tema ---------------------------------------------------------------- */
-const mqDark = matchMedia("(prefers-color-scheme: dark)");
-
-/* Tema efetivamente visível: o escolhido, ou o do sistema se estiver em "auto" */
-function effectiveDark() {
-  const t = document.documentElement.dataset.theme || "auto";
-  return t === "dark" || (t === "auto" && mqDark.matches);
-}
-
 function cycleTheme() {
   const order = ["auto", "dark", "light"];
   const current = document.documentElement.dataset.theme || "auto";
@@ -282,7 +290,7 @@ function cycleTheme() {
   const nextTheme = order[(idx + 1) % order.length];
   document.documentElement.dataset.theme = nextTheme;
   localStorage.setItem("theme", nextTheme);
-  applyPhotoForTheme(); // a foto acompanha o novo tema
+  applyPhotoForTheme(); // a foto (e a camada 1 do glitch) acompanham o tema
 }
 
 /* ---- Slider do blogue ---------------------------------------------------- */
@@ -321,8 +329,81 @@ function buildContactLink(type) {
   return a;
 }
 
-/* ---- Foto de perfil protegida -------------------------------------------- */
+/* ---- Modal Signal (apenas desktop) ---------------------------------------
+   Mostra uma janela com o QR code do Signal + o username em link.
+   Fecha com ✕, com a tecla Esc ou clicando fora da caixa.                  */
+function openSignalModal() {
+  /* Revela também o contacto no cartão, como nos outros métodos */
+  const target = document.getElementById("reveal-signal");
+  if (target && target.hidden) {
+    target.replaceChildren(buildContactLink("signal"));
+    target.hidden = false;
+  }
+
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+
+  const box = document.createElement("div");
+  box.className = "modal-box";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Signal");
+
+  const close = document.createElement("button");
+  close.className = "modal-close";
+  close.type = "button";
+  close.textContent = "✕";
+  close.setAttribute("aria-label", "Fechar");
+
+  const img = document.createElement("img");
+  img.src = SIGNAL_QR;
+  img.alt = "QR code do Signal";
+  img.width = 240;
+  img.height = 240;
+  /* Se a imagem não existir, mostra o link sem quebrar a página */
+  img.addEventListener("error", () => img.remove());
+
+  const hint = document.createElement("p");
+  hint.className = "modal-hint";
+  hint.textContent =
+    currentLang === "pt-PT"
+      ? "No Signal: Definições → Imagem de perfil → QR code → digitalizar."
+      : "In Signal: Settings → Profile → QR code → scan.";
+
+  const linkP = document.createElement("p");
+  linkP.className = "modal-link";
+  linkP.append(buildContactLink("signal"));
+
+  const onKey = (e) => { if (e.key === "Escape") hide(); };
+  const hide = () => {
+    overlay.remove();
+    document.removeEventListener("keydown", onKey);
+  };
+
+  close.addEventListener("click", hide);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) hide(); });
+  document.addEventListener("keydown", onKey);
+
+  box.append(close, img, hint, linkP);
+  overlay.append(box);
+  document.body.append(overlay);
+  close.focus();
+}
+
+/* ---- Foto de perfil protegida + glitch ------------------------------------
+   A foto troca com o tema e a camada 1 do glitch acompanha-a.
+   A camada 2 (negativo) é fixa no CSS e não precisa de JS.
+   Se a foto falhar, mostra a silhueta e desliga a camada 1 do glitch.      */
 let photoFailedOnce = false; // evita loop infinito se também o fallback falhar
+
+/** Camada 1 do glitch (a do tema). A camada 2 vive no CSS. */
+const glitchLayer1 = () => document.querySelector("#photoWrap > .glitch-layer:nth-of-type(1)");
+
+/* Só a camada 1 é gerida aqui — o negativo é fixo no CSS. */
+function setGlitchImage(src) {
+  const layer = glitchLayer1();
+  if (layer) layer.style.backgroundImage = src ? `url("${src}")` : "";
+}
 
 function applyPhotoForTheme() {
   const img = $("#profilePhoto");
@@ -331,6 +412,31 @@ function applyPhotoForTheme() {
   if (img.dataset.current === wanted) return; // já é a certa
   img.dataset.current = wanted;
   img.src = wanted;
+  setGlitchImage(wanted); // a camada 1 do glitch segue a foto do tema
+}
+
+/* ---- Cortes aleatórios no glitch ------------------------------------------
+   O glitch corre sempre à velocidade normal; a cada 3–9 s há 45% de
+   chance de "cortar o sinal" durante 0,4–2,5 s (classe .glitch-off).
+   As animações continuam a correr escondidas, por isso o glitch retoma
+   num ponto diferente — nunca retoma do mesmo fotograma congelado.
+   Respeita prefers-reduced-motion.                                        */
+function randomGlitchLoop() {
+  const wrap = $("#photoWrap");
+  if (!wrap) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const schedule = () => {
+    setTimeout(() => {
+      if (Math.random() < 0.45 && !reduced.matches) {
+        wrap.classList.add("glitch-off");
+        setTimeout(() => wrap.classList.remove("glitch-off"),
+                   400 + Math.random() * 2100);   // corte de 0,4 a 2,5 s
+      }
+      schedule();
+    }, 3000 + Math.random() * 6000);   // verifica a cada 3–9 s
+  };
+  schedule();
 }
 
 function setupPhotoProtection() {
@@ -342,10 +448,10 @@ function setupPhotoProtection() {
 
   // Se a foto do tema não carregar, mostra a silhueta (uma vez só)
   img.addEventListener("error", () => {
-    if (!photoFailedOnce) {
-      photoFailedOnce = true;
-      img.src = FALLBACK;
-    }
+    if (photoFailedOnce) return;
+    photoFailedOnce = true;
+    img.src = FALLBACK;
+    setGlitchImage("");        // sem glitch sobre a silhueta
   });
 
   // Sem menu de contexto, sem arrastar
@@ -416,10 +522,20 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#blogPrev").addEventListener("click", () => slideBy(-1));
   $("#blogNext").addEventListener("click", () => slideBy(1));
 
-  // Contactos: revela o contacto em definitivo e aciona a comunicação direta
+  // Contactos: no Signal, em desktop, abre a janela com o QR code;
+  // nos restantes casos revela o contacto e aciona a comunicação direta
   for (const btn of document.querySelectorAll(".cta[data-contact]")) {
     btn.addEventListener("click", () => {
       const type = btn.dataset.contact;
+
+      /* Signal em desktop → janela com o QR code */
+      if (type === "signal" && isDesktop.matches) {
+        btn.hidden = true;
+        openSignalModal();
+        return;
+      }
+
+      /* Comportamento original (mobile + email + telefone) */
       const target = document.getElementById("reveal-" + type);
       if (!target.hidden) return;
       const link = buildContactLink(type);
@@ -430,6 +546,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Proteção da foto de perfil (+ troca por tema)
+  // Proteção da foto de perfil (+ troca por tema + glitch)
   setupPhotoProtection();
+
+  // Cortes aleatórios no glitch (por cima do loop contínuo do CSS)
+  randomGlitchLoop();
 });
