@@ -153,6 +153,7 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   -webkit-user-select: none; user-select: none;
   transition: opacity .25s ease;  /* transição suave ao trocar de tema */
 }
+.about-photo img { filter: none; transition: opacity .25s ease, filter .4s ease; }
 .about-photo.pixelated img { image-rendering: pixelated; }
 .about-texts { min-width: 0; }
 .about-text { max-width: 46rem; color: var(--muted); }
@@ -173,6 +174,27 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   padding-bottom: 1rem;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
+}
+/* Bordas do slider desvanecem em transparência, como a barra de navegação */
+.slider {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 5rem,
+    #000 calc(100% - 5rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 5rem,
+    #000 calc(100% - 5rem),
+    transparent 100%
+  );
+}
+.slider {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
 }
 .blog-card {
   flex: 0 0 min(30rem, 92vw);
@@ -231,6 +253,122 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   box-shadow: var(--shadow-sm);
 }
 .slider-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---- Ferramentas -------------------------------------------------------- */
+.tools-grid {
+  display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+.tool-card {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: .5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem 1rem;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.tool-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  text-decoration: none;
+}
+.tool-card img { width: 48px; height: 48px; object-fit: contain; }
+.tool-name { font-weight: 700; }
+.tool-desc { color: var(--muted); font-size: .85rem; line-height: 1.5; }
+
+.tool-fallback {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff; font-weight: 700; font-size: 1.3rem;
+}
+
+/* ---- Play: botão cyberpunk neon ----------------------------------------- */
+.play-wrap {
+  margin-top: 3.5rem;              /* já com mais respiro (ver spacing abaixo) */
+  text-align: center;
+}
+.play-hint {
+  color: var(--muted);
+  font-size: .85rem;
+  margin-top: 1rem;
+}
+
+#playBtn {
+  position: relative;
+  padding: .9rem 2.2rem;
+  font-size: 1rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  border-radius: 999px;
+  color: #0a0e14;                          /* texto escuro sobre neon */
+  background: #2dd4a7;                     /* verde-neon do jogo, coerente */
+  border: 1px solid #2dd4a7;
+  box-shadow:
+    0 0 6px rgba(45, 212, 167, .8),
+    0 0 18px rgba(45, 212, 167, .55),
+    0 0 42px rgba(45, 212, 167, .3);
+  transition: box-shadow .25s ease, transform .2s ease, background .25s ease;
+}
+
+#playBtn:hover {
+  background: #6d4aff;                     /* salta para o roxo-neon */
+  border-color: #6d4aff;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 8px rgba(109, 74, 255, .9),
+    0 0 22px rgba(109, 74, 255, .6),
+    0 0 52px rgba(109, 74, 255, .35);
+}
+
+#playBtn:active { transform: translateY(0); }
+
+/* Pulso idle — o botão "respira" enquanto ninguém interage */
+@keyframes neon-pulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(45,212,167,.8), 0 0 18px rgba(45,212,167,.55), 0 0 42px rgba(45,212,167,.3); }
+  50%      { box-shadow: 0 0 10px rgba(45,212,167,.95), 0 0 28px rgba(45,212,167,.7), 0 0 58px rgba(45,212,167,.4); }
+}
+#playBtn { animation: neon-pulse 2.6s ease-in-out infinite; }
+#playBtn:hover { animation: none; }        /* o hover ocupa o lugar do pulso */
+
+/* Reduced motion: glow estático, sem pulso */
+@media (prefers-reduced-motion: reduce) {
+  #playBtn { animation: none; }
+}
+
+/* ---- Modal do jogo (Zero → Hero) ---------------------------------------- */
+.game-overlay {
+  position: fixed; inset: 0; z-index: 110;
+  background: rgba(0, 0, 0, .65);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.game-box {
+  position: relative;
+  width: min(60rem, 100%);
+  height: min(56rem, 92vh);
+  background: #0a0e14;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.game-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+.game-close {
+  position: absolute; top: .5rem; right: .5rem; z-index: 2;
+  width: 2rem; height: 2rem; line-height: 1; font-size: 1.1rem;
+  font: inherit; cursor: pointer;
+  background: rgba(10, 14, 20, .75); color: #dde3ee;
+  border: 1px solid #232d3f; border-radius: 50%;
+}
+.game-close:hover { border-color: #6d4aff; color: #fff; }
 
 /* Contacto */
 .contact-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
