@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ethics.click — RSS feed (copie para a raiz do site, junto ao index.html)
+  Para adicionar um artigo novo: copie um bloco <item> abaixo, preencha
+  título, link (#post-...), descrição, guid e pubDate (formato RFC 822).
+-->
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>ethics.click — Blogue</title>
+    <link>https://ethics.click/</link>
+    <description>Hacking ético, OSINT, forense digital e segurança operacional: artigos sobre OPSEC, hardening, privacidade e FLOSS.</description>
+    <language>pt-PT</language>
+    <copyright>ethics.click</copyright>
+    <lastBuildDate>Fri, 27 Nov 2026 10:00:00 +0000</lastBuildDate>
+    <atom:link href="https://ethics.click/rss.xml" rel="self" type="application/rss+xml" />
+
+    <item>
+      <title>Extreme Privacy: as 20 ações essenciais</title>
+      <link>https://ethics.click/#post-extreme</link>
+      <guid isPermaLink="false">ethics-click-post-extreme</guid>
+      <pubDate>Fri, 27 Nov 2026 10:00:00 +0000</pubDate>
+      <description>O manual que o ex-investigador do FBI entregava a novos clientes: 20 ações concretas, em seis fases, para tornar a sua vida online radicalamente mais difícil de rastrear — e o essencial que qualquer pessoa pode começar hoje.</description>
+    </item>
+
+    <item>
+      <title>Segurança operacional para todos</title>
+      <link>https://ethics.click/#post-opsec</link>
+      <guid isPermaLink="false">ethics-click-post-opsec</guid>
+      <pubDate>Mon, 02 Nov 2026 10:00:00 +0000</pubDate>
+      <description>Como aplicar princípios de OPSEC no dia-a-dia — sem paranoias, sem complicações, apenas hábitos que fazem a diferença.</description>
+    </item>
+
+    <item>
+      <title>Notas de hardening para Linux</title>
+      <link>https://ethics.click/#post-hardening</link>
+      <guid isPermaLink="false">ethics-click-post-hardening</guid>
+      <pubDate>Wed, 14 Oct 2026 10:00:00 +0100</pubDate>
+      <description>Reforço mínimo de um sistema Linux: contas, rede e atualizações. As três coisas que mais importam, por esta ordem.</description>
+    </item>
+
+    <item>
+      <title>FLOSS: segurança orientada pela comunidade</title>
+      <link>https://ethics.click/#post-floss</link>
+      <guid isPermaLink="false">ethics-click-post-floss</guid>
+      <pubDate>Wed, 30 Sep 2026 10:00:00 +0100</pubDate>
+      <description>Porque o software livre e open source é a base da transparência — e porque a auditoria coletiva vale mais do que qualquer promessa fechada.</description>
+    </item>
+
+  </channel>
+</rss>
