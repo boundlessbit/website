@@ -120,7 +120,23 @@ const I18N = {
     cmPhoneCon1: "Chamadas e SMS não são encriptadas",
     cmPhoneCon2: "Expõe o número e fica sujeito a interceção na rede",
     quote: "Sem privacidade, não existe liberdade; sem liberdade, nenhuma segurança merece ser desejada",
-    footerNote: "sem cookies, sem rastreio, sem JavaScript além de um seletor de tema e idioma."
+    footerNote: "sem cookies, sem rastreio, sem JavaScript além de um seletor de tema e idioma.",
+    navTools: "Ferramentas",
+    toolsTitle: "Ferramentas",
+    toolsIntro: "As ferramentas que uso e recomendo no dia-a-dia — e que apoio. Um clique abre o site oficial de cada uma.",
+    toolSignalDesc: "Mensagens e chamadas encriptadas de ponta a ponta.",
+    toolMollyDesc: "Fork do Signal para Android, endurecido para privacidade.",
+    toolGrapheneDesc: "Android endurecido, focado em privacidade e segurança.",
+    toolTutaDesc: "Email encriptado de ponta a ponta, sem publicidade.",
+    toolQubesDesc: "Segurança por compartimentação, via isolamento.",
+    toolMullvadDesc: "VPN orientada à privacidade, com contas anónimas.",
+    toolTorDesc: "Rede de anonimato contra vigilância e rastreio.",
+    toolKeePassDXDesc: "Gestor de palavras-passe KeePass para Android.",
+    toolKeePassXCDesc: "Gestor de palavras-passe KeePass multiplataforma.",
+    playCta: "▶ Testa os teus conhecimentos",
+    playHint: "Zero → Hero: 20 perguntas sorteadas de cada vez — da Ovelha Perdida ao Herói Digital.",
+    gameLabel: "Jogo Zero → Hero",
+    gameCloseLabel: "Fechar jogo",
   },
   "en-US": {
     siteTitle: "ethics.click",
@@ -194,7 +210,23 @@ const I18N = {
     cmPhoneCon1: "Calls and SMS are not encrypted",
     cmPhoneCon2: "Exposes the number and is subject to network interception",
     quote: "Without privacy, there is no freedom; without freedom, there is no security worth having.",
-    footerNote: "no cookies, no tracking, no JavaScript beyond a theme and language toggle."
+    footerNote: "no cookies, no tracking, no JavaScript beyond a theme and language toggle.",
+    navTools: "Tools",
+    toolsTitle: "Tools",
+    toolsIntro: "The tools I use and stand behind day to day. One click opens each project's official site.",
+    toolSignalDesc: "End-to-end encrypted messages and calls.",
+    toolMollyDesc: "A Signal fork for Android, hardened for privacy.",
+    toolGrapheneDesc: "Hardened Android focused on privacy and security.",
+    toolTutaDesc: "End-to-end encrypted email, ad-free.",
+    toolQubesDesc: "Security by compartmentalization, through isolation.",
+    toolMullvadDesc: "Privacy-first VPN with anonymous accounts.",
+    toolTorDesc: "Anonymity network against surveillance and tracking.",
+    toolKeePassDXDesc: "KeePass password manager for Android.",
+    toolKeePassXCDesc: "Cross-platform KeePass password manager.",
+    playCta: "▶ Test your knowledge",
+    playHint: "Zero → Hero: 20 questions, reshuffled every run — from Lost Sheep to Digital Hero.",
+    gameLabel: "Zero → Hero game",
+    gameCloseLabel: "Close game",
   }
 };
 
@@ -390,6 +422,43 @@ function openSignalModal() {
   close.focus();
 }
 
+/* ---- Modal do jogo Zero → Hero (game.html em iframe) --------------------- */
+function openGameModal() {
+  const overlay = document.createElement("div");
+  overlay.className = "game-overlay";
+
+  const box = document.createElement("div");
+  box.className = "game-box";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Zero → Hero");
+
+  const close = document.createElement("button");
+  close.className = "game-close";
+  close.type = "button";
+  close.textContent = "✕";
+  close.setAttribute("aria-label", currentLang === "pt-PT" ? "Fechar jogo" : "Close game");
+
+  const frame = document.createElement("iframe");
+  frame.src = "game.html";
+  frame.title = "Zero → Hero · Digital Hygiene Game";
+
+  const onKey = (e) => { if (e.key === "Escape") hide(); };
+  const hide = () => {
+    overlay.remove();                 // remove também o iframe: o jogo para
+    document.removeEventListener("keydown", onKey);
+  };
+
+  close.addEventListener("click", hide);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) hide(); });
+  document.addEventListener("keydown", onKey);
+
+  box.append(close, frame);
+  overlay.append(box);
+  document.body.append(overlay);
+  close.focus();
+}
+
 /* ---- Foto de perfil protegida + glitch ------------------------------------
    A foto troca com o tema e a camada 1 do glitch acompanha-a.
    A camada 2 (negativo) é fixa no CSS e não precisa de JS.
@@ -435,6 +504,46 @@ function randomGlitchLoop() {
       }
       schedule();
     }, 3000 + Math.random() * 6000);   // verifica a cada 3–9 s
+  };
+  schedule();
+}
+
+/* ---- FX aleatório de filtros na foto de perfil (3 s) ----------------------
+   Mistura 2–4 filtros CSS aleatórios (estilo W3Schools: grayscale, sepia,
+   hue-rotate, invert, saturate, contrast, blur, brightness, opacity)
+   durante 3 segundos. Convive com o glitch: camadas por cima, filtro
+   na imagem de base. Respeita prefers-reduced-motion e o fallback.        */
+const FILTER_POOL = [
+  () => `grayscale(${(Math.random()).toFixed(2)})`,
+  () => `sepia(${(Math.random() * 0.9).toFixed(2)})`,
+  () => `hue-rotate(${Math.floor(Math.random() * 360)}deg)`,
+  () => `invert(${(Math.random() * 0.6).toFixed(2)})`,
+  () => `saturate(${(Math.random() * 2.5).toFixed(2)})`,
+  () => `contrast(${(0.6 + Math.random() * 1.2).toFixed(2)})`,
+  () => `blur(${(Math.random() * 2).toFixed(1)}px)`,
+  () => `brightness(${(0.7 + Math.random() * 0.9).toFixed(2)})`
+];
+
+function randomFilterBurst() {
+  const img = $("#profilePhoto");
+  if (!img || photoFailedOnce) return;          // não aplicar sobre a silhueta
+
+  const count = 2 + Math.floor(Math.random() * 3);   // 2 a 4 filtros
+  const picks = FILTER_POOL.slice().sort(() => Math.random() - 0.5).slice(0, count);
+  img.style.filter = picks.map((f) => f()).join(" ");
+
+  setTimeout(() => { img.style.filter = ""; }, 3000);
+}
+
+function randomFilterLoop() {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (reduced.matches) return;                  // sem movimento, sem filtro
+
+  const schedule = () => {
+    setTimeout(() => {
+      if (Math.random() < 0.5) randomFilterBurst();
+      schedule();
+    }, 5000 + Math.random() * 7000);            // tenta a cada 5–12 s
   };
   schedule();
 }
@@ -503,6 +612,17 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#themeBtn").addEventListener("click", cycleTheme);
   $("#year").textContent = new Date().getFullYear();
 
+  // Fallback para logos em falta: tile com a inicial
+  document.querySelectorAll(".tool-card img").forEach((img) => {
+    img.addEventListener("error", () => {
+      const tile = document.createElement("span");
+      tile.className = "tool-fallback";
+      tile.textContent = img.closest(".tool-card")
+        .querySelector(".tool-name").textContent.charAt(0);
+      img.replaceWith(tile);
+    }, { once: true });
+  });
+
   // Menu mobile
   const nav = $("#mainNav"), menuBtn = $("#menuBtn");
   menuBtn.addEventListener("click", () => {
@@ -521,6 +641,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Slider do blogue
   $("#blogPrev").addEventListener("click", () => slideBy(-1));
   $("#blogNext").addEventListener("click", () => slideBy(1));
+
+  $("#playBtn").addEventListener("click", openGameModal);
 
   // Contactos: no Signal, em desktop, abre a janela com o QR code;
   // nos restantes casos revela o contacto e aciona a comunicação direta
@@ -549,6 +671,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // Proteção da foto de perfil (+ troca por tema + glitch)
   setupPhotoProtection();
 
+  // FX aleatório de filtros (por cima do glitch)
+  randomFilterLoop();
+
   // Cortes aleatórios no glitch (por cima do loop contínuo do CSS)
   randomGlitchLoop();
+
 });
