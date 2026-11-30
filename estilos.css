@@ -352,8 +352,8 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 }
 .game-box {
   position: relative;
-  width: min(60rem, 100%);
-  height: min(56rem, 92vh);
+  width: min(58rem, 100%);
+  height: min(48rem, 92vh);
   background: #0a0e14;
   border: 1px solid var(--border);
   border-radius: var(--radius);
