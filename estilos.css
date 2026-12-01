@@ -563,6 +563,29 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   .post-view[hidden] { display: none; }
 }
 
+/* Navegação entre artigos: voltar à esquerda, seguinte à direita */
+.post-nav {
+  display: flex;
+  justify-content: space-between;   /* margens opostas */
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.post-nav a { font-weight: 600; }
+.post-nav .seguinte { color: var(--accent); }
+.post-nav .seguinte:hover { text-decoration: none; filter: brightness(1.08); }
+
+.post-nav .voltar {
+  margin-top: 0;
+}
+
+.post-nav {
+  align-items: baseline;   /* em vez de center */
+}
+
 /* ---- Glitch na foto de perfil (contínuo, com cortes aleatórios) ---------
    A camada 1 mostra a foto do tema (preenchida pelo JS, app.js).
    A camada 2 mostra o NEGATIVO, direto no CSS — funciona mesmo sem JS.

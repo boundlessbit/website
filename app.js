@@ -40,11 +40,27 @@ function effectiveDark() {
    completo (título, data, excerto e botão) automaticamente.
    "cta" é opcional — se omitido, usa a etiqueta padrão do idioma.          */
 const POSTS = [
+  { key: "post5", date: "2026-12-01", url: "#post-challenge" },
   { key: "post4", date: "2026-11-27", url: "#post-extreme" },
   { key: "post1", date: "2026-11-02", url: "#post-opsec" },
   { key: "post2", date: "2026-10-14", url: "#post-hardening" },
   { key: "post3", date: "2026-09-30", url: "#post-floss" }
 ];
+
+const POST_ORDER = ["post-challenge", "post-extreme", "post-opsec", "post-hardening", "post-floss"];
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  if (document.querySelector(".modal-overlay, .game-overlay")) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+
+  const id = decodeURIComponent(location.hash.slice(1));
+  const i = POST_ORDER.indexOf(id);
+  if (i === -1) return;
+
+  const next = e.key === "ArrowRight" ? POST_ORDER[i + 1] : POST_ORDER[i - 1];
+  if (next) location.hash = next;   // dispara o hashchange → syncPostView
+});
 
 /* ---- i18n --------------------------------------------------------------- */
 const I18N = {
@@ -97,6 +113,8 @@ const I18N = {
     post3Excerpt: "Porque o software livre e open source é a base da transparência — e porque a auditoria coletiva vale mais do que qualquer promessa fechada.",
     post4Title: "Extreme Privacy: as 20 ações essenciais",
     post4Excerpt: "O manual que o ex-investigador do FBI entregava a novos clientes: 20 ações concretas, em seis fases, para tornar a sua vida online radicalmente mais difícil de rastrear — e o essencial que qualquer pessoa pode começar hoje.",
+    post5Title: "O desafio de 30 dias de segurança",
+    post5Excerpt: "Um mês, quatro fases, uma ação por dia — da fundação às manutenções. Trinta passos pequenos para uma vida digital muito mais difícil de atacar.",
     contactTitle: "Contacto",
     contactIntro: "Um clique abre a conversa diretamente — e o contacto fica visível no cartão para poder guardá-lo ou copiá-lo.",
     cmEmailTitle: "Email",
@@ -189,6 +207,8 @@ const I18N = {
     post3Excerpt: "Why free and open source software is the foundation of transparency — and why collective auditing beats any closed promise.",
     post4Title: "Extreme Privacy: the 20 must-do actions",
     post4Excerpt: "The playbook a former FBI investigator handed new clients: 20 concrete actions, in six phases, to make your online life radically harder to track — and the essentials anyone can start today.",
+    post5Title: "The 30-day security challenge",
+    post5Excerpt: "One month, four phases, one action per day — from foundations to maintenance. Thirty small steps toward a digital life that's much harder to attack.",
     contactTitle: "Contact",
     contactIntro: "One click opens the conversation directly — and the contact stays visible on the card so you can save or copy it.",
     cmEmailTitle: "Email",
@@ -445,7 +465,7 @@ function openGameModal() {
   close.setAttribute("aria-label", currentLang === "pt-PT" ? "Fechar jogo" : "Close game");
 
   const frame = document.createElement("iframe");
-  frame.src = "game.html";
+  frame.src = "game.html?lang=" + encodeURIComponent(currentLang);
   frame.title = "Zero → Hero · Digital Hygiene Game";
 
   const onKey = (e) => { if (e.key === "Escape") hide(); };
