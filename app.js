@@ -40,6 +40,7 @@ function effectiveDark() {
    completo (título, data, excerto e botão) automaticamente.
    "cta" é opcional — se omitido, usa a etiqueta padrão do idioma.          */
 const POSTS = [
+  { key: "post6", date: "2026-12-08", url: "#post-tradeoff" },
   { key: "post5", date: "2026-12-01", url: "#post-challenge" },
   { key: "post4", date: "2026-11-27", url: "#post-extreme" },
   { key: "post1", date: "2026-11-02", url: "#post-opsec" },
@@ -47,7 +48,7 @@ const POSTS = [
   { key: "post3", date: "2026-09-30", url: "#post-floss" }
 ];
 
-const POST_ORDER = ["post-challenge", "post-extreme", "post-opsec", "post-hardening", "post-floss"];
+const POST_ORDER = ["post-tradeoff", "post-challenge", "post-extreme", "post-opsec", "post-hardening", "post-floss"];
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -65,6 +66,10 @@ document.addEventListener("keydown", (e) => {
 /* ---- i18n --------------------------------------------------------------- */
 const I18N = {
   "pt-PT": {
+    devNoticeTitle: "Site em construção — e em boas mãos",
+    devNoticeBody: "Esta página está ativa, mas em desenvolvimento contínuo: sou eu quem a constrói, ao meu ritmo — a minha prática de programação não é especialmente virada para websites, por isso vou evoluindo o site ao longo do tempo. O essencial já funciona; o resto vai aparecendo.",
+    devNoticeBtn: "Perfeito, entrar",
+    devNoticeClose: "Fechar aviso",
     siteTitle: "ethics.click",
     metaDesc: "ethics.click — freelancer independente. Hacking ético, OSINT, forense digital e segurança operacional: formação e soluções.",
     skip: "Saltar para o conteúdo",
@@ -80,25 +85,25 @@ const I18N = {
     heroSub1: "Privacidade e segurança são coisas distintas e complementares. A segurança protege os seus dados contra terceiros não autorizados; a privacidade garante que só quem deve vê-los os vê. E nenhuma das duas exige segredo: fechamos a porta da casa de banho por privacidade, não porque escondemos algo mau. 'Não tenho nada a esconder' não é um argumento — é uma renúncia.",
     heroSub2: "Em ethics.click, trabalhamos com base num princípio simples: avaliar primeiro os riscos reais (threat modelling) e depois escolher as medidas certas — testes de intrusão, planos de OPSEC à medida, sistemas endurecidos e software livre e de código aberto. Soluções práticas para indivíduos e organizações, sem mitos nem promessas vazias.",
     heroSub3: "Segurança, privacidade e liberdade não são luxos. São decisões — e começam num clique informado.",
-    servicesTitle: "Serviços & Formação",
+    servicesTitle: "Soluções & Fundamentos — Serviços Qualificados",
     servicesIntro: "Formação e implementação, à distância ou presencial — planos e soluções para particulares e organizações.",
     svc1Title: "Hacking Ético & Pentesting",
-    svc1Body: "Aprenda pentesting com autorização e rigor — ou contrate uma auditoria — para encontrar falhas antes de as encontrarem por si, com relatórios em linguagem clara.",
-    svc1Tag: "Auditorias e formação · Âmbito definido em 48 h",
+    svc1Body: "Falhas encontradas por si custam menos do que encontradas por outros. Testes de intrusão autorizados e auditorias com relatório claro — do achado à correção.",
+    svc1Tag: "Auditoria e formação · Âmbito definido em 48 h",
     svc2Title: "Forense Digital",
-    svc2Body: "Formação e investigação em forense digital — preservação de evidências, análise de sistemas e reconstrução de incidentes, do primeiro rasto ao relatório final.",
-    svc2Tag: "Investigação e formação · Do primeiro rasto ao relatório",
+    svc2Body: "O que aconteceu, quando e com que provas. Preservação de evidências, análise de sistemas e reconstrução de incidentes — do primeiro rasto ao relatório que resiste a escrutínio.",
+    svc2Tag: "Investigação e formação · Evidências que se sustentam",
     svc3Title: "OSINT Avançado",
-    svc3Body: "Recolha e análise de informação de fontes abertas — metodologia, ferramentas e ética — para investigações próprias ou formação avançada.",
-    svc3Tag: "Investigações próprias e formação avançada",
+    svc3Body: "Informação pública, usada seriamente. Recolha e análise de fontes abertas com metodologia e ética — para investigações próprias ou para elevar as suas capacidades.",
+    svc3Tag: "Investigação e formação avançada · Método antes de ferramentas",
     svc4Title: "Segurança Operacional (OPSEC)",
-    svc4Body: "Planos práticos de OPSEC à medida — avaliação de riscos, hábitos e rotinas que protegem a vida profissional e pessoal de cada pessoa ou equipa.",
+    svc4Body: "Segurança que cabe na sua vida real. Plano escrito à medida — riscos avaliados, hábitos proporcionais, zero teatro — para proteger o trabalho e o dia-a-dia de cada pessoa ou equipa.",
     svc4Tag: "Plano escrito e implementável · À medida",
     svc5Title: "Hardening & Redes",
-    svc5Body: "Reforço de sistemas Linux e Android e boas práticas de rede — soluções concretas que cada pessoa ou organização consegue aplicar e manter sozinha.",
-    svc5Tag: "Soluções que mantém sozinho · Documentadas",
+    svc5Body: "Sistemas endurecidos, redes sob controlo. Linux e Android reforçados com boas práticas de rede — e documentados para que cada pessoa ou organização mantenha tudo sozinha.",
+    svc5Tag: "Documentado do primeiro ao último passo · Autonomia total",
     svc6Title: "Privacidade, Direitos Digitais & FLOSS",
-    svc6Body: "Formação, sensibilização e trabalho de watchdog em defesa da privacidade e dos direitos digitais — com o Software Livre/Open Source (FLOSS) como fundação para a transparência e a segurança orientada pela comunidade.",
+    svc6Body: "Privacidade como direito, não como alternativa. Formação, sensibilização e trabalho de watchdog — com o Software Livre/Open Source como fundação de transparência e confiança verificável.",
     svc6Tag: "Formação e sensibilização · Base FLOSS",
     aboutTitle: "Sobre",
     aboutP1: "Sou freelancer independente por trás da ethics.click. Trabalho em cibersegurança, hacking ético, OSINT avançado, forense digital e segurança operacional — construindo e ensinando soluções práticas que protegem pessoas e os seus dados.",
@@ -115,6 +120,8 @@ const I18N = {
     post4Excerpt: "O manual que o ex-investigador do FBI entregava a novos clientes: 20 ações concretas, em seis fases, para tornar a sua vida online radicalmente mais difícil de rastrear — e o essencial que qualquer pessoa pode começar hoje.",
     post5Title: "O desafio de 30 dias de segurança",
     post5Excerpt: "Um mês, quatro fases, uma ação por dia — da fundação às manutenções. Trinta passos pequenos para uma vida digital muito mais difícil de atacar.",
+    post6Title: "O malabarismo digital: conveniência, privacidade e segurança",
+    post6Excerpt: "Todas as decisões digitais são uma troca entre três forças em tensão. O modelo de ameaças certo transforma um dilema impossível em escolhas conscientes — para pessoas e organizações.",
     contactTitle: "Contacto",
     contactIntro: "Um clique abre a conversa diretamente — e o contacto fica visível no cartão para poder guardá-lo ou copiá-lo.",
     cmEmailTitle: "Email",
@@ -150,16 +157,23 @@ const I18N = {
     toolGrapheneDesc: "Android endurecido, focado em privacidade e segurança.",
     toolTutaDesc: "Email encriptado de ponta a ponta, sem publicidade.",
     toolQubesDesc: "Segurança por compartimentação, via isolamento.",
-    toolMullvadDesc: "VPN orientada à privacidade, com contas anónimas.",
+    toolMullvadDesc: "Mullvad Browser contra trackers e fingerprinting — excelente VPN comercial, com contas anónimas.",
     toolTorDesc: "Rede de anonimato contra vigilância e rastreio.",
     toolWireGuardDesc: "VPN moderna e minimalista — rápida, encriptada, com código pequeno e auditável.",
     toolKeePassXCDesc: "Gestor de palavras-passe KeePass multiplataforma.",
+    toolCorebootDesc: "Firmware livre que substitui BIOS/UEFI proprietárias — a cadeia de arranque em código auditável.",
+    toolLinuxDesc: "O kernel livre e auditável — a fundação de servidores, sistemas endurecidos e privacidade real.",
+    toolVeraCryptDesc: "Encriptação de discos e volumes em tempo real — sucessora auditada do TrueCrypt.",
     playCta: "▶ Testa os teus conhecimentos",
     playHint: "Zero → Hero: 20 perguntas sorteadas de cada vez — da Ovelha Perdida ao Herói Digital.",
     gameLabel: "Jogo Zero → Hero",
     gameCloseLabel: "Fechar jogo",
   },
   "en-US": {
+    devNoticeTitle: "Site under construction — and in good hands",
+    devNoticeBody: "This page is live but still taking shape: I'm building it myself, at my own pace — web development isn't my main craft, so the site evolves over time. The essentials already work; the rest lands as it's ready.",
+    devNoticeBtn: "Got it, come in",
+    devNoticeClose: "Close notice",
     siteTitle: "ethics.click",
     metaDesc: "ethics.click — independent freelancer. Ethical hacking, OSINT, digital forensics and operational security: training and solutions.",
     skip: "Skip to content",
@@ -175,24 +189,25 @@ const I18N = {
     heroSub1: "Privacy and security are distinct yet complementary. Security protects your data from unauthorised access; privacy ensures that only the intended parties see it. Neither requires secrecy: we close the bathroom door for privacy, not because we are hiding something. 'I have nothing to hide' is not an argument — it is a surrender.",
     heroSub2: "At ethics.click, we work from a simple principle: assess real risks first (threat modelling), then choose the right measures — penetration testing, tailored OPSEC plans, hardened systems, and Free/Libre and Open Source Software. Practical solutions for individuals and organisations, without myths or empty promises.",
     heroSub3: "Security, privacy and freedom are not luxuries. They are decisions — and they begin with an informed click.",
+    servicesTitle: "Solutions & Fundamentals — Qualified Services",
     servicesIntro: "Training and implementation, remote or in person — plans and solutions for individuals and organizations.",
     svc1Title: "Ethical Hacking & Pentesting",
-    svc1Body: "Learn authorized, rigorous penetration testing — or hire an audit — to find flaws before someone else does, with plain-language reports.",
-    svc1Tag: "Audits and training · Scope defined in 48 h",
+    svc1Body: "Flaws you find first cost less than flaws others find. Authorized penetration tests and audits with plain-language reports — from discovery to fix.",
+    svc1Tag: "Audit and training · Scope defined in 48 h",
     svc2Title: "Digital Forensics",
-    svc2Body: "Training and investigation in digital forensics — evidence preservation, system analysis and incident reconstruction, from the first trace to the final report.",
-    svc2Tag: "Investigation and training · First trace to final report",
+    svc2Body: "What happened, when, and with what proof. Evidence preservation, system analysis and incident reconstruction — from the first trace to a report that withstands scrutiny.",
+    svc2Tag: "Investigation and training · Evidence that holds up",
     svc3Title: "Advanced OSINT",
-    svc3Body: "Open-source intelligence gathering and analysis — methodology, tools and ethics — for your own investigations or advanced training.",
-    svc3Tag: "Your own investigations or advanced training",
+    svc3Body: "Public information, used seriously. Open-source collection and analysis with methodology and ethics — for your own investigations or to sharpen your capabilities.",
+    svc3Tag: "Investigation and advanced training · Method before tools",
     svc4Title: "Operational Security (OPSEC)",
-    svc4Body: "Tailored, practical OPSEC plans — risk assessment, habits and routines that protect the professional and personal life of each person or team.",
+    svc4Body: "Security that fits real life. A written, tailored plan — risks assessed, habits proportionate, zero theatre — protecting each person's or team's professional and daily life.",
     svc4Tag: "Written, implementable plan · Tailored",
     svc5Title: "Hardening & Networking",
-    svc5Body: "Hardening for Linux and Android systems and network best practices — concrete solutions each person or organisation can apply and maintain themselves.",
-    svc5Tag: "Solutions you maintain yourself · Documented",
+    svc5Body: "Hardened systems, networks under control. Linux and Android reinforced with network best practices — documented so every person or organisation maintains it all themselves.",
+    svc5Tag: "Documented from first to last step · Full autonomy",
     svc6Title: "Privacy, Digital Rights & FLOSS",
-    svc6Body: "Training, awareness and watchdog work in defence of privacy and digital rights — with Free/Libre and Open Source Software as the foundation for transparency and community-driven security.",
+    svc6Body: "Privacy as a right, not an alternative. Training, awareness and watchdog work — with Free/Libre and Open Source Software as the foundation of transparency and verifiable trust.",
     svc6Tag: "Training and awareness · FLOSS-grounded",
     aboutTitle: "About",
     aboutP1: "I'm an independent freelancer behind ethics.click. I work in cybersecurity, ethical hacking, advanced OSINT, digital forensics and operational security — building and teaching practical solutions that protect people and their data.",
@@ -209,6 +224,8 @@ const I18N = {
     post4Excerpt: "The playbook a former FBI investigator handed new clients: 20 concrete actions, in six phases, to make your online life radically harder to track — and the essentials anyone can start today.",
     post5Title: "The 30-day security challenge",
     post5Excerpt: "One month, four phases, one action per day — from foundations to maintenance. Thirty small steps toward a digital life that's much harder to attack.",
+    post6Title: "The digital juggling act: convenience, privacy and security",
+    post6Excerpt: "Every digital decision trades off three forces in tension. The right threat model turns an impossible dilemma into conscious choices — for individuals and organisations alike.",
     contactTitle: "Contact",
     contactIntro: "One click opens the conversation directly — and the contact stays visible on the card so you can save or copy it.",
     cmEmailTitle: "Email",
@@ -244,10 +261,13 @@ const I18N = {
     toolGrapheneDesc: "Hardened Android focused on privacy and security.",
     toolTutaDesc: "End-to-end encrypted email, ad-free.",
     toolQubesDesc: "Security by compartmentalization, through isolation.",
-    toolMullvadDesc: "Privacy-first VPN with anonymous accounts.",
+    toolMullvadDesc: "Mullvad Browser against trackers and fingerprinting — top-tier commercial VPN, with anonymous accounts.",
     toolTorDesc: "Anonymity network against surveillance and tracking.",
     toolWireGuardDesc: "A modern, minimal VPN — fast, encrypted, with a small auditable codebase.",
     toolKeePassXCDesc: "Cross-platform KeePass password manager.",
+    toolCorebootDesc: "Free firmware replacing proprietary BIOS/UEFI — a boot chain you can actually audit.",
+    toolLinuxDesc: "The free, auditable kernel — the foundation of servers, hardened systems and real privacy.",
+    toolVeraCryptDesc: "Real-time disk and volume encryption — an audited successor to TrueCrypt.",
     playCta: "▶ Test your knowledge",
     playHint: "Zero → Hero: 20 questions, reshuffled every run — from Lost Sheep to Digital Hero.",
     gameLabel: "Zero → Hero game",
@@ -552,6 +572,7 @@ const FILTER_POOL = [
 function randomFilterBurst() {
   const img = $("#profilePhoto");
   if (!img || photoFailedOnce) return;          // não aplicar sobre a silhueta
+  if (img.matches(".about-photo:hover")) return;
 
   const count = 2 + Math.floor(Math.random() * 3);   // 2 a 4 filtros
   const picks = FILTER_POOL.slice().sort(() => Math.random() - 0.5).slice(0, count);
@@ -667,7 +688,9 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#blogPrev").addEventListener("click", () => slideBy(-1));
   $("#blogNext").addEventListener("click", () => slideBy(1));
 
-  $("#playBtn").addEventListener("click", openGameModal);
+  $("#playBtn").addEventListener("click", () => {
+    window.open("game.html?lang=" + encodeURIComponent(currentLang), "_blank", "noopener");
+  });
 
   // Contactos: no Signal, em desktop, abre a janela com o QR code;
   // nos restantes casos revela o contacto e aciona a comunicação direta
@@ -701,5 +724,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Cortes aleatórios no glitch (por cima do loop contínuo do CSS)
   randomGlitchLoop();
+
+  // Aviso de desenvolvimento: mostra-se até o visitante o dispensar
+  const notice = $("#devNotice");
+  if (notice && !localStorage.getItem("devNoticeSeen")) {
+    notice.hidden = false;
+
+    const closeNotice = () => {
+      notice.hidden = true;
+      localStorage.setItem("devNoticeSeen", "1");
+    };
+
+    $("#devNoticeOk").addEventListener("click", closeNotice);
+    $("#devNoticeClose").addEventListener("click", closeNotice);
+    notice.addEventListener("click", (e) => { if (e.target === notice) closeNotice(); });
+    document.addEventListener("keydown", function onEsc(e) {
+      if (e.key === "Escape") {
+        closeNotice();
+        document.removeEventListener("keydown", onEsc);
+      }
+    });
+
+    // Seletor de idioma da janela
+    const syncPicker = () => {
+      notice.querySelectorAll(".lang-opt").forEach((b) =>
+        b.classList.toggle("active", b.dataset.lang === currentLang));
+    };
+    syncPicker(); // marca o idioma já detetado no arranque
+
+    notice.querySelectorAll(".lang-opt").forEach((b) =>
+      b.addEventListener("click", () => {
+        setLang(b.dataset.lang);          // traduz o site TODO e guarda em localStorage
+        syncPicker();                     // move o destaque para a opção escolhida
+      }));
+  }
 
 });

@@ -136,7 +136,7 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   align-self: stretch;
   width: auto; height: auto;
   aspect-ratio: 1 / 1;
-  max-width: 20rem;
+  max-width: 22rem;
   border-radius: 50%;
   overflow: hidden;               /* recorta também as camadas de glitch */
   border: 3px solid var(--accent);
@@ -158,6 +158,12 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 .about-texts { min-width: 0; }
 .about-text { max-width: 46rem; color: var(--muted); }
 .about-text + .about-text { margin-top: 1rem; }
+
+/* Blur ao passar o rato: foto + camadas de glitch em conjunto */
+.about-photo:hover img,
+.about-photo:hover .glitch-layer {
+  filter: blur(6px);
+}
 
 /* Blogue: slider horizontal */
 .slider-wrap {
@@ -388,6 +394,9 @@ a.cta:hover, button.cta:hover { text-decoration: none; filter: brightness(1.08);
 .pros li::before { content: "✓ "; color: var(--accent); }
 .cons li::before { content: "✗ "; color: var(--muted); }
 
+/* Esconde elementos hidden mesmo quando uma classe define display */
+[hidden] { display: none !important; }
+
 /* ---- Modal Signal (desktop) ---- */
 .modal-overlay {
   position: fixed; inset: 0; z-index: 100;
@@ -476,7 +485,7 @@ footer {
   .about-layout { flex-direction: column; align-items: center; }
   .about-photo {
     align-self: center;
-    width: 10rem; height: 10rem;
+    width: 13rem; height: 13rem;
     aspect-ratio: auto;
   }
 
@@ -561,6 +570,26 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 
 @media print {
   .post-view[hidden] { display: none; }
+}
+
+/* Seletor de idioma na janela inicial */
+.lang-picker {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: .2rem;
+  gap: .2rem;
+  margin: .8rem auto .2rem;
+}
+.lang-opt {
+  font: inherit; cursor: pointer;
+  background: transparent; color: var(--muted);
+  border: none; border-radius: 999px;
+  padding: .3rem 1rem; font-weight: 600;
+}
+.lang-opt:hover { color: var(--text); }
+.lang-opt.active {
+  background: var(--accent); color: #fff;
 }
 
 /* Navegação entre artigos: voltar à esquerda, seguinte à direita */
