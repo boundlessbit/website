@@ -40,6 +40,7 @@ function effectiveDark() {
    completo (título, data, excerto e botão) automaticamente.
    "cta" é opcional — se omitido, usa a etiqueta padrão do idioma.          */
 const POSTS = [
+  { key: "post7", date: "2026-12-19", url: "#post-nothing" },
   { key: "post6", date: "2026-12-08", url: "#post-tradeoff" },
   { key: "post5", date: "2026-12-01", url: "#post-challenge" },
   { key: "post4", date: "2026-11-27", url: "#post-extreme" },
@@ -48,7 +49,7 @@ const POSTS = [
   { key: "post3", date: "2026-09-30", url: "#post-floss" }
 ];
 
-const POST_ORDER = ["post-tradeoff", "post-challenge", "post-extreme", "post-opsec", "post-hardening", "post-floss"];
+const POST_ORDER = ["post-nothing", "post-tradeoff", "post-challenge", "post-extreme", "post-opsec", "post-hardening", "post-floss"];
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -122,6 +123,8 @@ const I18N = {
     post5Excerpt: "Um mês, quatro fases, uma ação por dia — da fundação às manutenções. Trinta passos pequenos para uma vida digital muito mais difícil de atacar.",
     post6Title: "O malabarismo digital: conveniência, privacidade e segurança",
     post6Excerpt: "Todas as decisões digitais são uma troca entre três forças em tensão. O modelo de ameaças certo transforma um dilema impossível em escolhas conscientes — para pessoas e organizações.",
+    post7Title: "\u201CNão tenho nada a esconder\u201D: porque é que este argumento falha",
+    post7Excerpt: "\u201CNão tenho nada a esconder\u201D não é um argumento — é uma renúncia. Os contrargumentos que uso quando alguém descarta a privacidade com estas cinco palavras.",
     contactTitle: "Contacto",
     contactIntro: "Um clique abre a conversa diretamente — e o contacto fica visível no cartão para poder guardá-lo ou copiá-lo.",
     cmEmailTitle: "Email",
@@ -157,12 +160,12 @@ const I18N = {
     toolGrapheneDesc: "Android endurecido, focado em privacidade e segurança.",
     toolTutaDesc: "Email encriptado de ponta a ponta, sem publicidade.",
     toolQubesDesc: "Segurança por compartimentação, via isolamento.",
-    toolMullvadDesc: "Mullvad Browser contra trackers e fingerprinting — excelente VPN comercial, com contas anónimas.",
+    toolMullvadDesc: "Browser endurecido contra rastreio e fingerprinting — sem concessões.",
     toolTorDesc: "Rede de anonimato contra vigilância e rastreio.",
     toolWireGuardDesc: "VPN moderna e minimalista — rápida, encriptada, com código pequeno e auditável.",
     toolKeePassXCDesc: "Gestor de palavras-passe KeePass multiplataforma.",
     toolCorebootDesc: "Firmware livre que substitui BIOS/UEFI proprietárias — a cadeia de arranque em código auditável.",
-    toolLinuxDesc: "O kernel livre e auditável — a fundação de servidores, sistemas endurecidos e privacidade real.",
+    toolSecureblueDesc: "Desktop Linux endurecido, baseado em Fedora Atomic — segurança real desde o primeiro arranque.",
     toolVeraCryptDesc: "Encriptação de discos e volumes em tempo real — sucessora auditada do TrueCrypt.",
     playCta: "▶ Testa os teus conhecimentos",
     playHint: "Zero → Hero: 20 perguntas sorteadas de cada vez — da Ovelha Perdida ao Herói Digital.",
@@ -226,6 +229,8 @@ const I18N = {
     post5Excerpt: "One month, four phases, one action per day — from foundations to maintenance. Thirty small steps toward a digital life that's much harder to attack.",
     post6Title: "The digital juggling act: convenience, privacy and security",
     post6Excerpt: "Every digital decision trades off three forces in tension. The right threat model turns an impossible dilemma into conscious choices — for individuals and organisations alike.",
+    post7Title: "\u201CI have nothing to hide\u201D: why this argument fails",
+    post7Excerpt: "\u201CI have nothing to hide\u201D isn't an argument — it's a surrender. The counter-arguments I use when someone dismisses privacy with those five words.",
     contactTitle: "Contact",
     contactIntro: "One click opens the conversation directly — and the contact stays visible on the card so you can save or copy it.",
     cmEmailTitle: "Email",
@@ -261,12 +266,12 @@ const I18N = {
     toolGrapheneDesc: "Hardened Android focused on privacy and security.",
     toolTutaDesc: "End-to-end encrypted email, ad-free.",
     toolQubesDesc: "Security by compartmentalization, through isolation.",
-    toolMullvadDesc: "Mullvad Browser against trackers and fingerprinting — top-tier commercial VPN, with anonymous accounts.",
+    toolMullvadDesc: "Hardened browser against tracking and fingerprinting — no compromises.",
     toolTorDesc: "Anonymity network against surveillance and tracking.",
     toolWireGuardDesc: "A modern, minimal VPN — fast, encrypted, with a small auditable codebase.",
     toolKeePassXCDesc: "Cross-platform KeePass password manager.",
     toolCorebootDesc: "Free firmware replacing proprietary BIOS/UEFI — a boot chain you can actually audit.",
-    toolLinuxDesc: "The free, auditable kernel — the foundation of servers, hardened systems and real privacy.",
+    toolSecureblueDesc: "Hardened Linux desktop, built on Fedora Atomic — real security from first boot.",
     toolVeraCryptDesc: "Real-time disk and volume encryption — an audited successor to TrueCrypt.",
     playCta: "▶ Test your knowledge",
     playHint: "Zero → Hero: 20 questions, reshuffled every run — from Lost Sheep to Digital Hero.",
@@ -542,13 +547,14 @@ function randomGlitchLoop() {
 
   const schedule = () => {
     setTimeout(() => {
+      if (!photoFxEnabled) return;               // ← para o loop
       if (Math.random() < 0.45 && !reduced.matches) {
         wrap.classList.add("glitch-off");
         setTimeout(() => wrap.classList.remove("glitch-off"),
-                   400 + Math.random() * 2100);   // corte de 0,4 a 2,5 s
+                   400 + Math.random() * 2100);
       }
       schedule();
-    }, 3000 + Math.random() * 6000);   // verifica a cada 3–9 s
+    }, 3000 + Math.random() * 6000);
   };
   schedule();
 }
@@ -583,13 +589,14 @@ function randomFilterBurst() {
 
 function randomFilterLoop() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  if (reduced.matches) return;                  // sem movimento, sem filtro
+  if (reduced.matches) return;
 
   const schedule = () => {
     setTimeout(() => {
+      if (!photoFxEnabled) return;               // ← para o loop
       if (Math.random() < 0.5) randomFilterBurst();
       schedule();
-    }, 5000 + Math.random() * 7000);            // tenta a cada 5–12 s
+    }, 5000 + Math.random() * 7000);
   };
   schedule();
 }
@@ -643,6 +650,15 @@ function setupPhotoProtection() {
 window.addEventListener("hashchange", syncPostView);
 syncPostView(); // cobre a chegada a index.html#post-opsec por link direto
 
+/* ---- FX da foto: desligar 15 s depois de a secção Sobre aparecer ---- */
+let photoFxEnabled = true;
+
+function stopPhotoFx() {
+  photoFxEnabled = false;
+  const wrap = $("#photoWrap");
+  if (wrap) wrap.classList.add("fx-off");
+}
+
 /* ---- Arranque ------------------------------------------------------------ */
 document.addEventListener("DOMContentLoaded", () => {
   const savedTheme = localStorage.getItem("theme");
@@ -689,7 +705,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#blogNext").addEventListener("click", () => slideBy(1));
 
   $("#playBtn").addEventListener("click", () => {
-    window.open("game.html?lang=" + encodeURIComponent(currentLang), "_blank", "noopener");
+    window.open("mr_robot.html?lang=" + encodeURIComponent(currentLang), "_blank", "noopener");
   });
 
   // Contactos: no Signal, em desktop, abre a janela com o QR code;
@@ -724,6 +740,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Cortes aleatórios no glitch (por cima do loop contínuo do CSS)
   randomGlitchLoop();
+
+  // ▶ Test your knowledge: pequeno até a secção chegar, depois cresce devagar
+  const playBtn = $("#playBtn");
+  if (playBtn) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduced) playBtn.classList.add("shrink");
+
+    const target = playBtn.closest("section");
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        playBtn.classList.add("grown");
+        io.disconnect();                  // cresce só na primeira chegada
+      }
+    }, { threshold: 0.5 });
+    io.observe(target);
+  }
+
+  // 15 s após chegar à secção Sobre, os efeitos da foto param
+  const about = $("#about");
+  if (about) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();                  // conta a partir da 1.ª chegada
+        setTimeout(stopPhotoFx, 15000);
+      }
+    }, { threshold: 0.2 });
+    io.observe(about);
+  }
 
   // Aviso de desenvolvimento: mostra-se até o visitante o dispensar
   const notice = $("#devNotice");

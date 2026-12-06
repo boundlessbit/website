@@ -9,6 +9,10 @@
   --shadow-sm: 0 1px 2px rgba(30, 28, 22, .04), 0 2px 8px rgba(30, 28, 22, .05);
   --shadow-md: 0 2px 4px rgba(30, 28, 22, .05), 0 10px 28px rgba(30, 28, 22, .08);
   --radius: 12px;
+  --play-bg: #eceaf4;
+  --play-glow: rgba(109, 74, 255, .14);
+  --play-border: rgba(109, 74, 255, .35);
+  --play-hint: #635e78;
   color-scheme: light;
 }
 
@@ -21,6 +25,10 @@
     --border: #2a2a2f;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, .25), 0 2px 10px rgba(0, 0, 0, .25);
     --shadow-md: 0 2px 6px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .35);
+    --play-bg: #0a0e14;
+    --play-glow: rgba(109, 74, 255, .22);
+    --play-border: rgba(109, 74, 255, .25);
+    --play-hint: #8a93a8;
     color-scheme: dark;
   }
 }
@@ -164,6 +172,11 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 .about-photo:hover .glitch-layer {
   filter: blur(6px);
 }
+
+/* FX desligados: para o glitch e neutraliza qualquer filtro/blur */
+.about-photo.fx-off .glitch-layer { display: none !important; }
+.about-photo.fx-off img,
+.about-photo.fx-off .glitch-layer { filter: none !important; }
 
 /* Blogue: slider horizontal */
 .slider-wrap {
@@ -313,14 +326,16 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   text-transform: uppercase;
   font-weight: 700;
   border-radius: 999px;
-  color: #0a0e14;                          /* texto escuro sobre neon */
-  background: #2dd4a7;                     /* verde-neon do jogo, coerente */
+  color: #0a0e14;
+  background: #2dd4a7;
   border: 1px solid #2dd4a7;
   box-shadow:
     0 0 6px rgba(45, 212, 167, .8),
     0 0 18px rgba(45, 212, 167, .55),
     0 0 42px rgba(45, 212, 167, .3);
-  transition: box-shadow .25s ease, transform .2s ease, background .25s ease;
+  transition-property: box-shadow, transform, background, scale, opacity;
+  transition-duration: .25s, .2s, .25s, 3s, 1.2s;
+  transition-timing-function: ease, ease, ease, cubic-bezier(.25, .1, .25, 1), ease;
 }
 
 #playBtn:hover {
@@ -334,7 +349,36 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
     0 0 52px rgba(109, 74, 255, .35);
 }
 
+/* Estado pequeno antes de a secção chegar (classe aplicada por JS) */
+#playBtn.shrink {
+  scale: .35;
+  opacity: .35;
+}
+
+/* Chegou à secção: cresce lentamente até ao tamanho normal */
+#playBtn.shrink.grown {
+  scale: 1;
+  opacity: 1;
+}
+
 #playBtn:active { transform: translateY(0); }
+
+/* Zona escura do jogo — banda após o blogue */
+.play-zone {
+  position: relative;
+  margin-top: 3.5rem;
+  padding: 2.5rem 1.5rem 3rem;
+  background:
+    radial-gradient(ellipse 75% 85% at 50% 30%, var(--play-glow), transparent 60%),
+    radial-gradient(ellipse 135% 105% at 50% 30%,
+      var(--play-bg) 0%,
+      color-mix(in srgb, var(--play-bg) 8%, transparent) 40%,
+      color-mix(in srgb, var(--play-bg) 4%, transparent) 65%,
+      color-mix(in srgb, var(--play-bg) 1.5%, transparent) 85%,
+      transparent 100%);
+}
+.play-zone .play-wrap { margin-top: 0; }
+.play-zone .play-hint { color: var(--play-hint); }
 
 /* Pulso idle — o botão "respira" enquanto ninguém interage */
 @keyframes neon-pulse {
@@ -347,6 +391,38 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 /* Reduced motion: glow estático, sem pulso */
 @media (prefers-reduced-motion: reduce) {
   #playBtn { animation: none; }
+}
+
+/* Sombra difusa roxa-escura por baixo do botão play */
+#playBtn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + .4rem);
+  transform: translateX(-50%);
+  width: 150%;                        /* mais largo que o botão */
+  height: 2.4rem;                     /* "piscina" elíptica no chão */
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(46, 16, 101, .6) 0%,         /* roxo-escuro no núcleo */
+    rgba(46, 16, 101, .28) 45%,
+    transparent 72%
+  );
+  filter: blur(12px);                 /* difumina a borda do gradiente */
+  z-index: -1;                        /* atrás do botão */
+  pointer-events: none;               /* não rouba cliques */
+}
+
+/* Respiração subtil da sombra, dessincronizada do pulso do botão */
+@keyframes shadow-breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .6; }
+}
+#playBtn::after { animation: shadow-breathe 3.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  #playBtn::after { animation: none; }
 }
 
 /* ---- Modal do jogo (Zero → Hero) ---------------------------------------- */

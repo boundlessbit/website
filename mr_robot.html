@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#020403">
+<title>ZERO → HERO_</title>
+<style>
+:root{
+  --bg:#020403;--panel:#050d07;--green:#00ff41;--dim:#0e5c2b;--dimmer:#083b1c;
+  --red:#ff2b2b;--amber:#ffb000;--orange:#ff7a00;--purple:#b06cff;--white:#e8ffe8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg)}
+body{
+  color:var(--green);
+  font-family:"Courier New",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  min-height:100vh;min-height:100dvh;display:flex;justify-content:center;
+  padding:22px 14px 60px;font-size:15px;line-height:1.5;
+  text-shadow:0 0 6px rgba(0,255,65,.35);
+}
+#crt{position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(0,255,65,.05) 0 1px,transparent 1px 3px);
+  animation:flick 4s infinite steps(1)}
+@keyframes flick{0%,100%{opacity:.9}48%{opacity:.75}52%{opacity:1}}
+.wrap{width:100%;max-width:780px;position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;letter-spacing:1px;border-bottom:1px dashed var(--dimmer);padding-bottom:6px;margin-bottom:18px;flex-wrap:wrap;gap:6px}
+h1{font-size:clamp(30px,7vw,52px);letter-spacing:4px;font-weight:700;margin:6px 0 2px}
+h1 .arr{color:var(--red);text-shadow:0 0 8px rgba(255,43,43,.5)}
+.curs{animation:blink 1s steps(1) infinite;color:var(--green)}
+@keyframes blink{50%{opacity:0}}
+.sub{color:var(--dim);letter-spacing:2px;font-size:12px;margin-bottom:26px}
+.boot{color:var(--dim);min-height:84px;margin-bottom:14px;font-size:13px}
+.brief{border:1px solid var(--dimmer);background:var(--panel);padding:16px 18px;margin-bottom:16px}
+.brief p{margin-bottom:10px}
+.brief p:last-child{margin-bottom:0}
+.quote{border-left:3px solid var(--red);padding:10px 14px;margin:18px 0;color:var(--white);font-style:italic;background:rgba(255,43,43,.05)}
+.legend{margin:18px 0 22px;font-size:13px}
+.legend div{margin:4px 0}
+.lvb{display:inline-block;min-width:210px;font-weight:bold}
+.l1{color:var(--green)}.l2{color:var(--amber)}.l3{color:var(--orange)}.l4{color:var(--red)}.l5{color:var(--purple)}
+.btn{display:inline-block;background:transparent;border:1px solid var(--green);color:var(--green);
+  font-family:inherit;font-size:16px;padding:12px 26px;cursor:pointer;letter-spacing:2px;margin-top:6px}
+.btn:hover{background:var(--green);color:#000;text-shadow:none}
+.btn.red{border-color:var(--red);color:var(--red)}
+.btn.red:hover{background:var(--red);color:#000}
+.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;letter-spacing:1px;margin-bottom:10px}
+.meta b{color:var(--white)}
+.bar{font-size:13px;color:var(--dim);letter-spacing:-1px;margin-bottom:22px;white-space:nowrap;overflow:hidden}
+.badge{display:inline-block;border:1px solid currentColor;padding:3px 12px;font-size:12px;letter-spacing:2px;margin-bottom:16px}
+.qtext{font-size:clamp(16px,3.4vw,19px);margin-bottom:22px;color:var(--white);text-shadow:0 0 6px rgba(232,255,232,.25)}
+.opt{display:block;width:100%;text-align:left;background:transparent;border:1px solid var(--dimmer);
+  color:var(--green);font-family:inherit;font-size:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--green);background:rgba(0,255,65,.06)}
+.opt:disabled{cursor:default}
+.opt .key{color:var(--dim);margin-right:8px}
+.opt.ok{border-color:var(--green);background:rgba(0,255,65,.12)}
+.opt.bad{border-color:var(--red);background:rgba(255,43,43,.1);color:var(--red);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.verdict{margin:16px 0 8px;font-weight:bold;letter-spacing:1px;font-size:15px}
+.v-ok{color:var(--green)}.v-bad{color:var(--red)}
+.why{border:1px dashed var(--dimmer);background:var(--panel);padding:14px 16px;color:var(--white);font-size:14px;margin-top:8px}
+.hint{color:var(--dim);font-size:12px;margin-top:14px;letter-spacing:1px}
+.big{font-size:clamp(24px,5vw,38px);letter-spacing:3px;margin:12px 0 4px}
+.statline{margin:6px 0;font-size:14px}
+.statline b{color:var(--white)}
+.lvlsum{margin:18px 0;border:1px solid var(--dimmer);background:var(--panel);padding:12px 16px;font-size:13px}
+.footer{margin-top:40px;color:var(--dimmer);font-size:11px;letter-spacing:1px;text-align:center}
+::selection{background:var(--green);color:#000}
+
+/* --- mobile fixes --- */
+.hidden{display:none}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cont{display:block;width:100%;margin-top:16px}
+
+/* tap feedback replaces hover on touch */
+.opt:active:not(:disabled){border-color:var(--green);background:rgba(0,255,65,.06)}
+.btn:active{background:var(--green);color:#000;text-shadow:none}
+.btn.red:active{background:var(--red);color:#000}
+
+@media(max-width:520px){
+  h1{letter-spacing:1px}
+  .sub{letter-spacing:1px}
+  .lvb{display:block;min-width:0;margin-bottom:2px}
+  .opt{font-size:15px}
+}
+
+/* battery/perf: drop CRT scanlines + animations on touch & reduced-motion users */
+@media(pointer:coarse){#crt{display:none}}
+@media(prefers-reduced-motion:reduce){#crt{display:none} *{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="crt"></div>
+<div class="wrap">
+  <div class="top"><span>//fsociety:exam_daemon&nbsp;v3.7</span><span id="hiscore">best: ----</span></div>
+  <h1>ZERO <span class="arr">→</span> HERO<span class="curs">_</span></h1>
+  <div class="sub">DIGITAL HYGIENE // PRIVACY // SECURITY // FREEDOM // FLOSS</div>
+  <div id="stage"></div>
+  <div class="footer">no trackers · no cookies · no cloud — this file is the whole game</div>
+</div>
+<script>
+/* ===================== QUESTION VAULT ===================== */
+const DB=[
+{q:`What is the difference between information security, cybersecurity, and privacy?`,o:[`All three words describe the same discipline studied under different academic department names.`,`Security protects systems broadly; privacy governs personal data use; cybersecurity is the digital security subset.`,`Privacy is a software feature; security is a hardware feature; cybersecurity is mostly marketing terminology.`,`Security means antivirus products; privacy means passwords; cybersecurity describes any activity performed inside servers.`],a:1,l:1},
+{q:`Why is the human element considered the weakest link in security?`,o:[`Human error causes more downtime annually than power failures, hardware defects, and natural disasters combined worldwide.`,`People forget their credentials constantly, forcing costly support tickets and constant password-reset cycles every quarter.`,`Attackers manipulate trust, urgency, and authority so victims bypass technical controls without any exploit needed.`,`Employees intentionally sabotage their employers regularly, leaking secrets out of spite, greed, or ideological motivations.`],a:2,l:1},
+{q:`What makes a password strong, and why do length and entropy matter more than complexity rules?`,o:[`Substituting symbols for letters in dictionary words creates sufficient unpredictability to defeat modern cracking approaches.`,`Rotating short passwords monthly frustrates attackers more effectively than any static credential ever possibly could.`,`Incorporating your birthdate, pet name, and favorite sports team personalizes passwords beyond guessing capability.`,`Length and high entropy from unique long passphrases, never reused across sites, resist cracking.`],a:3,l:1},
+{q:`What is phishing, and what are the psychological triggers attackers exploit?`,o:[`Unpatched browser plugins that render crafted HTML pages in ways permitting silent remote execution payloads.`,`Psychological triggers — urgency, fear, authority, curiosity — convincing victims to act against their interest.`,`DNS resolution weaknesses that redirect traffic toward attacker-controlled servers impersonating legitimate banking institutions globally.`,`Weak spam filters that fail statistical analysis of message headers before delivery reaches victim inboxes.`],a:1,l:1},
+{q:`What is the CIA triad (Confidentiality, Integrity, Availability) — and can security ever maximize all three at once?`,o:[`Yes, given sufficient budget and staffing, all three properties can reach their maximum jointly.`,`Confidentiality alone matters; integrity and availability are secondary concerns handled through routine operational procedures.`,`Integrity always dominates in practice, because accurate data compensates for any confidentiality or availability losses.`,`No — controls trade off, e.g., aggressive availability measures frequently weaken confidentiality guarantees considerably.`],a:3,l:1},
+{q:`What is malware, and how do viruses, worms, trojans, and ransomware differ?`,o:[`All four terms describe functionally identical malicious code distinguished only by marketing naming conventions industry-wide.`,`Viruses attach to hosts; worms self-propagate; trojans masquerade; ransomware encrypts data demanding payment.`,`Worms need constant human interaction while viruses replicate autonomously through installed email client applications.`,`Trojans are firmware-level hardware defects; ransomware merely deletes shadow copies without encrypting anything valuable.`],a:1,l:1},
+{q:`Why should you use a password manager instead of remembering passwords?`,o:[`It stores every credential in readable plaintext locally, simplifying audits and simplifying accidental exposure incidents.`,`It generates unique high-entropy secrets per site, leaving only one master phrase to guard.`,`Regulations in most jurisdictions legally require individuals to maintain certified password management software on devices.`,`Manager autofill mechanisms prevent all phishing attempts categorically by verifying destination domains automatically beforehand.`],a:1,l:1},
+{q:`What is two-factor authentication (2FA), and why is SMS-based 2FA weaker than hardware keys or TOTP apps?`,o:[`SMS delivery takes minutes, giving attackers generous windows during which rotating codes unfortunately expire.`,`Carriers designed SS7 specifically so customers could never receive authentication messages reliably under roaming conditions.`,`Modern smartphones physically lack dedicated antenna hardware required for receiving short message service transmissions.`,`SIM swaps, SS7 interception, and phishing relays capture SMS codes; hardware keys resist phishing.`],a:3,l:1},
+{q:`What happens, technically and legally, when you click "I agree" on a Terms of Service?`,o:[`Forms a generally enforceable contract granting data-use rights, though unconscionable clauses remain unenforceable.`,`Creates a completely symbolic gesture carrying zero contractual weight under every major legal system.`,`Immediately transfers copyright ownership of all your user content to whichever platform you registered upon.`,`Activates payment obligations only; data usage terms never become binding without a separate signed instrument.`],a:0,l:1},
+{q:`What is metadata, and why can it reveal more than message content?`,o:[`Data describing other data — sender, timing, location, frequency — often revealing more than content.`,`The specially encrypted body portion of messages protected by transport layer security during transmission sessions.`,`Remnant clusters of previously deleted files surviving on magnetic media despite user-initiated wipe operations.`,`Proprietary pattern collections vendors use for recognizing known malware families within incoming network packets.`],a:0,l:1},
+{q:`What is the difference between HTTP and HTTPS, and what does the padlock icon actually guarantee (and not guarantee)?`,o:[`Complete site trustworthiness, verified legality of the business, and absence of any malicious advertising content.`,`That your device carries no infections and that downloaded payloads will undergo automatic malware disinfection.`,`Transport encryption plus certificate-holder identity verification — never legitimacy or honesty of operators.`,`Guaranteed advertisement-free browsing experience alongside guaranteed protection against every form of credential theft attempt.`],a:2,l:1},
+{q:`What is social engineering, and why does it bypass technical defenses entirely?`,o:[`Perimeter devices simply cannot parse email headers quickly enough during peak organizational traffic periods.`,`It exploits human trust directly; there exists no patch that fixes a person's helpfulness.`,`Every social engineering campaign necessarily begins with an undisclosed zero-day exploit against perimeter appliances.`,`Firewalls categorically lack the processing capabilities required for analyzing attachments sent through corporate mail servers.`],a:1,l:1},
+{q:`What is a software update from a security perspective — and why do unpatched systems pose collective risk?`,o:[`Outdated machines draw excessive electricity, stressing grid infrastructure and indirectly endangering neighbors' connected equipment.`,`Breached warranty terms allow ISPs to throttle connections, degrading neighborhood bandwidth during business weekday hours.`,`Software updates always contain hidden malicious payloads distributed by compromised vendors deliberately poisoning enterprise deployments.`,`Worms propagate through them toward others; herd immunity collapses when infection footholds remain standing.`],a:3,l:1},
+{q:`What is encryption at rest vs. encryption in transit?`,o:[`Rest means data stored on disks; transit means data traveling across networks between endpoints.`,`Rest covers information held inside RAM chips; transit covers signals moving within processor buses.`,`The two terms are fully interchangeable synonyms describing identical states of protected digital information.`,`Transit encryption applies exclusively toward cloud workloads, while local machines cannot achieve resting protection states.`],a:0,l:1},
+{q:`Why is "free" often the product — what is the surveillance business model?`,o:[`Free platforms monetize behavioral profiles, making attention and predicted preferences the actual product.`,`Every zero-cost application necessarily contains spyware harvesting keystrokes for resale toward criminal marketplaces.`,`Government agencies personally fund all popular applications in exchange for unrestricted realtime access.`,`Encryption features are always sold as premium subscriptions separate from the basic service tiers.`],a:0,l:1},
+{q:`What is a firewall, and what does a default-deny posture mean?`,o:[`Administrators themselves receive no access whatsoever under this maximally restrictive institutional security configuration philosophy.`,`Block everything not explicitly permitted, requiring documented justification before granting any new network flows.`,`Permit everything unless explicitly blacklisted, minimizing administrator workload while maintaining acceptable baseline organizational security.`,`Temporarily disabling all filtering appliances until policy documentation receives appropriate executive-level review and signoff.`],a:1,l:1},
+{q:`What is PII (Personally Identifiable Information), and what is the real-world harm of a data breach?`,o:[`Minimal practical consequence arises whenever the stolen records happened to be properly encrypted beforehand.`,`Harm stays confined toward the breached corporation's quarterly stock performance and executive compensation packages.`,`Damages remain purely theoretical considerations discussed academically without documented lasting consequences for affected persons.`,`Identity theft, fraud, stalking, and blackmail — harms that persist and compound for affected victims.`],a:3,l:1},
+{q:`What is the difference between anonymity and pseudonymity?`,o:[`The two concepts are precisely equivalent descriptions of identical unlinkability properties within privacy literature.`,`Pseudonymity provides strictly stronger protection because aliases obscure identity better than being unidentified.`,`Anonymity carries no identifier; pseudonymity maintains a linkable alias that could eventually identify you.`,`Both practices constitute criminal offenses throughout most jurisdictions whenever deployed toward communications or commerce.`],a:2,l:1},
+{q:`What is the backups "3-2-1 rule", and why is ransomware making offline backups essential?`,o:[`Maintain three copies, across two distinct media types, with one copy kept offline offsite.`,`Restore within three days, containing two-hourly incremental snapshots, achieving one-minute recovery objectives afterward.`,`Assign three custodians, two administrators holding decryption keys, and one accountable executive owner of records.`,`Deploy three servers across two racks located within one disaster-recovery datacenter with replication links.`],a:0,l:1},
+{q:`What are digital rights, and why do free and open-source software (FLOSS) licenses matter for user freedom?`,o:[`They reduce software acquisition costs dramatically, making technology affordable for smaller organizations and individuals.`,`They guarantee run, study, modify, and share rights, enabling independent audit and meaningful user control.`,`Their special legal construction categorically prevents every class of defect from entering shipped releases.`,`Their restrictions prohibit all commercial exploitation permanently, ensuring developers retain complete marketplace dominance decisions.`],a:1,l:1},
+
+{q:`How does TLS actually work — handshake, certificates, certificate authorities — and what attacks target each stage?`,o:[`Handshakes, certificate authorities, cipher negotiation, and session resumption — each stage carries distinct failure modes.`,`Purely computational throughput bottlenecks, where cipher operations overwhelm processors causing exploitable timeout conditions routinely.`,`Exclusively lower TCP-layer sequencing defects beneath the cryptographic protocol, unreachable by any standard browser implementation.`,`Nothing — mature TLS versions categorically withstand every published attack approach across modern deployment environments.`],a:0,l:2},
+{q:`What is the difference between symmetric and asymmetric cryptography, and how do hybrid systems like PGP/Signal combine them?`,o:[`Symmetric encryption runs alone with added repetition rounds, multiplying effective strength through doubled computation passes.`,`Asymmetric key exchange establishes a shared symmetric session key balancing performance against authenticity guarantees.`,`Double hashing across both message halves generates composite digests stronger than underlying primitive mathematics.`,`Algorithms rotate automatically hourly, cycling through approved lists so intercepted ciphertexts become worthless afterward.`],a:1,l:2},
+{q:`What is hashing vs. encryption, and why do salt and key-stretching (bcrypt, Argon2) matter for stored passwords?`,o:[`Rainbow tables die against salts; bcrypt/Argon2 iterations make brute-forcing each guess expensive.`,`Stretching compresses credential databases substantially, reducing storage overhead below unprocessed plaintext equivalent requirements.`,`The combination exists mainly satisfying auditor paperwork; modern GPUs cannot attempt offline guesses regardless.`,`Salting accelerates login verification, letting systems authenticate many simultaneous users with dramatically reduced CPU consumption.`],a:0,l:2},
+{q:`How does OSINT differ from hacking legally, and what is the "mosaic effect" in intelligence gathering?`,o:[`Dashboards visually arranging collected fragments onto analyst workspaces using mosaic tiling interface design principles.`,`Separately encrypting intelligence pieces so adversaries cannot reconstruct the assembled investigative picture afterward.`,`An image-steganography technique embedding small tiles of sensitive content within innocuous photographs.`,`Individually harmless fragments combine into a revealing intelligence picture far exceeding each source alone.`],a:3,l:2},
+{q:`What is threat modeling (STRIDE, attack trees), and why should it happen at design time, not after deployment?`,o:[`Diagramming satisfies mandatory documentation requirements demanded by international security certification bodies for compliance.`,`Architecture-level flaws discovered post-deployment cost vastly more to fix — sometimes fixing becomes impossible entirely.`,`Development teams simply prefer producing diagrams early because requirement clarity reduces later implementation confusion.`,`Insurance underwriters mandate documented modeling before policies covering liability against breach-related lawsuits activate.`],a:1,l:2},
+{q:`What is the principle of least privilege, and how do you implement it across users, services, and networks?`,o:[`Granting developers temporary administrator accounts during business hours while restricting ordinary users toward read-only roles.`,`Users, services, and network segments each receive only the minimum necessary rights — time-limited and audited.`,`Disabling logging entirely so malicious insiders cannot observe which sensitive operations triggered defensive alerts.`,`Distributing elevated credentials democratically, since shared responsibility models eliminate individual accountability considerations organizationally.`],a:1,l:2},
+{q:`What is network segmentation, and how would VLANs and DMZs limit lateral movement?`,o:[`Public-facing services gain bandwidth priority while internal segments receive deprioritized queues during congestion events.`,`Zone boundaries choke lateral movement: compromised hosts cannot pivot freely toward protected internal resources.`,`VLAN tag fields undergo continuous cryptographic transformation preventing unauthorized devices from interpreting frame contents.`,`Segmentation architectures categorically replace endpoint antivirus products, making host-based detection deployments entirely unnecessary.`],a:1,l:2},
+{q:`What is a VPN actually doing — and what does it NOT protect you from (browser fingerprinting, the VPN provider itself)?`,o:[`Local ISP visibility of packet contents traversing the encrypted tunnel your client established.`,`Browser fingerprinting, tracking cookies, device malware, and the trust you place in providers.`,`Exposure of your real home IP address toward every website the tunnel client contacts.`,`Passive interception of unencrypted traffic occurring on hostile wireless networks within coffee shops.`],a:1,l:2},
+{q:`What is the difference between vulnerability scanning and penetration testing?`,o:[`Automated scans deliver breadth locating known issues; manual pentests deliver depth exploiting realistic chains.`,`Both activities describe identical engagements differing only in invoicing terminology preferred by respective service vendors.`,`Scanning constitutes illegal activity everywhere while authorized penetration testing enjoys comprehensive statutory immunity internationally.`,`Pentesters never discover vulnerabilities — they exclusively validate scanner findings through scripted reproduction of printed reports.`],a:0,l:2},
+{q:`What are the MITRE ATT&CK tactics, and how do they map to a real intrusion lifecycle?`,o:[`Antivirus signature databases toward heuristic detection categories ranked by observed campaign prevalence statistics.`,`Adversary tactics and techniques across the intrusion lifecycle, from reconnaissance through final exfiltration stages.`,`Regulatory compliance checkboxes against international audit frameworks measuring organizational maturity toward certification milestones.`,`Network OSI layer interactions exclusively, ignoring endpoint behavior beyond packet header inspection capabilities.`],a:1,l:2},
+{q:`What is the difference between a hash collision and a preimage attack — and when should you distrust an algorithm like MD5?`,o:[`Preimage resistance remains intact; however practical chosen-prefix collisions already break signatures and certificate authority checks.`,`Algorithms automatically become untrustworthy once reaching five years of age regardless of demonstrated mathematical properties.`,`Collisions remain purely theoretical curiosities; real-world attacks against MD5 deployments have never succeeded.`,`Only once computing cheap inverted preimages exist should anyone abandon any hash function for anything.`],a:0,l:2},
+{q:`How do browser cookies, supercookies, and tracking pixels work — and what defenses exist (uBlock, First-Party Isolation)?`,o:[`Private browsing windows alone, which strip every storage vector and defeat cross-site identification reliably.`,`Disabling HTTPS everywhere so trackers cannot embed pixels within encrypted streams your browser renders.`,`Switching monitors periodically alters rendered canvas characteristics, confusing fingerprinting scripts collecting display measurements.`,`Content blockers, first-party isolation, canvas randomization, and storage cleanup resisting storage-based reidentification.`],a:3,l:2},
+{q:`What is supply chain security, and why do incidents like SolarWinds and xz-utils matter so much?`,o:[`One poisoned upstream source invisibly compromises thousands of downstream victims who trusted that dependency blindly.`,`These incidents stay rare, contained, and harmless because patch automation reverses malicious modifications within hours.`,`Supply-chain compromises exclusively plague open-source ecosystems; proprietary vendors maintain structurally immune development pipelines.`,`Package scanners catch every malicious insertion automatically, rendering upstream compromise essentially moot for practitioners.`],a:0,l:2},
+{q:`What is disk encryption (LUKS, BitLocker, FileVault), and where are its real weaknesses (cold boot, DMA, evil maid)?`,o:[`The underlying AES-256 mathematics, which breaks under sustained GPU assault within practical timescales currently.`,`Cold boot RAM remanence, DMA attacks, evil-maid tampering, and coercion against passphrase holders.`,`Storage capacity limitations constraining ciphertext expansion beyond typical consumer drive geometries available.`,`Filename conventions leaking document classifications despite otherwise robust sector-level encryption protecting file contents.`],a:1,l:2},
+{q:`What is the difference between IDS and IPS, and why are both increasingly replaced by EDR/XDR?`,o:[`Legacy intrusion appliances were formally outlawed after repeated court rulings found their logging unconstitutional.`,`Endpoint sensor vendors undercut legacy appliance pricing, rendering network monitoring economically irrational for enterprises.`,`Encrypted traffic blinds network sensors; endpoint telemetry observes processes, memory, and behaviors signatures miss.`,`Manufacturers discontinued IDS hardware permanently, forcibly migrating every existing deployment toward successor technologies.`],a:2,l:2},
+{q:`What is log retention policy, and how do you balance forensic readiness against privacy law (GDPR storage limits)?`,o:[`Retain everything indefinitely because comprehensive logging always trumps individual privacy preferences within corporate environments.`,`Purge daily because logs categorically contain no personal data worth any legal consideration whatsoever.`,`Investigative necessity justifies retaining what probes need — no longer — under documented lawful basis.`,`Retention duration depends exclusively upon storage budgets rather than any applicable regulatory or judicial requirements.`],a:2,l:2},
+{q:`What is secure deletion — why is "deleting" a file rarely deletion, and what do TRIM/wear-leveling do to forensic traces?`,o:[`Filesystem write-protection flags physically prevent overwriting sectors until administrators explicitly unlock them individually.`,`Deletion removes pointers only; remnants, journaling, TRIM timing, and wear-leveling leave recoverable residue.`,`Encryption mathematically prevents any deletion method from succeeding regardless of overwritten pass counts applied.`,`Operating systems mandate recycle-bin staging phases making permanent removal impossible through any user-accessible mechanism.`],a:1,l:2},
+{q:`What is a bug bounty vs. responsible disclosure vs. full disclosure — and what are the ethics of each?`,o:[`Bounty means paid private reporting; responsible means vendor-fix-then-publish; full means immediate public release.`,`All three describe identical coordinated processes differing only in which party issues the eventual press release.`,`Full disclosure remains universally illegal, while bounty programs contractually forbid every researcher from ever publishing findings.`,`Responsible disclosure requires researchers hand all discovered vulnerabilities permanently toward affected vendors without acknowledgment.`],a:0,l:2},
+{q:`What is license copyleft (GPL) vs. permissive (MIT/Apache), and how does licensing affect security auditability?`,o:[`Copyleft permanently prohibits commercial use; permissive licenses exclusively cover hobbyist and educational redistribution contexts.`,`Permissive licenses require derivative source publication; copyleft freely permits proprietary closure of community-contributed improvements.`,`Both license families function primarily as trademark registration instruments governing brand usage rather than code rights.`,`GPL requires derivatives remain equally free; MIT/Apache permit proprietary reuse — shaping who audits what.`],a:3,l:2},
+{q:`What is the difference between privacy by design, privacy by default, and data minimization under GDPR?`,o:[`Safeguards architecturally built in; protective settings shipped out-of-the-box; collection limited strictly toward necessity.`,`Three interchangeable GDPR synonyms describing an identical obligation phrased variously across different regulation articles.`,`Minimization means purging databases daily; defaults mean consent popups; design means annual audit paperwork.`,`Design refers to graphic interfaces; defaults refer to cookie banners; minimization refers compression algorithms.`],a:0,l:2},
+
+{q:`How would you conduct a full OSINT investigation on a target organization — from passive footprinting to breach-data correlation — while keeping your own footprint zero?`,o:[`Passive collection — certificate logs, archives, breach corpora — via anonymized infrastructure never touching targets.`,`Aggressive port scans across their entire allocated address space to enumerate exposed services comprehensively.`,`Pretexting calls toward receptionists impersonating internal IT staff needing urgent credential verification assistance.`,`Continuous ping sweeps against every registered subnet probing live responsiveness patterns across business hours.`],a:0,l:3},
+{q:`How do attribution problems undermine cyber threat intelligence, and why are "false flag" operations a genuine concern in nation-state analysis?`,o:[`Domain resolution completes slowly, delaying analyst workflows beyond actionable decision windows during active campaigns.`,`Infrastructure, tools, and tradecraft get rented, reused, and deliberately planted — false flags destabilize national-level conclusions.`,`Log files expire automatically after seventy-two hours, erasing every trail investigators could conceivably follow.`,`Threat actors share antivirus subscriptions, making malware detections indistinguishable across nominally rival espionage organizations.`],a:1,l:3},
+{q:`How does Tor's onion routing work at the protocol level, and what are realistic de-anonymization vectors (traffic correlation, exit node attacks, browser fingerprinting)?`,o:[`Correlation by globally positioned adversaries, malicious exits, browser fingerprinting, compounded by operational mistakes.`,`Factoring the RSA moduli underpinning each relay's long-term identity keys using quantum annealing schedules.`,`Guessing onion layer sequencing, since routing decisions derive from predictable rotating node membership lists.`,`Central Tor logging services recording every circuit request including originating addresses and destinations.`],a:0,l:3},
+{q:`What is a side-channel attack, and how do timing, power, cache (Spectre/Meltdown), and acoustic channels break mathematical guarantees?`,o:[`Insufficient key lengths relative toward modern factoring capabilities applied across deployed public-key infrastructures.`,`Open listening ports exposing deprecated protocol versions accepting unauthenticated management commands from anywhere.`,`Implementation leakage — timing, cache state, power draw — bypassing the mathematical security guarantees.`,`Outdated TLS versions negotiated when clients downgrade through legacy handshake compatibility mechanisms.`],a:2,l:3},
+{q:`How would you design a digital forensics process preserving chain of custody — acquisition, imaging, hashing, timeline building — so evidence survives court scrutiny?`,o:[`Timely screenshots of the active desktop captured immediately before powering down and sealing every involved machine.`,`Casual file copying through graphical explorers, followed by verbal testimony describing the examiner's recollections.`,`Documented chain of custody, hash-verified imaging, standard tooling, and reproducible defensible methodology.`,`Exclusive reliance upon investigator memory, supplemented by contemporaneous handwritten notebook entries maintained privately.`],a:2,l:3},
+{q:`What is memory forensics, and why do volatile artifacts (processes, injected code, encryption keys) often matter more than disk artifacts?`,o:[`Physical RAM capacities exceed drive sizes in modern workstations, preserving proportionally larger evidence surfaces.`,`Volatility holds running processes, injected code, unlocked keys, and live sockets — never written diskward.`,`Disk artifacts are inherently fabricated through journaling mechanisms while RAM preserves pristine ground truth.`,`Memory timestamps never suffer clock skew, unlike filesystem timestamps manipulated through automatic sync daemons.`],a:1,l:3},
+{q:`How does anti-forensics work — timestamps manipulation, log wiping, steganography — and how do investigators counter it?`,o:[`Steganographic concealment remains absolutely undetectable by definition, thwarting every conceivable examination methodology proposed.`,`Manipulated timestamps and wiped logs leave suspicious gaps — artifacts themselves — countered by redundant source correlation.`,`Reliable wiping always succeeds against every examiner, guaranteeing adversaries permanent freedom from forensic reconstruction.`,`Anti-forensics merely describes antivirus evasion, bearing no relationship toward evidence handling or courtroom proceedings.`],a:1,l:3},
+{q:`What is a zero-day economy: how are exploits brokered, priced, and weaponized — and what are the ethics of exploit markets?`,o:[`Vendors openly auction their own discovered vulnerabilities, maintaining public transparency around exploit availability pricing.`,`Brokers auction exclusive capabilities scaled by target longevity and stealth; ethics hinge on buyers.`,`Researchers publish every exploit freely, monetizing through consulting engagements celebrating their community contributions publicly.`,`Exploit listings carry weekly expiration, forcing continuous repurchase cycles refreshing broker revenue streams automatically.`],a:1,l:3},
+{q:`How does PKI fail in practice — rogue CAs, certificate transparency, DANE — and what would a trust-minimized alternative look like?`,o:[`RSA mathematics collapses under targeted lattice attacks executed against standard production key lengths.`,`Any of hundreds of certificate authorities can betray trust; mitigations span transparency logs, pinning, DANE.`,`Deployed key lengths proved excessive, accidentally enabling quantum adversaries ahead of migration schedule expectations.`,`Browsers cache certificates permanently offline, preventing revocation checking regardless of what authorities subsequently publish.`],a:1,l:3},
+{q:`What is the difference between OPSEC indicators and signatures, and how would you build a personal OPSEC profile using the five-step cycle (identify critical info → threats → vulnerabilities → risk → countermeasures)?`,o:[`Purchase tooling, install everything, configure defaults, ignore maintenance, assume completion delivers permanent protection.`,`Identify critical information, enumerate threats, find vulnerabilities, weigh risks, apply countermeasures — then iterate.`,`Encrypt drives, hide metadata, deny inquiries, deceive contacts, and repeat the sequence every fortnight.`,`Scan weekly, patch whatever appears, rescan promptly, patch again eagerly, then pray compromises never happen.`],a:1,l:3},
+{q:`How do modern endpoint detection systems catch adversaries, and how does a red team test them (LOLBins, living-off-the-land, direct syscalls, EDR blind spots)?`,o:[`Renaming malicious executables toward "svchost.exe" suffices, because detection engines match filenames exclusively today.`,`Email-bombing SOC analysts creates alert fatigue, masking genuine beaconing within overwhelming notification floods.`,`LOLBins, direct syscalls, unhooking, in-memory execution — blending telemetry noise with legitimate administrative activity.`,`Manually disabling every installed agent first, then operating freely across the undefended environment afterward.`],a:2,l:3},
+{q:`What is Kerberoasting, Pass-the-Hash, and Golden Ticket — and what architectural changes actually defeat credential theft?`,o:[`Enforcing longer passwords alone, since fourteen-character credentials withstand every offline cracking attempt definitively.`,`Renaming the Administrator account, because native Windows resolution cannot locate renamed well-known security principals.`,`Tiered administration, credential guarding, managed service accounts — architectural change removing excessive domain privileges.`,`Deploying signature-based antivirus everywhere, catching pass-the-hash tooling through exhaustive static detection databases.`],a:2,l:3},
+{q:`How does post-quantum cryptography change threat models — and why is "harvest now, decrypt later" a present-day risk?`,o:[`Commercial quantum computers currently decrypt RSA today, and archives already sit exposed awaiting processing.`,`Storage became essentially free, so adversaries indiscriminately hoard ciphertext without any strategic intention behind it.`,`Recorded traffic, harvested under today's weak assumptions, awaits future quantum cryptanalysis breaking RSA/ECC.`,`AES implementations will fail next year because block cipher mathematics degrades against upcoming processor generations.`],a:2,l:3},
+{q:`What is the legal framework governing pentesting (CFAA, Computer Misuse Act, authorization scopes) — and where do ethical hackers most often cross lines accidentally?`,o:[`Conducting scans within their own laboratories against deliberately provisioned vulnerable target machines and throwaway VMs.`,`Scope creep — probing beyond written authorization, or continuing after encountering sensitive data during engagements.`,`Merely installing Kali Linux, since possessing dual-use distributions constitutes criminal possession in several jurisdictions.`,`Reading publicly indexed CVE entries, which requires prior vendor permission under computer fraud statutes.`],a:1,l:3},
+{q:`How would you harden a Linux server from bare metal: kernel parameters, MAC (SELinux/AppArmor), service minimization, immutable infrastructure?`,o:[`Installing two competing antivirus suites simultaneously, doubling detection odds through cross-vendor signature coverage.`,`Attractive graphical login screens replacing console access, deterring opportunistic physical attackers through polish.`,`Scheduled weekly reboots clearing any attacker persistence lacking init registration across power cycles.`,`Sysctl tightening, SELinux/AppArmor enforcement, service minimization, immutable infrastructure deployed through code.`],a:3,l:3},
+{q:`What is fuzzing (AFL, coverage-guided mutation), and why did it transform vulnerability discovery in FLOSS?`,o:[`Feedback loops steer inputs toward novel code paths, surfacing deep memory bugs with minimal human labor.`,`Fuzzing categorically replaces manual code review, eliminating the need for experienced maintainers reviewing patches.`,`Fuzzer instrumentation compiles projects faster, encouraging contributors toward rapid iterative development cycles globally.`,`Fuzzing primarily documents APIs, generating comprehensive reference material maintainers otherwise neglect writing themselves.`],a:0,l:3},
+{q:`How does steganography differ from encryption, and what are detection methods (statistical analysis, deep learning)?`,o:[`Attempting common passwords against embedded archives within suspicious image files discovered during investigations.`,`Statistical anomaly analysis of LSB distributions, plus machine classifiers trained separating covers from carriers.`,`Reading file extensions carefully, since embedded payloads frequently rename containers revealing themselves unintentionally.`,`Brute-forcing image resolution parameters until hidden data emerges visibly within reconstructed pixel arrangements.`],a:1,l:3},
+{q:`What is the tension between E2EE messaging and lawful access — technically (key escrow, client-side scanning) and ethically?`,o:[`Bandwidth costs escalate dramatically once scanning infrastructure gets deployed across large messaging networks worldwide.`,`Emoji rendering breaks unpredictably when providers instrument content inspection before delivering rendered messages.`,`Escrow and client-side scanning create systemic weaknesses — a backdoor for authorities serves everyone attacking.`,`Message backup file sizes grow substantially, straining storage quotas allocated toward ordinary free-tier subscribers.`],a:2,l:3},
+{q:`How do container and VM escapes work, and what isolation boundary assumptions do cloud tenants rely on?`,o:[`Perimeter firewalls alone, since providers guarantee no traffic crosses tenant boundaries without explicit route configuration.`,`Provider encryption of customer data, which structurally prevents neighboring tenants from launching escape attempts.`,`Regular physical server relocation, confusing attackers seeking persistent access toward any particular hosted workload.`,`Escape-proof hypervisor and container boundaries separating tenant workloads from hosts and each other.`],a:3,l:3},
+{q:`What is adversary emulation vs. red teaming vs. purple teaming — and how do you measure defensive improvement objectively?`,o:[`Mapping executed attack techniques against logged detection coverage percentages before and after remediation work.`,`Tracking red team morale improvements alongside declining defender frustration through post-engagement satisfaction survey instruments.`,`Counting findings the blue team successfully ignored during debriefs, demonstrating healthy skepticism toward red noise.`,`Reporting raw log volume growth, assuming larger storage correlates directly with improved detection maturity.`],a:0,l:3},
+
+{q:`De-anonymizing a Tor hidden service — the limiting factor?`,o:[`Discovering .onion addresses, which requires specialized directory crawling unavailable outside intelligence community circles.`,`Traffic correlation needing privileged vantage points, compounded by target behavioral slips and patience.`,`Breaking onion-layer encryption mathematics, which currently exceeds every nation-state cryptanalytic budget combined.`,`Accessing Tor's central registry, which logs every hidden-service descriptor alongside requester identity permanently.`],a:1,l:4},
+{q:`Reconstructing a wiped encrypted filesystem from chip-off forensics hinges on…`,o:[`Requesting master keys from manufacturers through bilateral legal assistance treaty channels against reluctant vendors.`,`Wear-leveling residue, controller cache cells, and hidden-volume plausibility structures surviving logical wipes.`,`CRC redundancy fields reconstructing erased sectors mathematically from parity information distributed across drives.`,`Color-coded journal entries encoding prior file allocation metadata readable through proprietary forensic parsing utilities.`],a:1,l:4},
+{q:`Formal verification of cryptographic protocols (Tamarin, ProVerif) catches what manual review misses because…`,o:[`Automated provers read specification documents dramatically faster than any committee of experienced human reviewers.`,`Randomized testing executes more iterations nightly, statistically surfacing low-probability flaws overlooked during reviews.`,`Compiler optimization passes get evaluated, catching transformations human reviewers never inspect or anticipate.`,`Exhaustive state-space exploration reveals subtle interleavings and handshake races celebrated protocols naively trusted.`],a:3,l:4},
+{q:`Game-theoretic deception stacks in a SOC yield…`,o:[`Guaranteed prosecution evidence, since every attacker interaction with decoy assets gets admissibly recorded forever.`,`Reduced infrastructure costs, because honeypots run cheaper than production hardening across comparable coverage areas.`,`Lower network latency, as decoy segments shortcut routing paths that production forwarding tables traverse.`,`Inflated attacker costs alongside intelligence harvests — decoys force spend while revealing tradecraft.`],a:3,l:4},
+{q:`Do secure enclaves and confidential computing (TEE side channels, attestation weaknesses) solve hardware trust?`,o:[`They solve it physically: silicon-based attestation eliminates manufacturer influence over any runtime measurement whatsoever.`,`They shift it: attestation anchors in manufacturer keys, and side channels remain exploitable meanwhile.`,`They shift nothing, because enclaves constitute pure software abstractions indifferent toward underlying physical trust.`,`They solve it cryptographically: chained signatures make any component compromise instantly visible toward all participants.`],a:1,l:4},
+{q:`Architecting a nationwide anonymity network resistant to global passive adversaries — mixing, cover traffic, metadata-resistant designs — trades off…`,o:[`Cryptographic strength, because mix-delays shorten key schedules to accommodate routing latency budgets required.`,`Key length, since longer covers demand proportionally reduced modulus sizes to fit constrained overlay protocols.`,`Performance — cover traffic, mixing delays, decentralization overhead — purchasing who-talks-to-whom opacity.`,`DNS reliability, because resolver indirection collapses whenever anonymity layers queue lookup requests beyond timeout windows.`],a:2,l:4},
+{q:`TPM/measured-boot trust chaining (TPM, Secure Boot) ultimately anchors…`,o:[`The user's login passphrase, which unlocks stored measurements guarding every subsequent boot-stage integrity evaluation.`,`The hypervisor layer, which mediates every attestation exchange between guests and remote verifying parties.`,`The browser, whose pinned certificate chains validate every measurement quote presented toward relying services.`,`Upstream manufacturer keys and firmware — moving, rather than eliminating, the root-of-trust question.`],a:3,l:4},
+{q:`A privacy impact assessment of a contact-tracing or CBDC system fails proportionality when…`,o:[`Implementation costs exceed projected operational budgets, undermining the economic justification presented within enabling legislation.`,`Users complain loudly through consultation exercises, regardless of what technical safeguards the design incorporates.`,`Interface aesthetics disappoint reviewers, since adoption targets depend critically upon polished user experience metrics.`,`Transaction traceability exceeds what payment efficiency plausibly requires — purpose-necessary means stay unproven.`],a:3,l:4},
+{q:`The Dual_EC_DRBG lesson (kleptography, sabotaged standards)?`,o:[`NIST standards undergo flawless international peer review, making deliberate sabotage concerns paranoid historical revisionism.`,`Kleptography: attacker-chosen parameters let a secret constant predict outputs — transparent design processes become mandatory.`,`Elliptic curve mathematics is intrinsically suspect, warranting wholesale abandonment across every cryptographic application domain.`,`Random generators cannot technically embed backdoors, so the episode proves journalistic misunderstanding rather than vulnerability.`],a:1,l:4},
+{q:`Detecting years-long nation-state firmware implants (UEFI bootkits, router persistence) requires…`,o:[`Signature antivirus, whose vendor databases catalog every known nation-state UEFI implant through static hash matching.`,`Reinstalling the operating system repeatedly, since persistence exists exclusively within software layers above the bootloader.`,`Consumer frequency scanners sweeping offices for anomalous radio emissions implant beacons supposedly generate continuously.`,`Boot-time integrity attestation diffing baselines, plus hardware-level measurements catching tampering below the OS.`],a:3,l:4},
+{q:`When is machine-learning-based reverse engineering (semantics recovery, decompilation) reliable vs. confidently wrong?`,o:[`Against stripped binaries, where absent symbols make any semantic inference categorically impossible for trained models.`,`Against open-source builds, because public compilation reproduces originals making learned patterns vacuous practically.`,`Never — modern models reconstruct semantics accurately across every architecture and compiler combination tested.`,`On obfuscated novel code — models hallucinate confidently out-of-distribution, demanding human corroboration always.`],a:3,l:4},
+{q:`What crosses OSINT research into offense across legal regimes (US vs. EU privacy law vs. data localization)?`,o:[`Consulting WHOIS records, since registrar lookups constitute unauthorized access under computer misuse legislation.`,`Viewing public LinkedIn profiles, which legally constitutes impersonation whenever performed using assumed professional identities.`,`Reading public registries, because aggregating filings online implicates data protection statutes across several jurisdictions.`,`Active probing, pretexting under false pretense, or targeting individuals absent lawful basis — jurisdiction-dependent.`],a:3,l:4},
+{q:`The empirical lesson of 90-day coordinated vulnerability disclosure deadlines?`,o:[`Deadlines consistently culminated toward litigation, teaching researchers silence whenever vendors ignore coordinated disclosure attempts.`,`Responsive vendors accelerated patches; rushed flawed fixes appeared; refusers forced public-risk decisions.`,`Vendors collectively learned ignoring reporters entirely, since publishing within ninety days never produced consequences.`,`Deadline effects proved statistically indistinguishable from open-ended coordination, rendering fixed timelines pointless administratively.`],a:1,l:4},
+{q:`Attacking ML models (adversarial examples, model inversion, membership inference, data poisoning) means for AI-assisted security tooling that…`,o:[`AI assistance remains categorically trustworthy, because production security models deploy beyond adversarial reach.`,`Tooling itself becomes attack surface — poisoning, adversarial inputs, and inversion create supply-chain exposure.`,`Only image classifiers carry meaningful attack surface, leaving detection models and binary analyzers unaffected.`,`Human error disappears entirely once models handle triage, correlating, and initial incident response drafts.`],a:1,l:4},
+{q:`Lawful intercept meets encrypted, ephemeral, remote-executed infrastructure — the interaction is…`,o:[`Warrants apply identically toward servers and serverless environments, since intermediaries retain permanent comprehensive logs.`,`Providers voluntarily log everything indefinitely, making intercept architecture obsolete across every conceivable cloud deployment.`,`Policy questions become irrelevant, because transient compute renders any interception debate academically meaningless.`,`Ephemeral, remote-executed workloads leave nothing interceptable — forcing client-side access demands, reopening backdoors.`],a:3,l:4},
+{q:`Auditing a FLOSS dependency tree for malicious behavior at open-source scale requires…`,o:[`Reproducible builds, Sigstore provenance signing, confusion defenses, SBOMs, plus maintainer trust telemetry.`,`Every contributor personally reading each transitive dependency line, because automation introduces unacceptable blind spots.`,`Exclusive reliance upon package-manager checksums, which cryptographically guarantee repository submissions arrive untampered always.`,`Avoiding third-party dependencies forever, since vendoring everything internally renders supply-chain concerns moot.`],a:0,l:4},
+{q:`Why have every technical key-escrow proposal historically failed?`,o:[`Marketing failures: proposals were technically sound, but public campaigns never explained their benefits compellingly.`,`Throughput penalties: escrow verification slowed commerce intolerably, despite the architecture functioning flawlessly otherwise.`,`Unanimous judicial rejection: courts independently struck down every escrow scheme across all relevant jurisdictions.`,`The escrow key becomes one catastrophic target — nobody can technically restrict access toward "good guys" exclusively.`],a:3,l:4},
+{q:`Quantifying "blending in" OPSEC effectiveness means…`,o:[`Counting proxy hops deployed, assuming layered routing depth correlates directly with achieved operational anonymity.`,`Base-rate analysis: measuring timing, linguistic, and fingerprint distinctiveness against representative population baselines.`,`Hiring pentesters annually, treating their engagement findings toward your habits as definitive privacy measurements.`,`Declaring the exercise unmeasurable, since anonymity properties resist every empirical instrument ever proposed.`],a:1,l:4},
+{q:`The core containment problem for agentic AI systems with tool access?`,o:[`Token consumption costs spiral, since agents pursuing chains burn budgets faster than human analysts.`,`Model size limits constrain capability growth, bounding any damage autonomous tooling might accomplish realistically.`,`Latency ceilings restrict real-time harm, because inference delays give defenders reaction windows inherently.`,`Prompt-injection confusion: agents cannot distinguish instructions from data — requiring capability-sandboxed architectures.`],a:3,l:4},
+
+{q:`Is perfect security achievable, or is security fundamentally an economics problem (market failure, misaligned incentives, insurance-driven resilience)?`,o:[`Misaligned incentives — vendors externalize breach costs while users cannot evaluate quality — sustain underinvestment.`,`Hardware procurement dominates budgets, leaving insufficient margins for recruiting qualified operational personnel competitively.`,`Cryptographic mathematics remains too demanding, constraining what any realistically funded team might implement correctly.`,`Adversaries command strictly superior resources, making defensive spending structurally futile regardless of allocation strategy.`],a:0,l:5},
+{q:`Can anonymity and accountability coexist in a digital society — or is the pseudonymous-economy model (e.g., reputation-weighted identity) the only viable middle ground?`,o:[`Universal real-name legislation, requiring government identification attached toward every account and transaction performed.`,`Comprehensive surveillance combined with independent oversight boards auditing access after the fact retroactively.`,`Reputation-weighted pseudonymity: persistent earned identity, unlinkable toward legal identity absent extraordinary cause.`,`Absolute untraceable anonymity accepting that some harmed victims necessarily lack any civil recourse avenue.`],a:2,l:5},
+{q:`Who should hold the power of decryption: governments, individuals, algorithms — and what does each answer imply for the architecture of the internet itself?`,o:[`Minimal structural consequences, because narrow lawful access leaves every remaining architecture principle completely untouched.`,`Improved privacy overall, since state custody demonstrably deters criminal exploitation better than key-holding individuals.`,`Faster network performance, because centralized decryption points optimize routing paths eliminating redundant encryption overhead.`,`Re-centering infrastructure around guaranteed access points, dismantling end-to-end trust models universally.`],a:3,l:5},
+{q:`Is the right to privacy a natural right, a legal construct, or an obsolete concept in a world of ambient sensing and inferred data?`,o:[`Privacy enjoys enduring fashion appeal; consumers reward brands advertising discretion, disciplining markets adequately.`,`Younger demographics demonstrably disregard sharing norms, proving attitudes inevitably shift toward accepting exposure.`,`Existing statutory frameworks already solved collection problems comprehensively, making philosophical objections redundant now.`,`Inferred intimacy from ambient data reveals traits never consciously disclosed — collapsing consent frameworks.`],a:3,l:5},
+{q:`What is the ethical boundary between OSINT for journalism/research and doxxing — and who arbitrates when "publicly available" ≠ "ethically usable"?`,o:[`Platforms' advertising algorithms, which empirically classify harassment signals better than any human editorial board.`,`National security agencies, whose classification determinations preempt journalistic judgment wherever public interest conflicts arise.`,`Investigated targets themselves, since ethical restraint requires obtaining consent before publishing anything gathered.`,`Nobody neutrally — norms hinge on public-interest purpose, minimal harm, and acknowledged consent asymmetries.`],a:3,l:5},
+{q:`Does open source inherently produce more secure software, or just auditable software that few audit? What do Heartbleed, xz, and Log4Shell collectively show?`,o:[`Critical infrastructure runs upon volunteer-maintained code suffering structural under-resourcing despite theoretical auditability.`,`Popularity demonstrably confers security, because widespread deployment attracts proportionally abundant independent reviewer attention.`,`Proprietary development proved empirically superior, since identical defects never surfaced within closed-source equivalents.`,`Memory-unsafe languages exclusively caused every failure, absolving maintainers and funding models entirely.`],a:0,l:5},
+{q:`Is cyber deterrence possible between asymmetric actors — or does attribution failure doom deterrence the way it fails in terrorism?`,o:[`Hackers exhibit clinical fearlessness, insulating them psychologically against retaliation threats conventional adversaries credibly perceive.`,`Attribution ambiguity lets aggressors deny involvement, severing the linkage credible retaliation threats require.`,`International law categorically prohibits every cyber weapon, eliminating lawful retaliation options defenders might exercise.`,`Defense holds inherent permanence: attackers cannot achieve strategic gains against properly funded defensive programs.`],a:1,l:5},
+{q:`Should exploit developers bear moral responsibility for downstream harm — and does the dual-use nature of security research justify unrestricted publication?`,o:[`None whatsoever: tools remain morally neutral regardless of foreseeable deployment, period, beyond any argument.`,`Unconditional criminal culpability attaching toward every researcher whose released work later enables abuse.`,`Government employees bear sole responsibility; independent researchers publishing publicly remain categorically beyond accountability.`,`Contested: dual-use research carries defensive value, yet release decisions create foreseeable harm scaling accordingly.`],a:3,l:5},
+{q:`What duty do engineers in free countries have to build anonymous infrastructure for dissenters under authoritarian regimes?`,o:[`None: market forces allocate development effort efficiently toward whichever populations can actually fund tooling.`,`Reporting surveillance patterns toward the United Nations, avoiding direct technical involvement in contested foreign politics.`,`Refusing anonymity tooling entirely, since such infrastructure chiefly serves criminal elements rather than legitimate dissidents.`,`Strong case for prioritizing censorship-resistant, metadata-protecting infrastructure, weighed honestly against misuse potential.`],a:3,l:5},
+{q:`How should the law treat automated offensive tooling (AI pentesters, autonomous worms) — is current liability law structurally incapable of assigning blame?`,o:[`Courts dislike technology generally, producing inconsistent precedent whenever defendants present technical evidence during trials.`,`Judges lack technical literacy, misreading basic exhibits — remediable through better expert witness screening procedures.`,`Assignable owners always exist, meaning existing negligence doctrines straightforwardly allocate responsibility across every scenario.`,`Causation blurs across developer-deployer-agent chains; autonomous adaptation defeats traditional intent requirements.`],a:3,l:5},
+{q:`Is the "right to repair" a security issue, a property issue, or a freedom issue — and how does proprietary firmware undermine all three?`,o:[`Replacement parts cost excessively, harming consumers financially while enriching authorized service networks indefinitely.`,`Warranties void upon independent repair, discouraging technically capable owners from servicing their purchased possessions.`,`Locked firmware establishes repair monopolies, blocks independent patching, and strips owner control simultaneously.`,`Repair restrictions constitute purely economic nationalism, protecting domestic service employment against foreign competitors unfairly.`],a:2,l:5},
+{q:`Can digital self-determination (data ownership, portable identity, local-first software) defeat surveillance capitalism — or does network effect inevitably re-centralize power?`,o:[`Yes trivially: once users control storage, network incentives dissolve automatically without any further architectural intervention.`,`Certainly not: users overwhelmingly prefer cloud convenience, voting against self-hosting through revealed behavioral preference.`,`Absolutely, provided app stores simply ban tracker SDKs, which eliminates the underlying business models.`,`Uncertain — network effects re-centralize relentlessly; survival demands protocol-level interoperability mandates.`],a:3,l:5},
+{q:`Sybil society: when AI-generated personas become indistinguishable from humans, what happens to anonymity rights and "digital personhood"?`,o:[`Nothing changes, since CAPTCHA technologies reliably distinguish automated accounts indefinitely through evolving challenge schemes.`,`Bots acquire legal personhood automatically, enjoying constitutional protections once passing behavioral equivalence thresholds.`,`Current moderation staffing suffices, because human reviewers still outperform every automated detection approach.`,`Behavioral verification collapses; identity shifts toward proof-of-personhood schemes carrying heavy privacy costs.`],a:3,l:5},
+{q:`Does the FLOSS model scale to AI? What does open-weight vs. open-training-data mean for auditability — and is "openwashing" the new security theater?`,o:[`Publishing cleaner training datasets: scrubbing sensitive records thoroughly while preserving statistical fidelity for research.`,`Claiming openness through released weights while withholding training data and provenance, limiting auditability.`,`Closing all models permanently, sealing previously accessible checkpoints behind commercial licensing gates retroactively.`,`Overusing "open" throughout marketing interfaces, a cosmetic branding exercise bearing no substantive organizational meaning.`],a:1,l:5},
+{q:`Is mass surveillance ever justified — under what evidentiary standard, with what institutional safeguards?`,o:[`Announced threat levels, which license proportional collection spikes whenever official warnings elevate domestic readiness postures.`,`Public opinion polling, since majority comfort legitimizes dragnet collection under majoritarian governance frameworks.`,`Technology availability: agencies necessarily deploy whatever capability adversaries possess, regardless of individualized suspicion.`,`Evidentiary thresholds plus institutional safeguards — targeted collection historically outperforms bulk on efficacy and rights.`],a:3,l:5},
+{q:`Cyberspace governance: is treaty-based cyberpeace realistic or utopian?`,o:[`Verification parallels nuclear arms counting: observable indicators permit compliance monitoring analogous toward warhead inspections.`,`It already exists fully: ratified instruments currently govern state conduct, leaving implementation gaps purely procedural.`,`Conflict remains inevitable regardless, so treaties waste negotiating capital better spent preparing offensive capability.`,`It faces deep skepticism: compliance verification lacks anything resembling missile-count observability, weakening enforcement.`],a:3,l:5},
+{q:`What does "consent" mean when data processing is incomprehensible (opaque ML inference) — and is the entire notice-and-consent paradigm dead?`,o:[`Users grow lazy, clicking through interstitials because dark-pattern interfaces deliberately frustrate informed deliberation.`,`Inference chains become incomprehensible — meaningful consent presupposes comprehension that opaque processing destroys.`,`Regulators interfere through contradictory overlapping mandates, burdening publishers with impossible layered-notice displays.`,`Applications multiply popup quantity, exceeding cognitive budgets and prompting reflexive dismissals regardless of substance.`],a:1,l:5},
+{q:`Is security through obscurity always bad, or is Kerckhoffs' principle an idealization that real layered defense quietly violates everywhere?`,o:[`Yes — categorically, since hidden mechanisms inevitably leak, leaving nothing once discovery occurs.`,`No — hiding beats encryption outright: undiscovered weaknesses never get exploited, making secrecy superior.`,`Open-source uniquely suffers from visibility, which explains why proprietary equivalents demonstrably contain fewer defects.`,`Kerckhoffs' ideal governs core primitives, though layered defense legitimately treats implementation opacity as friction.`],a:3,l:5},
+{q:`What is the relationship between privacy and freedom of thought — can cognitive liberty survive pervasive behavioral prediction?`,o:[`Meaningless — cognition occurs privately regardless, since no external observation penetrates subjective deliberation processes.`,`Irrelevant within democracies: chilling effects documented exclusively under authoritarian regimes, sparing liberal institutions.`,`Behavioral prediction shapes choices pre-deliberation — surveillance converts inner life toward influenceable data.`,`Advertising cannot influence beliefs materially; commercial persuasion provably fails altering considered political or personal convictions.`],a:2,l:5},
+{q:`If you could impose exactly one structural change to make the digital world freer and safer — what is the strongest defensible candidate?`,o:[`Mandating antivirus ubiquitously, raising baseline hygiene through certified endpoint protection preinstalled everywhere.`,`Protocol-level interoperability mandates: breaking network-effect lock-in, redistributing power, preserving pseudonymous access.`,`Banning anonymity comprehensively, attributing every action toward verified identities through mandatory real-name infrastructure.`,`Global real-ID internet: a unified authentication layer certifying every user across every service universally.`],a:1,l:5}
+];
+
+/* ===================== ENGINE ===================== */
+const LV_NAMES={1:`LV.1 BASIC`,2:`LV.2 INTERMEDIATE`,3:`LV.3 ADVANCED`,4:`LV.4 EXPERT`,5:`LV.5 MASTERMIND`};
+const LV_XP={1:20,2:40,3:60,4:80,5:100};
+const LV_COLOR={1:`#00ff41`,2:`#ffb000`,3:`#ff7a00`,4:`#ff2b2b`,5:`#b06cff`};
+const WHY={
+  1:`Core mental model. Get this wrong and every control you build sits on sand — security, privacy and cybersecurity overlap but answer different questions.`,
+  2:`Practitioner territory. These separate people who configure security from people who understand why it works.`,
+  3:`Specialist terrain. Adversaries live here — knowing these means thinking like them without becoming them.`,
+  4:`Deep mastery. Few defenders reach this floor; it's where tools stop helping and understanding takes over.`,
+  5:`Strategy and philosophy. There is no patch for culture, law, and incentives — only arguments worth winning.`
+};
+const RANKS=[
+  [350,`LOST SHEEP`,`The wolves already know your name. Start with Level 1 and read every explanation.`],
+  [700,`SCRIPT KIDDIE`,`You can copy the exploit, but not yet the understanding. Run it again.`],
+  [1000,`AWAKENED`,`You question defaults now. That alone puts you ahead of the herd.`],
+  [1300,`FIELD OPERATIVE`,`Your OPSEC is becoming muscle memory. Watch the levels where you dropped points.`],
+  [1600,`ELITE OPERATOR`,`You think in attack trees and trust graphs. The herd never sees you coming.`],
+  [99999,`DIGITAL HERO`,`The system no longer owns you. Teach someone else.`]
+];
+const OKLINES=[
+  `ROOT ACCESS GRANTED`,`ACCESS GRANTED — PAYLOAD CONFIRMED`,`SHELL ACQUIRED`,
+  `PRIVILEGE ESCALATION SUCCESSFUL`,`KEY ACCEPTED — CIPHER INTACT`,
+  `INTRUSION LOGGED AS DEFENDED`,`FIREWALL HOLDS — PACKETS DROPPED`,`SIGNATURE MATCHES — THREAT NEUTRALIZED`
+];
+const BADLINES=[
+  `ACCESS DENIED — TRACE INITIATED`,`LOCKOUT IMMINENT — REAUTHENTICATION REQUIRED`,
+  `HONEYPOT TRIGGERED — BEHAVIOR LOGGED`,`PACKET MALFORMED — FLAG CHECK FAILED`,
+  `DECEPTION STACK CAUGHT YOU — OPSEC SLIP`,`SIGNATURE FIRED — YOU ARE IN THE LOGS`
+];
+const LETTERS=[`A`,`B`,`C`,`D`];
+
+const stage=document.getElementById('stage');
+let run=null,awaiting=false;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function loadBest(){try{return parseInt(localStorage.getItem('zh_best')||'0',10)||0;}catch(e){return 0;}}
+function saveBest(v){try{localStorage.setItem('zh_best',String(v));}catch(e){}}
+function showBest(){const b=loadBest();document.getElementById('hiscore').textContent='best: '+(b>0?b+' xp':'----');}
+
+/* ---------- INTRO ---------- */
+function renderIntro(){
+  const touch=matchMedia('(pointer:coarse)').matches;
+  const ctl=touch
+    ? `> controls: tap an answer · tap CONTINUE to proceed`
+    : `> controls: press 1-4 or A-D to answer · ENTER to continue`;
+  stage.innerHTML=`
+  <div class="boot" id="boot"></div>
+  <div class="brief">
+    <p>A never-the-same challenge on digital hygiene, privacy, security, freedom and FLOSS. Question order, answer order and difficulty mix are reshuffled every run — many answers look right, but only one really is. Read carefully.</p>
+    <p>You draw <b style="color:var(--white)">20 Random questions</b> from a growing vault of <b style="color:var(--white)">100</b>, earn XP scaled by difficulty, stack streak bonuses, and climb from LOST SHEEP to DIGITAL HERO. Every answer explains why.</p>
+  </div>
+  <div class="quote">"Without privacy, there is no freedom; without freedom, there is no security worth having."</div>
+  <div class="legend">
+    <div><span class="lvb l1">[ LV.1 BASIC ]</span>foundations &amp; awareness — 20 XP/question</div>
+    <div><span class="lvb l2">[ LV.2 INTERMEDIATE ]</span>practitioner — 40 XP/question</div>
+    <div><span class="lvb l3">[ LV.3 ADVANCED ]</span>specialist — 60 XP/question</div>
+    <div><span class="lvb l4">[ LV.4 EXPERT ]</span>deep mastery — 80 XP/question</div>
+    <div><span class="lvb l5">[ LV.5 MASTERMIND ]</span>strategy &amp; philosophy — 100 XP/question</div>
+  </div>
+  <button class="btn" id="start">&gt; EXECUTE EXAM _</button>`;
+  const boot=document.getElementById('boot');
+  const lines=[`> booting exam_daemon ... OK`,`> mounting question vault [100 entries] ... OK`,`> seeding entropy pool ... OK`,ctl];
+  let li=0;
+  (function typeLine(){
+    if(li>=lines.length)return;
+    const d=document.createElement('div');d.textContent=lines[li++];boot.appendChild(d);setTimeout(typeLine,260);
+  })();
+  document.getElementById('start').onclick=startRun;
+}
+
+/* ---------- RUN ---------- */
+function startRun(){
+  const picked=shuffle(DB.slice()).slice(0,20).map(item=>{
+    const order=shuffle([0,1,2,3]);
+    return{q:item.q,l:item.l,opts:order.map(i=>item.o[i]),correct:order.indexOf(item.a)};
+  });
+  run={qs:picked,idx:0,score:0,streak:0,bestStreak:0,lvl:{1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]},t0:0};
+  renderQ();
+}
+
+function renderQ(){
+  awaiting=false;
+  const q=run.qs[run.idx];
+  run.t0=Date.now();
+  const SEGS=matchMedia('(max-width:520px)').matches?12:20;
+  const f=Math.round(run.idx/20*SEGS);
+  const bar='█'.repeat(f)+'░'.repeat(SEGS-f);
+  stage.innerHTML=`
+  <div class="meta">
+    <span>QUESTION <b>${run.idx+1}/20</b></span>
+    <span>STREAK <b id="m-streak">x${run.streak}</b></span>
+    <span>XP <b id="m-xp">${run.score}</b></span>
+    <span>BEST STREAK <b>${run.bestStreak? 'x'+run.bestStreak:'-'}</b></span>
+  </div>
+  <div class="bar">[${bar}]</div>
+  <span class="badge" style="color:${LV_COLOR[q.l]}">${LV_NAMES[q.l]}</span>
+  <div class="qtext">${esc(q.q)}</div>
+  <div id="opts">${q.opts.map((t,i)=>`<button class="opt" data-i="${i}"><span class="key">${LETTERS[i]})</span>${esc(t)}</button>`).join('')}</div>
+  <div id="fb" class="hidden"></div>
+  <button class="btn cont hidden" id="cont">&gt; CONTINUE ▸</button>`;
+  stage.querySelectorAll('.opt').forEach(b=>{
+    b.onclick=()=>answer(parseInt(b.dataset.i,10));
+  });
+}
+
+function answer(i){
+  if(awaiting)return;awaiting=true;
+  const q=run.qs[run.idx];
+  const secs=(Date.now()-run.t0)/1000;
+  const btns=stage.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  const ok=i===q.correct;
+  const lv=run.lvl[q.l];lv[1]++;if(ok)lv[0]++;
+  let gained=0;
+  if(ok){
+    run.streak++;run.bestStreak=Math.max(run.bestStreak,run.streak);
+    gained=LV_XP[q.l];
+    if(run.streak>=2)gained+=Math.min((run.streak-1)*10,60);
+    if(secs<6)gained+=15;else if(secs<12)gained+=8;
+    run.score+=gained;
+    btns[q.correct].classList.add('ok');
+    const fb=document.getElementById('fb');
+    fb.className='verdict v-ok';
+    fb.textContent=`>> ${OKLINES[Math.floor(Math.random()*OKLINES.length)]} [+${gained} XP]`;
+  }else{
+    run.streak=0;
+    btns[q.correct].classList.add('ok');
+    btns[i].classList.add('bad');
+    const fb=document.getElementById('fb');
+    fb.className='verdict v-bad';
+    fb.textContent=`>> ${BADLINES[Math.floor(Math.random()*BADLINES.length)]}`;
+  }
+  const w=document.createElement('div');w.className='why';
+  w.textContent=`${LV_NAMES[q.l]} — `+WHY[q.l];
+  document.getElementById('fb').after(w);
+  stage.querySelector('#m-streak').textContent='x'+run.streak;
+  stage.querySelector('#m-xp').textContent=run.score;
+  const c=stage.querySelector('#cont');
+  c.classList.remove('hidden');
+  c.onclick=()=>{ if(run.idx>=20)renderResult(); else renderQ(); };
+  run.idx++;
+}
+
+/* ---------- RESULTS ---------- */
+function renderResult(){
+  const correct=Object.values(run.lvl).reduce((s,v)=>s+v[0],0);
+  const acc=Math.round(correct/20*100);
+  let rank=RANKS[RANKS.length-1];
+  for(const r of RANKS){if(run.score<r[0]){rank=r;break;}}
+  const best=loadBest();
+  if(run.score>best)saveBest(run.score);
+  showBest();
+  const rows=Object.keys(run.lvl).map(k=>{
+    const[c,t]=run.lvl[k];
+    return`<div style="color:${LV_COLOR[k]}">${LV_NAMES[k]} — <b style="color:var(--white)">${c}/${t}</b></div>`;
+  }).join('');
+  stage.innerHTML=`
+  <div class="meta"><span>SESSION TERMINATED</span><span>ACCURACY <b>${acc}%</b></span><span>BEST STREAK <b>x${run.bestStreak}</b></span></div>
+  <div class="big" style="color:${LV_COLOR[5]}">${rank[1]}</div>
+  <div class="statline">TOTAL XP <b>${run.score}</b></div>
+  <div class="statline">${rank[2]}</div>
+  <div class="lvlsum">${rows}</div>
+  <div class="quote" style="margin-bottom:20px">"Without privacy, there is no freedom; without freedom, there is no security worth having."</div>
+  <button class="btn red" id="again">&gt; REBOOT — NEW SHUFFLE _</button>`;
+  document.getElementById('again').onclick=startRun;
+  stage.scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- INPUT ---------- */
+function keyHandler(e){
+  const k=e.key.toLowerCase();
+  if(!awaiting&&stage.querySelector('.opt')){
+    let n=-1;
+    if(['1','2','3','4'].includes(k))n=parseInt(k,10)-1;
+    if(['a','b','c','d'].includes(k))n=k.charCodeAt(0)-97;
+    if(n>-1){answer(n);return;}
+  }
+  if(awaiting&&(k==='enter'||k===' ')){
+    e.preventDefault();
+    if(run.idx>=20)renderResult();else renderQ();
+  }
+}
+document.addEventListener('keydown',keyHandler);
+
+renderIntro();showBest();
+</script>
+</body>
+</html>
