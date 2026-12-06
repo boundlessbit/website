@@ -4,9 +4,7 @@
 const CONTACT = {
   email: "hello@ethics.click",
   signalUser: "ethics_click.01",
-  signalUrl: "https://signal.me/#eu/hTSsEJpOLLodu34geTBqpUdqZiQe2-fU-_X-lOOLFdLedxW_fMhMN6EKGKwtjzms",
-  phone: "+351900100100",
-  phonePretty: "+351 9XX XXX XXX"
+  signalUrl: "https://signal.me/#eu/hTSsEJpOLLodu34geTBqpUdqZiQe2-fU-_X-lOOLFdLedxW_fMhMN6EKGKwtjzms"
 };
 
 /* ---- QR code do Signal (apenas desktop) ----------------------------------
@@ -40,9 +38,9 @@ function effectiveDark() {
    completo (título, data, excerto e botão) automaticamente.
    "cta" é opcional — se omitido, usa a etiqueta padrão do idioma.          */
 const POSTS = [
-  { key: "post7", date: "2026-12-19", url: "#post-nothing" },
-  { key: "post6", date: "2026-12-08", url: "#post-tradeoff" },
-  { key: "post5", date: "2026-12-01", url: "#post-challenge" },
+  { key: "post7", date: "2026-12-05", url: "#post-nothing" },
+  { key: "post6", date: "2026-11-28", url: "#post-tradeoff" },
+  { key: "post5", date: "2026-11-24", url: "#post-challenge" },
   { key: "post4", date: "2026-11-27", url: "#post-extreme" },
   { key: "post1", date: "2026-11-02", url: "#post-opsec" },
   { key: "post2", date: "2026-10-14", url: "#post-hardening" },
@@ -53,7 +51,7 @@ const POST_ORDER = ["post-nothing", "post-tradeoff", "post-challenge", "post-ext
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-  if (document.querySelector(".modal-overlay, .game-overlay")) return;
+  if (document.querySelector(".modal-overlay")) return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
 
   const id = decodeURIComponent(location.hash.slice(1));
@@ -126,7 +124,6 @@ const I18N = {
     post7Title: "\u201CNão tenho nada a esconder\u201D: porque é que este argumento falha",
     post7Excerpt: "\u201CNão tenho nada a esconder\u201D não é um argumento — é uma renúncia. Os contrargumentos que uso quando alguém descarta a privacidade com estas cinco palavras.",
     contactTitle: "Contacto",
-    contactIntro: "Um clique abre a conversa diretamente — e o contacto fica visível no cartão para poder guardá-lo ou copiá-lo.",
     cmEmailTitle: "Email",
     cmEmailCta: "Contactar por email →",
     cmEmailDesc: "A forma mais simples e universal de chegar até mim.",
@@ -143,15 +140,8 @@ const I18N = {
     cmSignalPro3: "Recolha mínima de metadados",
     cmSignalCon1: "Ambos precisam de ter a aplicação instalada",
     cmSignalCon2: "Exige criar conta com um número de telefone",
-    cmPhoneTitle: "Telefone (PT)",
-    cmPhoneCta: "Ligar agora →",
-    cmPhoneDesc: "Para o que é urgente ou precisa de voz, imediatamente.",
-    cmPhonePro1: "Imediato e direto, ideal para urgências",
-    cmPhonePro2: "Não exige instalar aplicações",
-    cmPhoneCon1: "Chamadas e SMS não são encriptadas",
-    cmPhoneCon2: "Expõe o número e fica sujeito a interceção na rede",
     quote: "Sem privacidade, não existe liberdade; sem liberdade, nenhuma segurança merece ser desejada",
-    footerNote: "sem cookies, sem rastreio, sem JavaScript além de um seletor de tema e idioma.",
+    footerNote: "sem cookies e sem rastreio — todo o site é estático.",
     navTools: "Ferramentas",
     toolsTitle: "Ferramentas",
     toolsIntro: "As ferramentas que uso e recomendo no dia-a-dia — e que apoio. Um clique abre o site oficial de cada uma.",
@@ -168,9 +158,7 @@ const I18N = {
     toolSecureblueDesc: "Desktop Linux endurecido, baseado em Fedora Atomic — segurança real desde o primeiro arranque.",
     toolVeraCryptDesc: "Encriptação de discos e volumes em tempo real — sucessora auditada do TrueCrypt.",
     playCta: "▶ Testa os teus conhecimentos",
-    playHint: "Zero → Hero: 20 perguntas sorteadas de cada vez — da Ovelha Perdida ao Herói Digital.",
-    gameLabel: "Jogo Zero → Hero",
-    gameCloseLabel: "Fechar jogo",
+    playHint: "Zero → Hero: 20 perguntas sorteadas de cada vez — da Ovelha Perdida ao Herói Digital."
   },
   "en-US": {
     devNoticeTitle: "Site under construction — and in good hands",
@@ -232,7 +220,6 @@ const I18N = {
     post7Title: "\u201CI have nothing to hide\u201D: why this argument fails",
     post7Excerpt: "\u201CI have nothing to hide\u201D isn't an argument — it's a surrender. The counter-arguments I use when someone dismisses privacy with those five words.",
     contactTitle: "Contact",
-    contactIntro: "One click opens the conversation directly — and the contact stays visible on the card so you can save or copy it.",
     cmEmailTitle: "Email",
     cmEmailCta: "Contact by email →",
     cmEmailDesc: "The simplest and most universal way to reach me.",
@@ -249,15 +236,8 @@ const I18N = {
     cmSignalPro3: "Minimal metadata collection",
     cmSignalCon1: "Both sides need the app installed",
     cmSignalCon2: "Requires creating an account with a phone number",
-    cmPhoneTitle: "Phone (PT)",
-    cmPhoneCta: "Call now →",
-    cmPhoneDesc: "For anything urgent or that needs a voice, right away.",
-    cmPhonePro1: "Immediate and direct, ideal for emergencies",
-    cmPhonePro2: "No app installation required",
-    cmPhoneCon1: "Calls and SMS are not encrypted",
-    cmPhoneCon2: "Exposes the number and is subject to network interception",
     quote: "Without privacy, there is no freedom; without freedom, there is no security worth having.",
-    footerNote: "no cookies, no tracking, no JavaScript beyond a theme and language toggle.",
+    footerNote: "no cookies, no tracking — the whole site is static.",
     navTools: "Tools",
     toolsTitle: "Tools",
     toolsIntro: "The tools I use and stand behind day to day. One click opens each project's official site.",
@@ -274,20 +254,14 @@ const I18N = {
     toolSecureblueDesc: "Hardened Linux desktop, built on Fedora Atomic — real security from first boot.",
     toolVeraCryptDesc: "Real-time disk and volume encryption — an audited successor to TrueCrypt.",
     playCta: "▶ Test your knowledge",
-    playHint: "Zero → Hero: 20 questions, reshuffled every run — from Lost Sheep to Digital Hero.",
-    gameLabel: "Zero → Hero game",
-    gameCloseLabel: "Close game",
+    playHint: "Zero → Hero: 20 questions, reshuffled every run — from Lost Sheep to Digital Hero."
   }
 };
 
 const $ = (sel) => document.querySelector(sel);
 let currentLang = "pt-PT";
 
-/* ---- Blogue: renderização do slider (DOM seguro, sem innerHTML) ----------
-   Cada card recebe um botão gerado automaticamente a partir do "url"
-   do post — para alterar um link no futuro, basta editar POSTS.
-   O primeiro card é sempre o "Em breve"; ao carregar, a vista salta
-   para o primeiro artigo, deixando-o apenas meio visível à esquerda.       */
+/* ---- Blogue: renderização do slider (DOM seguro, sem innerHTML) ---------- */
 function renderBlog(lang) {
   const dict = I18N[lang] || I18N["en-US"];
   const track = $("#blogTrack");
@@ -404,9 +378,6 @@ function buildContactLink(type) {
   } else if (type === "signal") {
     a.href = CONTACT.signalUrl;
     a.textContent = CONTACT.signalUser;
-  } else if (type === "phone") {
-    a.href = "tel:" + CONTACT.phone;
-    a.textContent = CONTACT.phonePretty;
   }
   return a;
 }
@@ -472,43 +443,6 @@ function openSignalModal() {
   close.focus();
 }
 
-/* ---- Modal do jogo Zero → Hero (game.html em iframe) --------------------- */
-function openGameModal() {
-  const overlay = document.createElement("div");
-  overlay.className = "game-overlay";
-
-  const box = document.createElement("div");
-  box.className = "game-box";
-  box.setAttribute("role", "dialog");
-  box.setAttribute("aria-modal", "true");
-  box.setAttribute("aria-label", "Zero → Hero");
-
-  const close = document.createElement("button");
-  close.className = "game-close";
-  close.type = "button";
-  close.textContent = "✕";
-  close.setAttribute("aria-label", currentLang === "pt-PT" ? "Fechar jogo" : "Close game");
-
-  const frame = document.createElement("iframe");
-  frame.src = "game.html?lang=" + encodeURIComponent(currentLang);
-  frame.title = "Zero → Hero · Digital Hygiene Game";
-
-  const onKey = (e) => { if (e.key === "Escape") hide(); };
-  const hide = () => {
-    overlay.remove();                 // remove também o iframe: o jogo para
-    document.removeEventListener("keydown", onKey);
-  };
-
-  close.addEventListener("click", hide);
-  overlay.addEventListener("click", (e) => { if (e.target === overlay) hide(); });
-  document.addEventListener("keydown", onKey);
-
-  box.append(close, frame);
-  overlay.append(box);
-  document.body.append(overlay);
-  close.focus();
-}
-
 /* ---- Foto de perfil protegida + glitch ------------------------------------
    A foto troca com o tema e a camada 1 do glitch acompanha-a.
    A camada 2 (negativo) é fixa no CSS e não precisa de JS.
@@ -537,8 +471,6 @@ function applyPhotoForTheme() {
 /* ---- Cortes aleatórios no glitch ------------------------------------------
    O glitch corre sempre à velocidade normal; a cada 3–9 s há 45% de
    chance de "cortar o sinal" durante 0,4–2,5 s (classe .glitch-off).
-   As animações continuam a correr escondidas, por isso o glitch retoma
-   num ponto diferente — nunca retoma do mesmo fotograma congelado.
    Respeita prefers-reduced-motion.                                        */
 function randomGlitchLoop() {
   const wrap = $("#photoWrap");
@@ -559,11 +491,7 @@ function randomGlitchLoop() {
   schedule();
 }
 
-/* ---- FX aleatório de filtros na foto de perfil (3 s) ----------------------
-   Mistura 2–4 filtros CSS aleatórios (estilo W3Schools: grayscale, sepia,
-   hue-rotate, invert, saturate, contrast, blur, brightness, opacity)
-   durante 3 segundos. Convive com o glitch: camadas por cima, filtro
-   na imagem de base. Respeita prefers-reduced-motion e o fallback.        */
+/* ---- FX aleatório de filtros na foto de perfil (3 s) ---------------------- */
 const FILTER_POOL = [
   () => `grayscale(${(Math.random()).toFixed(2)})`,
   () => `sepia(${(Math.random() * 0.9).toFixed(2)})`,
@@ -721,7 +649,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      /* Comportamento original (mobile + email + telefone) */
+      /* Comportamento original (mobile + email) */
       const target = document.getElementById("reveal-" + type);
       if (!target.hidden) return;
       const link = buildContactLink(type);
