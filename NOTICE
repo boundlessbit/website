@@ -1,0 +1,20 @@
+ethics.click — content notice
+
+The following are NOT covered by the MIT licence and remain
+© ethics.click, all rights reserved:
+
+- All blog posts and editorial text (in index.html, both languages)
+- All translations and interface copy (the I18N dictionary in app.js)
+- rss.xml and its descriptions
+- mr_robot_game.txt (the quiz question bank)
+- mr_robot.html (game questions, feedback lines and content strings)
+- perfil.webp, perfil-dark.webp, perfil-inv.webp, signal-qr.png
+- Logos in imagens/logos/ (these belong to their respective projects;
+  they are referenced here for identification only)
+
+Everything else — index.html structure, estilos.css, the logic in app.js —
+may be reused, modified and redistributed under the terms of the MIT licence
+in the LICENSE file.
+
+Blog posts and other content may not be reproduced or republished without
+written permission. Linking to ethics.click is always welcome.
