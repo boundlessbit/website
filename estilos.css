@@ -196,22 +196,6 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 }
 /* Bordas do slider desvanecem em transparência, como a barra de navegação */
 .slider {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    #000 5rem,
-    #000 calc(100% - 5rem),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    #000 5rem,
-    #000 calc(100% - 5rem),
-    transparent 100%
-  );
-}
-.slider {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
 }
@@ -424,33 +408,6 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 @media (prefers-reduced-motion: reduce) {
   #playBtn::after { animation: none; }
 }
-
-/* ---- Modal do jogo (Zero → Hero) ---------------------------------------- */
-.game-overlay {
-  position: fixed; inset: 0; z-index: 110;
-  background: rgba(0, 0, 0, .65);
-  display: flex; align-items: center; justify-content: center;
-  padding: 1rem;
-}
-.game-box {
-  position: relative;
-  width: min(58rem, 100%);
-  height: min(48rem, 92vh);
-  background: #0a0e14;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
-}
-.game-box iframe { width: 100%; height: 100%; border: 0; display: block; }
-.game-close {
-  position: absolute; top: .5rem; right: .5rem; z-index: 2;
-  width: 2rem; height: 2rem; line-height: 1; font-size: 1.1rem;
-  font: inherit; cursor: pointer;
-  background: rgba(10, 14, 20, .75); color: #dde3ee;
-  border: 1px solid #232d3f; border-radius: 50%;
-}
-.game-close:hover { border-color: #6d4aff; color: #fff; }
 
 /* Contacto */
 .contact-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
@@ -672,7 +629,7 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 .post-nav {
   display: flex;
   justify-content: space-between;   /* margens opostas */
-  align-items: center;
+  align-items: baseline;            /* em vez de center */
   gap: 1rem;
   margin-top: 2.5rem;
   padding-top: 1rem;
@@ -685,10 +642,6 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 
 .post-nav .voltar {
   margin-top: 0;
-}
-
-.post-nav {
-  align-items: baseline;   /* em vez de center */
 }
 
 /* ---- Glitch na foto de perfil (contínuo, com cortes aleatórios) ---------
