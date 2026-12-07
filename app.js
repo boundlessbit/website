@@ -158,7 +158,9 @@ const I18N = {
     toolSecureblueDesc: "Desktop Linux endurecido, baseado em Fedora Atomic — segurança real desde o primeiro arranque.",
     toolVeraCryptDesc: "Encriptação de discos e volumes em tempo real — sucessora auditada do TrueCrypt.",
     playCta: "▶ Testa os teus conhecimentos",
-    playHint: "Zero → Hero: 20 perguntas sorteadas de cada vez — da Ovelha Perdida ao Herói Digital."
+    playHint: "Zero → Hero: 20 perguntas sorteadas de cada vez — da Ovelha Perdida ao Herói Digital.",
+    engagementNoteTitle: "Antes de avançarmos",
+    engagementNoteBody: "A análise inicial dos seus requisitos tem um custo único de 80 €, pago antecipadamente, antes de qualquer prestação de serviço. Esta análise permite avaliar os seus riscos reais e definir o âmbito adequado. Após essa fase, o trabalho subsequente é dimensionado e proposto de acordo com o orçamento indicado e as necessidades identificadas — sem surpresas e com medidas proporcionais ao seu caso concreto.",
   },
   "en-US": {
     devNoticeTitle: "Site under construction — and in good hands",
@@ -254,7 +256,9 @@ const I18N = {
     toolSecureblueDesc: "Hardened Linux desktop, built on Fedora Atomic — real security from first boot.",
     toolVeraCryptDesc: "Real-time disk and volume encryption — an audited successor to TrueCrypt.",
     playCta: "▶ Test your knowledge",
-    playHint: "Zero → Hero: 20 questions, reshuffled every run — from Lost Sheep to Digital Hero."
+    playHint: "Zero → Hero: 20 questions, reshuffled every run — from Lost Sheep to Digital Hero.",
+    engagementNoteTitle: "Before we proceed",
+    engagementNoteBody: "The initial analysis of your requirements carries a one-off fee of €80, payable upfront and before any service engagement. This analysis assesses your actual risks and defines the appropriate scope. Following that phase, further work is scoped and proposed against your stated budget and identified needs — no surprises, with measures proportionate to your specific situation.",
   }
 };
 
