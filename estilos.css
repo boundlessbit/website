@@ -476,9 +476,10 @@ footer {
   color: var(--muted); font-size: .85rem;
 }
 
-/* Link RSS no rodapé */
 .rss-link {
-  display: inline-flex;
+  display: flex;                /* was inline-flex */
+  width: fit-content;           /* shrink-wraps the icon + label */
+  margin-inline: auto;          /* ← this centers it horizontally */
   align-items: center;
   gap: .4rem;
   margin-top: .8rem;
@@ -716,6 +717,6 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 
 /* Nota profissional sob o Contacto: análise prévia paga */
 .engagement-note {
-  margin-top: 1.5rem;
+  margin-top: 0rem;
   border-left: 3px solid var(--accent);
 }
