@@ -7,18 +7,12 @@ const CONTACT = {
   signalUrl: "https://signal.me/#eu/hTSsEJpOLLodu34geTBqpUdqZiQe2-fU-_X-lOOLFdLedxW_fMhMN6EKGKwtjzms"
 };
 
-/* ---- QR code do Signal (apenas desktop) ----------------------------------
-   Guarde a imagem do seu QR code como "signal-qr.png" junto ao index.html.
-   No Signal: Definições → Imagem de perfil → QR code (o do seu username)  */
+/* ---- QR code do Signal (apenas desktop) ---------------------------------- */
 const SIGNAL_QR = "signal-qr.png";
 
-/* Desktop = ecrã acima do breakpoint do CSS (720px) + rato/trackpad.
-   Em telemóvel mantém-se o comportamento atual (abre o link do Signal).  */
 const isDesktop = matchMedia("(min-width: 721px) and (pointer: fine)");
 
-/* ---- Fotos de perfil ------------------------------------------------------
-   A camada 1 do glitch usa a foto do tema (abaixo).
-   A camada 2 (negativo) vive no CSS — ver estilos.css — e não precisa de JS. */
+/* ---- Fotos de perfil ------------------------------------------------------ */
 const PERFIL = {
   light: "perfil.webp",
   dark: "perfil-dark.webp"
@@ -27,24 +21,20 @@ const PERFIL = {
 /* ---- Tema ---------------------------------------------------------------- */
 const mqDark = matchMedia("(prefers-color-scheme: dark)");
 
-/* Tema efetivamente visível: o escolhido, ou o do sistema se estiver em "auto" */
 function effectiveDark() {
   const t = document.documentElement.dataset.theme || "auto";
   return t === "dark" || (t === "auto" && mqDark.matches);
 }
 
-/* ---- Blogue --------------------------------------------------------------
-   Edite só este array para gerir os artigos: cada entrada cria um card
-   completo (título, data, excerto e botão) automaticamente.
-   "cta" é opcional — se omitido, usa a etiqueta padrão do idioma.          */
+/* ---- Blogue -------------------------------------------------------------- */
 const POSTS = [
-  { key: "post7", date: "2026-12-05", url: "#post-nothing" },
-  { key: "post6", date: "2026-11-28", url: "#post-tradeoff" },
-  { key: "post5", date: "2026-11-24", url: "#post-challenge" },
-  { key: "post4", date: "2026-11-27", url: "#post-extreme" },
-  { key: "post1", date: "2026-11-02", url: "#post-opsec" },
-  { key: "post2", date: "2026-10-14", url: "#post-hardening" },
-  { key: "post3", date: "2026-09-30", url: "#post-floss" }
+  { key: "post7", date: "2026-12-05", url: "nada-a-esconder.html" },
+  { key: "post6", date: "2026-11-10", url: "malabarismo-digital.html" },
+  { key: "post5", date: "2026-10-16", url: "desafio-30-dias.html" },
+  { key: "post4", date: "2026-09-21", url: "extreme-privacy.html" },
+  { key: "post1", date: "2026-08-27", url: "opsec-para-todos.html" },
+  { key: "post2", date: "2026-08-02", url: "hardening-linux.html" },
+  { key: "post3", date: "2026-07-08", url: "floss.html" }
 ];
 
 const POST_ORDER = ["post-nothing", "post-tradeoff", "post-challenge", "post-extreme", "post-opsec", "post-hardening", "post-floss"];
@@ -59,7 +49,7 @@ document.addEventListener("keydown", (e) => {
   if (i === -1) return;
 
   const next = e.key === "ArrowRight" ? POST_ORDER[i + 1] : POST_ORDER[i - 1];
-  if (next) location.hash = next;   // dispara o hashchange → syncPostView
+  if (next) location.hash = next;
 });
 
 /* ---- i18n --------------------------------------------------------------- */
@@ -267,11 +257,12 @@ let currentLang = "pt-PT";
 
 /* ---- Blogue: renderização do slider (DOM seguro, sem innerHTML) ---------- */
 function renderBlog(lang) {
-  const dict = I18N[lang] || I18N["en-US"];
   const track = $("#blogTrack");
+  if (!track) return;                       // ← FIX: página standalone (artigo em ficheiro próprio)
+
+  const dict = I18N[lang] || I18N["en-US"];
   track.innerHTML = "";
 
-  /* Cartão "Em breve" — primeiro da fila, desliza com os restantes */
   const soon = document.createElement("article");
   soon.className = "card blog-card coming-soon";
   const soonTitle = document.createElement("h3");
@@ -292,7 +283,6 @@ function renderBlog(lang) {
     const excerpt = document.createElement("p");
     excerpt.textContent = dict[p.key + "Excerpt"];
 
-    /* Botão "ler artigo" — liga sempre ao url deste post */
     const btn = document.createElement("a");
     btn.className = "blog-cta";
     btn.href = p.url;
@@ -306,10 +296,8 @@ function renderBlog(lang) {
     track.appendChild(card);
   }
 
-  /* Começar com o primeiro artigo visível:
-     o "Em breve" fica escondido meio cartão à esquerda. */
   const cards = track.querySelectorAll(".blog-card");
-  const first = cards[1]; // índice 0 é o "Em breve"
+  const first = cards[1];
   if (first) {
     requestAnimationFrame(() => {
       const left =
@@ -329,7 +317,7 @@ function setLang(lang, persist = true) {
   const dict = I18N[lang] || I18N["en-US"];
   currentLang = lang === "pt-PT" ? "pt-PT" : "en-US";
   document.documentElement.lang = currentLang;
-  document.title = dict.siteTitle;
+  if (document.querySelector("title[data-i18n]")) document.title = dict.siteTitle;
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const key = el.getAttribute("data-i18n");
     if (dict[key]) el.textContent = dict[key];
@@ -338,7 +326,8 @@ function setLang(lang, persist = true) {
     const key = el.getAttribute("data-i18n-aria");
     if (dict[key]) el.setAttribute("aria-label", dict[key]);
   }
-  $("#langBtn").textContent = currentLang === "pt-PT" ? "EN" : "PT";
+  const langBtn = $("#langBtn");
+  if (langBtn) langBtn.textContent = currentLang === "pt-PT" ? "EN" : "PT";
   renderBlog(currentLang);
   if (persist) localStorage.setItem("lang", currentLang);
 }
@@ -350,7 +339,7 @@ function cycleTheme() {
   const nextTheme = order[(idx + 1) % order.length];
   document.documentElement.dataset.theme = nextTheme;
   localStorage.setItem("theme", nextTheme);
-  applyPhotoForTheme(); // a foto (e a camada 1 do glitch) acompanham o tema
+  applyPhotoForTheme();
 }
 
 /* ---- Slider do blogue ---------------------------------------------------- */
@@ -361,11 +350,22 @@ function slideBy(dir) {
   track.scrollBy({ left: dir * step, behavior: "smooth" });
 }
 
-/* ---- Artigos integrados: mostra/esconde conforme o hash ------------------ */
+/* ---- Artigos: mostra/esconde conforme o contexto -------------------------
+   FIX: num ficheiro standalone não existe #blogTrack nem navegação por hash
+   → mostrar sempre o artigo. No index (com slider), comporta o estado pelo
+   hash, como antes.                                                      */
 function syncPostView() {
+  const views = document.querySelectorAll(".post-view");
+  if (!views.length) return;
+
+  if (!$("#blogTrack")) {                   // standalone: artigo sempre visível
+    for (const view of views) view.hidden = false;
+    return;
+  }
+
   const id = decodeURIComponent(location.hash.slice(1));
   let opened = null;
-  for (const view of document.querySelectorAll(".post-view")) {
+  for (const view of views) {
     const isOpen = view.id === id;
     view.hidden = !isOpen;
     if (isOpen) opened = view;
@@ -373,7 +373,7 @@ function syncPostView() {
   if (opened) opened.scrollIntoView({ behavior: "smooth" });
 }
 
-/* ---- Contacto: um clique revela o contacto e comunica diretamente -------- */
+/* ---- Contacto ------------------------------------------------------------ */
 function buildContactLink(type) {
   const a = document.createElement("a");
   if (type === "email") {
@@ -386,11 +386,8 @@ function buildContactLink(type) {
   return a;
 }
 
-/* ---- Modal Signal (apenas desktop) ---------------------------------------
-   Mostra uma janela com o QR code do Signal + o username em link.
-   Fecha com ✕, com a tecla Esc ou clicando fora da caixa.                  */
+/* ---- Modal Signal (apenas desktop) --------------------------------------- */
 function openSignalModal() {
-  /* Revela também o contacto no cartão, como nos outros métodos */
   const target = document.getElementById("reveal-signal");
   if (target && target.hidden) {
     target.replaceChildren(buildContactLink("signal"));
@@ -417,7 +414,6 @@ function openSignalModal() {
   img.alt = "QR code do Signal";
   img.width = 240;
   img.height = 240;
-  /* Se a imagem não existir, mostra o link sem quebrar a página */
   img.addEventListener("error", () => img.remove());
 
   const hint = document.createElement("p");
@@ -447,16 +443,11 @@ function openSignalModal() {
   close.focus();
 }
 
-/* ---- Foto de perfil protegida + glitch ------------------------------------
-   A foto troca com o tema e a camada 1 do glitch acompanha-a.
-   A camada 2 (negativo) é fixa no CSS e não precisa de JS.
-   Se a foto falhar, mostra a silhueta e desliga a camada 1 do glitch.      */
-let photoFailedOnce = false; // evita loop infinito se também o fallback falhar
+/* ---- Foto de perfil + glitch ---------------------------------------------- */
+let photoFailedOnce = false;
 
-/** Camada 1 do glitch (a do tema). A camada 2 vive no CSS. */
 const glitchLayer1 = () => document.querySelector("#photoWrap > .glitch-layer:nth-of-type(1)");
 
-/* Só a camada 1 é gerida aqui — o negativo é fixo no CSS. */
 function setGlitchImage(src) {
   const layer = glitchLayer1();
   if (layer) layer.style.backgroundImage = src ? `url("${src}")` : "";
@@ -466,16 +457,12 @@ function applyPhotoForTheme() {
   const img = $("#profilePhoto");
   if (!img || photoFailedOnce) return;
   const wanted = effectiveDark() ? PERFIL.dark : PERFIL.light;
-  if (img.dataset.current === wanted) return; // já é a certa
+  if (img.dataset.current === wanted) return;
   img.dataset.current = wanted;
   img.src = wanted;
-  setGlitchImage(wanted); // a camada 1 do glitch segue a foto do tema
+  setGlitchImage(wanted);
 }
 
-/* ---- Cortes aleatórios no glitch ------------------------------------------
-   O glitch corre sempre à velocidade normal; a cada 3–9 s há 45% de
-   chance de "cortar o sinal" durante 0,4–2,5 s (classe .glitch-off).
-   Respeita prefers-reduced-motion.                                        */
 function randomGlitchLoop() {
   const wrap = $("#photoWrap");
   if (!wrap) return;
@@ -483,7 +470,7 @@ function randomGlitchLoop() {
 
   const schedule = () => {
     setTimeout(() => {
-      if (!photoFxEnabled) return;               // ← para o loop
+      if (!photoFxEnabled) return;
       if (Math.random() < 0.45 && !reduced.matches) {
         wrap.classList.add("glitch-off");
         setTimeout(() => wrap.classList.remove("glitch-off"),
@@ -495,7 +482,6 @@ function randomGlitchLoop() {
   schedule();
 }
 
-/* ---- FX aleatório de filtros na foto de perfil (3 s) ---------------------- */
 const FILTER_POOL = [
   () => `grayscale(${(Math.random()).toFixed(2)})`,
   () => `sepia(${(Math.random() * 0.9).toFixed(2)})`,
@@ -509,10 +495,10 @@ const FILTER_POOL = [
 
 function randomFilterBurst() {
   const img = $("#profilePhoto");
-  if (!img || photoFailedOnce) return;          // não aplicar sobre a silhueta
+  if (!img || photoFailedOnce) return;
   if (img.matches(".about-photo:hover")) return;
 
-  const count = 2 + Math.floor(Math.random() * 3);   // 2 a 4 filtros
+  const count = 2 + Math.floor(Math.random() * 3);
   const picks = FILTER_POOL.slice().sort(() => Math.random() - 0.5).slice(0, count);
   img.style.filter = picks.map((f) => f()).join(" ");
 
@@ -525,7 +511,7 @@ function randomFilterLoop() {
 
   const schedule = () => {
     setTimeout(() => {
-      if (!photoFxEnabled) return;               // ← para o loop
+      if (!photoFxEnabled) return;
       if (Math.random() < 0.5) randomFilterBurst();
       schedule();
     }, 5000 + Math.random() * 7000);
@@ -540,22 +526,18 @@ function setupPhotoProtection() {
   const FALLBACK = img.dataset.fallback;
   const BLOCK_SIZE = 16;
 
-  // Se a foto do tema não carregar, mostra a silhueta (uma vez só)
   img.addEventListener("error", () => {
     if (photoFailedOnce) return;
     photoFailedOnce = true;
     img.src = FALLBACK;
-    setGlitchImage("");        // sem glitch sobre a silhueta
+    setGlitchImage("");
   });
 
-  // Sem menu de contexto, sem arrastar
   wrap.addEventListener("contextmenu", (e) => e.preventDefault());
   wrap.addEventListener("dragstart", (e) => e.preventDefault());
 
-  // Foto inicial conforme o tema atual
   applyPhotoForTheme();
 
-  // Se o sistema mudar de tema enquanto o site está em "auto", acompanha
   mqDark.addEventListener("change", () => {
     if ((document.documentElement.dataset.theme || "auto") === "auto") applyPhotoForTheme();
   });
@@ -568,21 +550,20 @@ function setupPhotoProtection() {
       ctx.drawImage(img, 0, 0, BLOCK_SIZE, BLOCK_SIZE);
       img.src = tiny.toDataURL();
       wrap.classList.add("pixelated");
-    } catch (_) { /* se o canvas falhar, a foto simplesmente não é alterada */ }
+    } catch (_) { /* noop */ }
   });
 
   window.addEventListener("afterprint", () => {
     wrap.classList.remove("pixelated");
-    photoFailedOnce = false;         // pode voltar a tentar as fotos do tema
-    img.dataset.current = "";        // força recarga da foto do tema atual
+    photoFailedOnce = false;
+    img.dataset.current = "";
     applyPhotoForTheme();
   });
 }
 
 window.addEventListener("hashchange", syncPostView);
-syncPostView(); // cobre a chegada a index.html#post-opsec por link direto
 
-/* ---- FX da foto: desligar 15 s depois de a secção Sobre aparecer ---- */
+/* ---- FX da foto ----------------------------------------------------------- */
 let photoFxEnabled = true;
 
 function stopPhotoFx() {
@@ -600,13 +581,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const browserLang = navigator.language?.toLowerCase().startsWith("pt") ? "pt-PT" : "en-US";
   setLang(savedLang === "pt-PT" ? "pt-PT" : (savedLang === "en-US" ? "en-US" : browserLang), Boolean(savedLang));
 
-  $("#langBtn").addEventListener("click", () =>
+  $("#langBtn")?.addEventListener("click", () =>
     setLang(currentLang === "pt-PT" ? "en-US" : "pt-PT"));
 
-  $("#themeBtn").addEventListener("click", cycleTheme);
-  $("#year").textContent = new Date().getFullYear();
+  $("#themeBtn")?.addEventListener("click", cycleTheme);
 
-  // Fallback para logos em falta: tile com a inicial
+  const year = $("#year");
+  if (year) year.textContent = new Date().getFullYear();
+
   document.querySelectorAll(".tool-card img").forEach((img) => {
     img.addEventListener("error", () => {
       const tile = document.createElement("span");
@@ -619,41 +601,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Menu mobile
   const nav = $("#mainNav"), menuBtn = $("#menuBtn");
-  menuBtn.addEventListener("click", () => {
-    const open = nav.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", String(open));
-    menuBtn.textContent = open ? "✕" : "☰";
-  });
-  nav.addEventListener("click", (e) => {
-    if (e.target.tagName === "A") {
-      nav.classList.remove("open");
-      menuBtn.setAttribute("aria-expanded", "false");
-      menuBtn.textContent = "☰";
-    }
-  });
+  if (nav && menuBtn) {
+    menuBtn.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.textContent = open ? "✕" : "☰";
+    });
+    nav.addEventListener("click", (e) => {
+      if (e.target.tagName === "A") {
+        nav.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.textContent = "☰";
+      }
+    });
+  }
 
-  // Slider do blogue
-  $("#blogPrev").addEventListener("click", () => slideBy(-1));
-  $("#blogNext").addEventListener("click", () => slideBy(1));
+  // Slider do blogue — FIX: só existem no index
+  $("#blogPrev")?.addEventListener("click", () => slideBy(-1));
+  $("#blogNext")?.addEventListener("click", () => slideBy(1));
 
-  $("#playBtn").addEventListener("click", () => {
+  $("#playBtn")?.addEventListener("click", () => {
     window.open("mr_robot.html?lang=" + encodeURIComponent(currentLang), "_blank", "noopener");
   });
 
-  // Contactos: no Signal, em desktop, abre a janela com o QR code;
-  // nos restantes casos revela o contacto e aciona a comunicação direta
+  // Contactos
   for (const btn of document.querySelectorAll(".cta[data-contact]")) {
     btn.addEventListener("click", () => {
       const type = btn.dataset.contact;
 
-      /* Signal em desktop → janela com o QR code */
       if (type === "signal" && isDesktop.matches) {
         btn.hidden = true;
         openSignalModal();
         return;
       }
 
-      /* Comportamento original (mobile + email) */
       const target = document.getElementById("reveal-" + type);
       if (!target.hidden) return;
       const link = buildContactLink(type);
@@ -664,44 +645,41 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Proteção da foto de perfil (+ troca por tema + glitch)
   setupPhotoProtection();
-
-  // FX aleatório de filtros (por cima do glitch)
   randomFilterLoop();
-
-  // Cortes aleatórios no glitch (por cima do loop contínuo do CSS)
   randomGlitchLoop();
 
-  // ▶ Test your knowledge: pequeno até a secção chegar, depois cresce devagar
+  // Botão play
   const playBtn = $("#playBtn");
   if (playBtn) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduced) playBtn.classList.add("shrink");
 
     const target = playBtn.closest("section");
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) {
-        playBtn.classList.add("grown");
-        io.disconnect();                  // cresce só na primeira chegada
-      }
-    }, { threshold: 0.5 });
-    io.observe(target);
+    if (target) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          playBtn.classList.add("grown");
+          io.disconnect();
+        }
+      }, { threshold: 0.5 });
+      io.observe(target);
+    }
   }
 
-  // 15 s após chegar à secção Sobre, os efeitos da foto param
+  // FX da foto param 15 s após a secção Sobre
   const about = $("#about");
   if (about) {
     const io = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
-        io.disconnect();                  // conta a partir da 1.ª chegada
+        io.disconnect();
         setTimeout(stopPhotoFx, 15000);
       }
     }, { threshold: 0.2 });
     io.observe(about);
   }
 
-  // Aviso de desenvolvimento: mostra-se até o visitante o dispensar
+  // Aviso de desenvolvimento
   const notice = $("#devNotice");
   if (notice && !localStorage.getItem("devNoticeSeen")) {
     notice.hidden = false;
@@ -721,18 +699,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // Seletor de idioma da janela
     const syncPicker = () => {
       notice.querySelectorAll(".lang-opt").forEach((b) =>
         b.classList.toggle("active", b.dataset.lang === currentLang));
     };
-    syncPicker(); // marca o idioma já detetado no arranque
+    syncPicker();
 
     notice.querySelectorAll(".lang-opt").forEach((b) =>
       b.addEventListener("click", () => {
-        setLang(b.dataset.lang);          // traduz o site TODO e guarda em localStorage
-        syncPicker();                     // move o destaque para a opção escolhida
+        setLang(b.dataset.lang);
+        syncPicker();
       }));
   }
 
 });
+
+syncPostView(); // cobre index.html#post-… e standalone (mostra sempre)

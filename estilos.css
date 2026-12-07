@@ -141,16 +141,14 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 .about-layout {
   display: flex; align-items: stretch; gap: 2rem;
 }
-/* O círculo estica-se à altura do bloco de texto e é sempre perfeito
-   (largura = altura, garantida pelo aspect-ratio) */
 .about-photo {
-  position: relative;             /* referência para as camadas de glitch */
+  position: relative;
   align-self: stretch;
   width: auto; height: auto;
   aspect-ratio: 1 / 1;
   max-width: 22rem;
   border-radius: 50%;
-  overflow: hidden;               /* recorta também as camadas de glitch */
+  overflow: hidden;
   border: 3px solid var(--accent);
   box-shadow: var(--shadow-md);
   -webkit-user-select: none; user-select: none;
@@ -160,10 +158,10 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   width: 100%; height: 100%;
   object-fit: cover;
   display: block;
-  pointer-events: none;           /* impede "guardar imagem como…" no elemento */
+  pointer-events: none;
   -webkit-user-drag: none;
   -webkit-user-select: none; user-select: none;
-  transition: opacity .25s ease;  /* transição suave ao trocar de tema */
+  transition: opacity .25s ease;
 }
 .about-photo img { filter: none; transition: opacity .25s ease, filter .4s ease; }
 .about-photo.pixelated img { image-rendering: pixelated; }
@@ -171,13 +169,11 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 .about-text { max-width: 46rem; color: var(--muted); }
 .about-text + .about-text { margin-top: 1rem; }
 
-/* Blur ao passar o rato: foto + camadas de glitch em conjunto */
 .about-photo:hover img,
 .about-photo:hover .glitch-layer {
   filter: blur(6px);
 }
 
-/* FX desligados: para o glitch e neutraliza qualquer filtro/blur */
 .about-photo.fx-off .glitch-layer { display: none !important; }
 .about-photo.fx-off img,
 .about-photo.fx-off .glitch-layer { filter: none !important; }
@@ -191,40 +187,36 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  /* metade do card de cada lado (card = 30rem) + mínimo em ecrãs pequenos,
-     para o primeiro e último artigos conseguirem centrar */
   padding: .25rem max(calc(50% - 15rem), 1rem);
   padding-bottom: 1rem;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
-/* Bordas do slider desvanecem em transparência, como a barra de navegação */
 .slider {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
 }
 .blog-card {
   flex: 0 0 min(30rem, 92vw);
-  scroll-snap-align: center;   /* cada artigo engata centrado */
+  scroll-snap-align: center;
   display: flex; flex-direction: column;
   padding: 1.8rem;
   min-height: 20rem;
-  text-align: center;        /* centra o texto dentro de cada elemento */
-  align-items: center;       /* centra os blocos (h3, p, time) no card */
+  text-align: center;
+  align-items: center;
 }
 .blog-card time {
   order: 4;
-  margin-top: .4rem;           /* colada ao botão */
+  margin-top: .4rem;
   align-self: center;
 }
 .blog-card h3 a { color: var(--text); }
 .blog-card h3 a:hover { color: var(--accent); text-decoration: none; }
 
-/* Botão "ler artigo" dos cards do blogue */
 .blog-cta {
   order: 3;
   display: inline-block;
-  margin-top: auto;            /* empurra o conjunto botão+data para o fundo */
+  margin-top: auto;
   padding: .45rem 1rem;
   border-radius: 999px;
   background: var(--accent);
@@ -238,7 +230,6 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   box-shadow: var(--shadow-md);
 }
 
-/* Cartão "Em breve" — primeiro da fila, desliza com os restantes */
 .coming-soon {
   scroll-snap-align: center;
   flex: 0 0 min(19rem, 80vw);
@@ -295,9 +286,9 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   color: #fff; font-weight: 700; font-size: 1.3rem;
 }
 
-/* ---- Play: botão cyberpunk neon ----------------------------------------- */
+/* ---- Play ---------------------------------------------------------------- */
 .play-wrap {
-  margin-top: 3.5rem;              /* já com mais respiro (ver spacing abaixo) */
+  margin-top: 3.5rem;
   text-align: center;
 }
 .play-hint {
@@ -327,7 +318,7 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 }
 
 #playBtn:hover {
-  background: #6d4aff;                     /* salta para o roxo-neon */
+  background: #6d4aff;
   border-color: #6d4aff;
   color: #fff;
   transform: translateY(-2px);
@@ -337,21 +328,16 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
     0 0 52px rgba(109, 74, 255, .35);
 }
 
-/* Estado pequeno antes de a secção chegar (classe aplicada por JS) */
 #playBtn.shrink {
   scale: .35;
   opacity: .35;
 }
-
-/* Chegou à secção: cresce lentamente até ao tamanho normal */
 #playBtn.shrink.grown {
   scale: 1;
   opacity: 1;
 }
-
 #playBtn:active { transform: translateY(0); }
 
-/* Zona escura do jogo — banda após o blogue */
 .play-zone {
   position: relative;
   margin-top: 3.5rem;
@@ -368,41 +354,37 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 .play-zone .play-wrap { margin-top: 0; }
 .play-zone .play-hint { color: var(--play-hint); }
 
-/* Pulso idle — o botão "respira" enquanto ninguém interage */
 @keyframes neon-pulse {
   0%, 100% { box-shadow: 0 0 6px rgba(45,212,167,.8), 0 0 18px rgba(45,212,167,.55), 0 0 42px rgba(45,212,167,.3); }
   50%      { box-shadow: 0 0 10px rgba(45,212,167,.95), 0 0 28px rgba(45,212,167,.7), 0 0 58px rgba(45,212,167,.4); }
 }
 #playBtn { animation: neon-pulse 2.6s ease-in-out infinite; }
-#playBtn:hover { animation: none; }        /* o hover ocupa o lugar do pulso */
+#playBtn:hover { animation: none; }
 
-/* Reduced motion: glow estático, sem pulso */
 @media (prefers-reduced-motion: reduce) {
   #playBtn { animation: none; }
 }
 
-/* Sombra difusa roxa-escura por baixo do botão play */
 #playBtn::after {
   content: "";
   position: absolute;
   left: 50%;
   top: calc(100% + .4rem);
   transform: translateX(-50%);
-  width: 150%;                        /* mais largo que o botão */
-  height: 2.4rem;                     /* "piscina" elíptica no chão */
+  width: 150%;
+  height: 2.4rem;
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    rgba(46, 16, 101, .6) 0%,         /* roxo-escuro no núcleo */
+    rgba(46, 16, 101, .6) 0%,
     rgba(46, 16, 101, .28) 45%,
     transparent 72%
   );
-  filter: blur(12px);                 /* difumina a borda do gradiente */
-  z-index: -1;                        /* atrás do botão */
-  pointer-events: none;               /* não rouba cliques */
+  filter: blur(12px);
+  z-index: -1;
+  pointer-events: none;
 }
 
-/* Respiração subtil da sombra, dessincronizada do pulso do botão */
 @keyframes shadow-breathe {
   0%, 100% { opacity: 1; }
   50%      { opacity: .6; }
@@ -431,7 +413,6 @@ a.cta:hover, button.cta:hover { text-decoration: none; filter: brightness(1.08);
 .pros li::before { content: "✓ "; color: var(--accent); }
 .cons li::before { content: "✗ "; color: var(--muted); }
 
-/* Esconde elementos hidden mesmo quando uma classe define display */
 [hidden] { display: none !important; }
 
 /* ---- Modal Signal (desktop) ---- */
@@ -466,7 +447,6 @@ a.cta:hover, button.cta:hover { text-decoration: none; filter: brightness(1.08);
 .modal-hint { color: var(--muted); font-size: .85rem; margin-bottom: .6rem; }
 .modal-link { font-weight: 600; word-break: break-all; }
 
-/* Utilitários — substituem os antigos atributos style="" inline */
 .intro-note { margin-bottom: 1.5rem; }
 .quote-wrap { width: 50%; margin-inline: auto; text-align: center; }
 
@@ -477,9 +457,9 @@ footer {
 }
 
 .rss-link {
-  display: flex;                /* was inline-flex */
-  width: fit-content;           /* shrink-wraps the icon + label */
-  margin-inline: auto;          /* ← this centers it horizontally */
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
   align-items: center;
   gap: .4rem;
   margin-top: .8rem;
@@ -490,7 +470,6 @@ footer {
 .rss-link svg { display: block; }
 .rss-link:hover { color: var(--accent); text-decoration: none; }
 
-/* ---- Impressão: a foto sai pixelizada ----------------------------------- */
 @media print {
   .about-photo { border-color: var(--muted); }
 }
@@ -519,7 +498,6 @@ footer {
 
   .contact-list { grid-template-columns: 1fr; }
 
-  /* Em coluna, o círculo volta a tamanho fixo e centrado */
   .about-layout { flex-direction: column; align-items: center; }
   .about-photo {
     align-self: center;
@@ -529,7 +507,7 @@ footer {
 
   .quote-wrap { width: 100%; }
 
-  .slider-btn { display: none; } /* no mobile arrasta-se com o dedo */
+  .slider-btn { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -572,7 +550,6 @@ footer {
   border-radius: var(--radius);
 }
 .post-article ol li { padding-left: .35rem; }
-
 .post-article ol li::marker {
   color: var(--accent);
   font-weight: 700;
@@ -601,7 +578,6 @@ footer {
 
 .post-view .voltar { display: inline-block; margin-top: 2.5rem; font-weight: 600; }
 
-/* O artigo segue o idioma ativo (html[lang] é definido pelo setLang) */
 .post-view .lang-en { display: none; }
 html[lang="en-US"] .post-view .lang-pt { display: none; }
 html[lang="en-US"] .post-view .lang-en { display: block; }
@@ -610,7 +586,6 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   .post-view[hidden] { display: none; }
 }
 
-/* Seletor de idioma na janela inicial */
 .lang-picker {
   display: inline-flex;
   border: 1px solid var(--border);
@@ -630,11 +605,10 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   background: var(--accent); color: #fff;
 }
 
-/* Navegação entre artigos: voltar à esquerda, seguinte à direita */
 .post-nav {
   display: flex;
-  justify-content: space-between;   /* margens opostas */
-  align-items: baseline;            /* em vez de center */
+  justify-content: space-between;
+  align-items: baseline;
   gap: 1rem;
   margin-top: 2.5rem;
   padding-top: 1rem;
@@ -644,32 +618,25 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 .post-nav a { font-weight: 600; }
 .post-nav .seguinte { color: var(--accent); }
 .post-nav .seguinte:hover { text-decoration: none; filter: brightness(1.08); }
-
 .post-nav .voltar {
   margin-top: 0;
 }
 
-/* ---- Glitch na foto de perfil (contínuo, com cortes aleatórios) ---------
-   A camada 1 mostra a foto do tema (preenchida pelo JS, app.js).
-   A camada 2 mostra o NEGATIVO, direto no CSS — funciona mesmo sem JS.
-   O glitch corre sempre, à velocidade "normal"; o JS (randomGlitchLoop)
-   corta-o de vez em quando durante 0,4–2,5 s (classe .glitch-off),
-   como um sinal de TV a falhar.                                          */
+/* ---- Glitch na foto de perfil ------------------------------------------- */
 .glitch-layer {
-  --shift: 5px;                       /* amplitude horizontal do glitch */
+  --shift: 5px;
   position: absolute;
   inset: 0;
   border-radius: 50%;
   background-size: cover;
   background-position: center;
-  background-image: none;             /* camada 1: preenchida via JS */
-  pointer-events: none;               /* não interfere com a proteção da foto */
+  background-image: none;
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  will-change: transform, clip-path;  /* animação promovida a GPU */
+  will-change: transform, clip-path;
 }
 
-/* Camada 2 = negativo, fixo no CSS (à prova de falhas de JS) */
 .glitch-layer:nth-of-type(2) {
   background-image: url("perfil-inv.webp");
 }
@@ -677,11 +644,9 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 .glitch-layer:nth-of-type(1) { animation: glitch-anim 4s infinite linear alternate; }
 .glitch-layer:nth-of-type(2) { animation: glitch-anim-2 5s infinite linear alternate; }
 
-/* Reage mais depressa quando o rato passa por cima */
 .about-photo:hover .glitch-layer:nth-of-type(1) { animation-duration: 1s; }
 .about-photo:hover .glitch-layer:nth-of-type(2) { animation-duration: .7s; }
 
-/* Corte aleatório disparado por JS: as camadas desaparecem por instantes */
 .about-photo.glitch-off .glitch-layer { visibility: hidden; }
 
 @keyframes glitch-anim {
@@ -707,7 +672,6 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   100% { clip-path: inset(50% 0 30% 0); transform: translate(var(--shift)); opacity: .6; }
 }
 
-/* Acessibilidade e impressão: sem movimento, sem glitch */
 @media (prefers-reduced-motion: reduce) {
   .glitch-layer { animation: none !important; display: none !important; }
 }
@@ -715,7 +679,6 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   .glitch-layer { display: none !important; }
 }
 
-/* Nota profissional sob o Contacto: análise prévia paga */
 .engagement-note {
   margin-top: 0rem;
   border-left: 3px solid var(--accent);

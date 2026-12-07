@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Extreme Privacy: as 20 ações essenciais — ethics.click">
+  <title>Extreme Privacy: as 20 ações essenciais — ethics.click</title>
+  <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%233f9e80'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='11'%20fill='%23fcfbf9'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="modal-overlay" id="devNotice" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="devNoticeTitle">
+      <button class="modal-close" id="devNoticeClose" type="button"
+              aria-label="Fechar aviso" data-i18n-aria="devNoticeClose">✕</button>
+      <h2 id="devNoticeTitle" data-i18n="devNoticeTitle">Aviso</h2>
+      <div class="lang-picker" role="group" aria-label="Idioma / Language">
+        <button type="button" class="lang-opt" data-lang="pt-PT">PT</button>
+        <button type="button" class="lang-opt" data-lang="en-US">EN</button>
+      </div>
+      <p class="modal-hint" data-i18n="devNoticeBody"></p>
+      <button class="cta" id="devNoticeOk" type="button" data-i18n="devNoticeBtn"></button>
+    </div>
+  </div>
+
+  <a class="skip" href="#main" data-i18n="skip">Saltar para o conteúdo</a>
+
+  <header class="top">
+    <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span><span data-i18n="brand">ethics.click</span></a>
+    <nav id="mainNav" aria-label="Main">
+      <a href="index.html#services" data-i18n="navServices">Serviços</a>
+      <a href="index.html#about" data-i18n="navAbout">Sobre</a>
+      <a href="index.html#tools" data-i18n="navTools">Ferramentas</a>
+      <a href="index.html#blog" data-i18n="navBlog">Blogue</a>
+      <a href="index.html#contact" data-i18n="navContact">Contacto</a>
+    </nav>
+    <div class="header-right">
+      <div class="controls">
+        <button id="langBtn" type="button" aria-label="Mudar o idioma">PT</button>
+        <button id="themeBtn" type="button" data-i18n-aria="themeLabel" aria-label="Alternar modo escuro">◐</button>
+      </div>
+      <button class="menu-btn" id="menuBtn" type="button" data-i18n-aria="menuLabel" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="main">
+
+<!-- Artigo: Extreme Privacy (Michael Bazzell) — as 20 ações essenciais -->
+<section id="post-extreme" class="post-view">
+  <div class="lang-pt" lang="pt-PT">
+    <article class="post-article">
+      <p class="post-kicker">Blogue · Privacidade</p>
+      <h1>Extreme Privacy: as 20 ações essenciais de Michael Bazzell</h1>
+      <p class="post-sub">Extreme Privacy: What It Takes to Disappear nasce dos anos de Bazzell como investigador de inteligência do FBI e, depois, como consultor de privacidade que ajudou celebridades, executivos e vítimas de abuso a desaparecer. O livro é deliberadamente proativo — é o manual que entregaria a um cliente novo numa situação extrema — e insiste que a privacidade é «um sprint, não uma maratona»: concentra-se o trabalho intenso no início e mantém-se depois. Nota: o livro é fortemente focado nos EUA (registos públicos, data brokers, regras do DMV), mas muitos princípios aplicam-se globalmente.</p>
+      <p class="post-meta"><time datetime="2026-09-21">21/09/2026</time> · ethics.click</p>
+
+      <p>Aqui estão as 20 ações mais importantes, organizadas como uma sequência lógica.</p>
+
+      <h2>Fase 1 — Fundação e mentalidade</h2>
+      <ol>
+        <li><strong>Construa primeiro um modelo de ameaças.</strong> Antes de tocar numa única definição, escreva de quem se está a esconder (um ex-parceiro? perseguidores? empregadores? vigilância em massa?) e que recursos têm. Tudo o que vem depois — até onde ir, o que sacrificar — decorre daqui. Saltar este passo leva a esforço desperdiçado ou pontos cegos perigosos.</li>
+        <li><strong>Ataque os seus dados por ordem cronológica, como um projeto.</strong> O livro dá explicitamente uma cronologia de tarefas. A lógica: os identificadores secundários (números de telefone, emails, moradas) são as «chaves» que os investigadores usam para chegar à sua identidade primária. Elimine primeiro os pontos de ligação, depois limpe a identidade em si. Trabalhe num documento dedicado com datas de conclusão.</li>
+        <li><strong>Faça o inventário de si próprio como faria um investigador.</strong> Procure-se da forma como os adversários dos clientes de Bazzell o fariam: sites de pesquisa de pessoas, bases de dados de violações (Have I Been Pwned), nomes de utilizador antigos, fotos em cache, registos de propriedade, processos judiciais. Não se pode remover o que não se sabe que existe. Mantenha uma folha de cálculo com todos os sites que têm os seus dados — será a sua lista de trabalho para os pedidos de remoção.</li>
+        <li><strong>Assuma a competência do adversário.</strong> Bazzell repete que os manuais anteriores deixaram de funcionar quando os adversários se adaptaram. Não confie apenas na «segurança pela obscuridade» — assuma que uma pessoa motivada com competências de OSINT e bases de dados comerciais consegue ligar pontos, e desenhe o sistema para que esses pontos não existam.</li>
+      </ol>
+
+      <h2>Fase 2 — Identidade e documentos</h2>
+      <ol start="5">
+        <li><strong>Bloqueie os ficheiros de crédito antes de mais nada.</strong> Congele o crédito nas três agências (Equifax, Experian, TransUnion) e acrescente ChexSystems, Innovis e NCTUE. Uma única ação que bloqueia um dos vetores mais danosos: alguém abrir contas ou empréstimos em seu nome usando dados públicos.</li>
+        <li><strong>Remova a morada de casa de todos os registos possíveis.</strong> É o coração do livro: sair dos sites de pesquisa de pessoas e dos data brokers (pedidos automáticos e manuais, renovados regularmente), programas de confidencialidade no DMV do estado, registo eleitoral marcado como confidencial onde permitido, processos judiciais selados ou redigidos, e sair das bases de marketing por correio (DMA Choice, OptOutPrescreen).</li>
+        <li><strong>Use um «trust» ou intermediário legal para deter os ativos.</strong> Os registos de propriedade são uma das maiores fugas — os sites dos avaliadores municipais publicam nomes e moradas de proprietários para sempre. O movimento padrão de Bazzell: colocar a casa num land trust ou numa LLC com a morada de um agente, para que o seu nome nunca apareça em registos públicos.</li>
+        <li><strong>Nunca publique a data de nascimento e minimize o uso do nome real em linha.</strong> Datas de nascimento e nomes do meio são o mecanismo universal de «confirmar que é o John Smith certo» nas bases de dados. Nunca distribua a data de nascimento casualmente — cada site que a exige acrescenta uma chave de correspondência ao seu perfil.</li>
+      </ol>
+
+      <h2>Fase 3 — Comunicação e contas</h2>
+      <ol start="9">
+        <li><strong>Crie identidades de email compartimentadas.</strong> Um email por finalidade: um para a banca, um para compras, um para atividades pseudónimas, nenhum partilhado entre contextos. Se um for comprometido ou vendido, não pode ser correlacionado com os outros. Nunca reutilize o email pessoal principal para logins em sites públicos.</li>
+        <li><strong>Substitua o número real por números VoIP em camadas.</strong> O número da operadora está ligado ao seu nome, morada e risco de SIM-swap. Abordagem do livro: número real só para emergências, guardado em privado; números VoIP (de fornecedores que não exigem identificação) para todo o resto — um por compartimento de identidade, trocado se queimado.</li>
+        <li><strong>Escolha fornecedores de email e telefone que não entreguem os seus dados.</strong> Avalie os fornecedores pela jurisdição, políticas de registos e exigência de verificação de identidade. O livro percorre as trocas concretas (email encriptado vs. conveniência, serviço pré-pago vs. contrato).</li>
+        <li><strong>Encripte as comunicações de ponta a ponta por predefinição.</strong> Use Signal (com mensagens temporárias) ou equivalente para mensagens, e reconheça que os metadados (quem, quando, com que frequência) vazam mesmo quando o conteúdo é encriptado. Desconfie das cópias de segurança de mensagens na nuvem.</li>
+        <li><strong>Abandone a tecnologia suportada por publicidade.</strong> Substitua a pesquisa Google por um motor sem registos, use um navegador endurecido com medidas antifingerprinting e navegadores compartimentados, e assuma que o seu endereço IP é registado em todo o lado — o que nos leva à fase seguinte.</li>
+      </ol>
+
+      <h2>Fase 4 — Rede e dispositivos</h2>
+      <ol start="14">
+        <li><strong>Passe todo o tráfego por uma VPN e DNS próprio.</strong> Bazzell trata uma VPN paga e sem registos como base, mas enfatiza a metade frequentemente esquecida: DNS encriptado (DNS-over-HTTPS/TLS) configurado manualmente ao nível do sistema operativo, porque fugas de DNS revelam todos os sites que visita mesmo com VPN. Há um capítulo inteiro dedicado a isto, incluindo no telemóvel.</li>
+        <li><strong>Endureça o sistema operativo e elimine a telemetria.</strong> No computador: reinstalação limpa (ou uma distribuição Linux respeitadora da privacidade), remoção de bloatware e telemetria, encriptação total do disco e firewall. No telemóvel, a recomendação mais forte (evoluindo entre edições para GrapheneOS num Pixel) é Android des-Googlizado com aplicações em sandbox — admitindo que o iPhone continua viável se aplicar as camadas DNS/VPN/VoIP. Escolha a plataforma deliberadamente; não aceite simplesmente a que lhe venderam.</li>
+        <li><strong>Controle os serviços push e as instalações de aplicações sem piedade.</strong> Cada aplicação instalada é uma potencial torneira de dados: histórico de localização, acesso a contactos, identificadores de publicidade. Audite permissões, desative IDs de publicidade, negue localização em segundo plano, instale apenas de fontes confiáveis e apague tudo o que não serve um compartimento do seu modelo de ameaças. As próprias notificações push podem vazar — configure-as com cuidado.</li>
+      </ol>
+
+      <h2>Fase 5 — Mundo físico</h2>
+      <ol start="17">
+        <li><strong>Tire o veículo do ecossistema de rastreio.</strong> Leitores de matrículas registam automaticamente os seus movimentos. Contramedidas: suportes que cobrem ou desgastam a matrícula onde for legal, estacionar fora da rua, métodos de pagamento de portagens que não ligam à sua identidade, evitar aplicações de estacionamento que vendem dados, e compreender os rastos de câmaras de bordo e transponders. É um capítulo característico de «contornos legais».</li>
+        <li><strong>Sanitize entregas, serviços e rotinas diárias.</strong> Encomendas, comida ao domicílio, check-ins no ginásio, cartões de fidelização e dispositivos domésticos inteligentes constroem perfis de movimentos e hábitos. Use armários de recolha, nomes genéricos onde possível, dinheiro nas compras de rotina, e desative ou recuse a recolha de dados dos dispositivos inteligentes (assistentes de voz, contadores inteligentes onde existe opt-out).</li>
+        <li><strong>Mova o dinheiro de forma anónima onde for legal.</strong> Separe as finanças: uma conta privada que nenhum comerciante conhece, dinheiro para os gastos diários, métodos de pagamento respeitadores da privacidade, e nunca deixar que a morada, o email ou o telefone toquem nas bases de dados de comerciantes. Mantenha também «fundos operacionais» mínimos nas contas rastreáveis.</li>
+      </ol>
+
+      <h2>Fase 6 — Viver isto</h2>
+      <ol start="20">
+        <li><strong>Pratique manutenção contínua e conheça o seu caminho de reposição.</strong> A privacidade decai: os data brokers repovoam-se, os registos ressuscitam, as aplicações atualizam-se. Bazzell inclui um calendário de manutenção (novas pesquisas periódicas, renovação de opt-outs, auditorias de dispositivos) e — em exclusivo — um capítulo de «Reset e Reversão» que explica como desfazer ou reconstruir a configuração se algo falhar, para que um erro não se transforme em cascata. Documenta também abertamente os próprios erros do passado: a disciplina é a iteração, não a perfeição.</li>
+      </ol>
+
+      <h2>A filosofia por detrás dos 20 passos</h2>
+      <p>Duas ideias unem o livro. Primeiro, <strong>o modelo de ameaças decide tudo</strong> — uma vítima de perseguição precisa dos passos 5 a 8 executados hoje; uma pessoa média consciente da privacidade pode parar na Fase 3. Segundo, <strong>a correlação é o inimigo</strong>: nenhuma peça isolada de dados o prejudica, mas são as ligações entre data de nascimento + morada + telefone + email que o tornam encontrável. Praticamente todas as táticas do livro existem para quebrar uma dessas ligações.</p>
+      <p>Vale a pena saber: a edição atual (material da 5.ª geração, 500+ páginas) inclui modelos de documentos legais completos e uma ordem cronológica de tarefas, distribuída digitalmente via IntelTechniques. As críticas apontam, com razão, que o detalhe profundo é centrado nos EUA — se estiver fora, espere adaptar cerca de um terço das táticas. E há um fio ético que vários leitores assinalam: várias técnicas protegem da responsabilização tan facilmente quanto do dano — é um trabalho poderoso, e cabe-lhe a si usá-lo de forma responsável.</p>
+
+      <div class="post-nav">
+        <a class="voltar" href="index.html#blog">← Voltar ao blogue</a>
+        <a class="seguinte" href="opsec-para-todos.html">Artigo anterior →</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="lang-en" lang="en">
+    <article class="post-article">
+      <p class="post-kicker">Blog · Privacy</p>
+      <h1>Extreme Privacy: Michael Bazzell's 20 must-do actions</h1>
+      <p class="post-sub">Extreme Privacy: What It Takes to Disappear is built on Bazzell's years as an FBI intelligence investigator and later as a privacy consultant who helped celebrities, executives, and abuse victims vanish. The book is deliberately proactive — it's the playbook he'd hand a new client in an extreme situation — and stresses that privacy is "a sprint, not a marathon": you front-load intense work, then maintain. Note the book is heavily US-focused (public records, data brokers, DMV rules), though many principles apply globally.</p>
+      <p class="post-meta"><time datetime="2026-09-21">09/21/2026</time> · ethics.click</p>
+
+      <p>Here are the 20 most important must-do actions, organized as a logical sequence.</p>
+
+      <h2>Phase 1 — Foundation &amp; Mindset</h2>
+      <ol>
+        <li><strong>Build a threat model first.</strong> Before touching a single setting, write down who you're hiding from (an ex-partner? stalkers? employers? mass surveillance?) and what resources they have. Everything downstream — how far you go, what you sacrifice — flows from this. Skipping it leads to wasted effort or dangerous blind spots.</li>
+        <li><strong>Attack your data in chronological order, like a project.</strong> The book explicitly gives a timeline of tasks. The logic: secondary identifiers (phone numbers, emails, addresses) are the "keys" investigators use to find your primary identity. Kill the linkage points first, then scrub the identity itself. Work in a dedicated timeline document with completion dates.</li>
+        <li><strong>Inventory yourself like an investigator would.</strong> Search for yourself the way Bazzell's clients' adversaries would: people-search sites, breach databases (Have I Been Pwned), old usernames, cached photos, property records, court dockets. You can't remove what you don't know exists. Keep a spreadsheet of every site holding your data — it becomes your opt-out worklist.</li>
+        <li><strong>Assume competence of your adversary.</strong> Bazzell repeats that past workbooks only worked until adversaries adapted. Don't rely on "security through obscurity" alone — assume a motivated person with OSINT skills and commercial databases can connect dots, and design so the dots don't exist.</li>
+      </ol>
+
+      <h2>Phase 2 — Identity &amp; Documents</h2>
+      <ol start="5">
+        <li><strong>Lock down your credit files before anything else.</strong> Freeze credit with all three bureaus (Equifax, Experian, TransUnion) plus ChexSystems, Innovis, and NCTUE. This single action blocks one of the most damaging attack vectors: someone opening accounts or loans in your name using public data.</li>
+        <li><strong>Remove your home address from every possible record.</strong> This is the heart of the book: dropping your address from people-search sites and data brokers (automated + manual opt-outs, refreshed regularly), confidentiality programs with your state DMV, marking voter registration confidential where allowed, sealing or redacting court documents, and removing your name from mailed marketing databases (DMA Choice, OptOutPrescreen).</li>
+        <li><strong>Use a "trust" or legal intermediary to hold assets.</strong> Property records are one of the biggest leaks — county assessor websites publish owner names and addresses forever. Bazzell's standard move is putting the home in a land trust or LLC with an agent's address, so your name never appears in public records.</li>
+        <li><strong>Never publish your date of birth, and minimize real-name usage online.</strong> Birthdates and middle names are the universal "confirm you're the right John Smith" mechanism in databases. Never hand out your DOB casually — every site requiring it adds a matching key to your profile.</li>
+      </ol>
+
+      <h2>Phase 3 — Communication &amp; Accounts</h2>
+      <ol start="9">
+        <li><strong>Create compartmentalized email identities.</strong> One email per purpose: one for banking, one for shopping, one for pseudonymous activities, none shared across contexts. If one gets breached or sold, it can't be correlated with the others. Never reuse a primary personal email for logins on public-facing sites.</li>
+        <li><strong>Replace your real phone number with layered VoIP numbers.</strong> Your carrier's number is tied to your name, address, and SIM-swap risk. Bazzell's approach: real number for emergency use only, stored privately; VoIP numbers (from providers that don't demand ID) for everything else — one per identity compartment, rotated if burned.</li>
+        <li><strong>Choose email and phone providers that won't hand over your data.</strong> Evaluate providers on jurisdiction, logging policies, and whether they require identity verification. The book walks through specific trade-offs (encrypted email vs. convenience, prepaid vs. contract service).</li>
+        <li><strong>Encrypt communications end-to-end by default.</strong> Use Signal (with disappearing messages) or similar for messaging, and recognize that metadata (who, when, how often) leaks even when content is encrypted. Distrust cloud-stored message backups.</li>
+        <li><strong>Ditch ad-supported tech.</strong> Replace Google search with a non-logging engine, use a dedicated hardened browser with anti-fingerprinting settings and container/compartment browsers, and assume your IP address is logged everywhere — which leads to the next phase.</li>
+      </ol>
+
+      <h2>Phase 4 — Network &amp; Devices</h2>
+      <ol start="14">
+        <li><strong>Route all traffic through a VPN and custom DNS.</strong> Bazzell treats a paid, non-logging VPN as baseline, but emphasizes the often-missed half: encrypted DNS (DNS-over-HTTPS/TLS) set manually at the OS level, because DNS leaks reveal every site you visit regardless of VPN. He dedicates a full chapter to configuring this correctly, including on mobile.</li>
+        <li><strong>Harden the operating system and strip telemetry.</strong> On desktop: a clean reinstall (or a privacy-respecting Linux distro), removing bloatware and telemetry, full-disk encryption, and a firewall. On mobile, his strongest recommendation (evolving across editions toward GrapheneOS on a Pixel) is de-Googled Android with sandboxed apps — while acknowledging iPhones remain viable if you apply the DNS/VPN/VoIP layers. Choose the platform deliberately; don't just accept the one you were sold.</li>
+        <li><strong>Control push services and app installations ruthlessly.</strong> Every installed app is a potential data tap: location history, contact access, ad identifiers. Audit permissions, disable advertising IDs, deny background location, install from trusted sources only, and delete anything that doesn't serve a compartment in your threat model. Push notifications themselves can leak — configure them carefully.</li>
+      </ol>
+
+      <h2>Phase 5 — Physical World</h2>
+      <ol start="17">
+        <li><strong>Take your vehicle out of the tracking ecosystem.</strong> License-plate readers log your movements automatically. Countermeasures include covered/faded plate holders where legal, parking off-street, toll-payment methods that don't link to your identity, avoiding parking apps that sell data, and understanding dashcam/transponder trails. This is a signature "legal workarounds" chapter.</li>
+        <li><strong>Sanitize deliveries, utilities, and daily routines.</strong> Package deliveries, food delivery, gym check-ins, loyalty cards, and smart-home devices all build movement and habit profiles. Use pickup lockers, generic names where possible, cash for routine purchases, and disable or refuse smart-device data collection (voice assistants, smart meters where opt-out exists).</li>
+        <li><strong>Move money anonymously where lawful.</strong> Segregate finances: a private account known to no merchants, cash for daily spending, privacy-respecting payment methods, and never letting your home address, email, or phone touch merchant databases. Keep "operational funds" minimal in traceable accounts.</li>
+      </ol>
+
+      <h2>Phase 6 — Living It</h2>
+      <ol start="20">
+        <li><strong>Practice ongoing maintenance, and know your reset path.</strong> Privacy decays: data brokers repopulate, records resurface, apps update. Bazzell builds in a maintenance schedule (periodic re-searches, opt-out refreshes, device audits) and — uniquely — a "Reset and Reversal" chapter describing how to unwind or rebuild your setup if something breaks, so one mistake doesn't cascade. He also openly documents his own past mistakes: the discipline is iteration, not perfection.</li>
+      </ol>
+
+      <h2>The core philosophy underneath all 20</h2>
+      <p>Two ideas tie the book together. First, <strong>the threat model decides everything</strong> — a stalking victim needs steps 5–8 executed today; an average privacy-conscious person may stop at Phase 3. Second, <strong>correlation is the enemy</strong>: no single piece of data harms you, but the linkages between DOB + address + phone + email are what make you findable. Nearly every tactic in the book exists to break one of those links.</p>
+      <p>Worth knowing: the current edition (5th-generation material, 500+ pages) includes full legal document templates and a chronological task order, distributed digitally via IntelTechniques. Critics fairly note the deep detail is US-centric — if you're outside the US, expect to adapt roughly a third of the tactics. And there's an ethical thread some readers flag: several techniques can shield you from accountability as easily as from harm — the book is powerful tradecraft, and it's yours to use responsibly.</p>
+
+      <div class="post-nav">
+        <a class="voltar" href="index.html#blog">← Back to the blog</a>
+        <a class="seguinte" href="opsec-para-todos.html">Previous article →</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer>
+    <p><span data-i18n="footerNote">sem cookies, sem rastreio, sem JavaScript além de um seletor de tema e idioma.</span>
+       © <span id="year">2026</span> <span data-i18n="brand">ethics.click</span>
+    </p>
+    <p><span class="quote-wrap" data-i18n="quote">" Sem privacidade, não existe liberdade; sem liberdade, nenhuma segurança merece ser desejada</span>
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

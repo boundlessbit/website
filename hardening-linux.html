@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Notas de hardening para Linux — ethics.click">
+  <title>Notas de hardening para Linux — ethics.click</title>
+  <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%233f9e80'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='11'%20fill='%23fcfbf9'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="modal-overlay" id="devNotice" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="devNoticeTitle">
+      <button class="modal-close" id="devNoticeClose" type="button"
+              aria-label="Fechar aviso" data-i18n-aria="devNoticeClose">✕</button>
+      <h2 id="devNoticeTitle" data-i18n="devNoticeTitle">Aviso</h2>
+      <div class="lang-picker" role="group" aria-label="Idioma / Language">
+        <button type="button" class="lang-opt" data-lang="pt-PT">PT</button>
+        <button type="button" class="lang-opt" data-lang="en-US">EN</button>
+      </div>
+      <p class="modal-hint" data-i18n="devNoticeBody"></p>
+      <button class="cta" id="devNoticeOk" type="button" data-i18n="devNoticeBtn"></button>
+    </div>
+  </div>
+
+  <a class="skip" href="#main" data-i18n="skip">Saltar para o conteúdo</a>
+
+  <header class="top">
+    <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span><span data-i18n="brand">ethics.click</span></a>
+    <nav id="mainNav" aria-label="Main">
+      <a href="index.html#services" data-i18n="navServices">Serviços</a>
+      <a href="index.html#about" data-i18n="navAbout">Sobre</a>
+      <a href="index.html#tools" data-i18n="navTools">Ferramentas</a>
+      <a href="index.html#blog" data-i18n="navBlog">Blogue</a>
+      <a href="index.html#contact" data-i18n="navContact">Contacto</a>
+    </nav>
+    <div class="header-right">
+      <div class="controls">
+        <button id="langBtn" type="button" aria-label="Mudar o idioma">PT</button>
+        <button id="themeBtn" type="button" data-i18n-aria="themeLabel" aria-label="Alternar modo escuro">◐</button>
+      </div>
+      <button class="menu-btn" id="menuBtn" type="button" data-i18n-aria="menuLabel" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="main">
+
+<!-- Artigo: Notas de hardening para Linux -->
+<section id="post-hardening" class="post-view">
+  <div class="lang-pt" lang="pt-PT">
+    <article class="post-article">
+      <p class="post-kicker">Blogue · Hardening Linux</p>
+      <h1>Notas de hardening para Linux</h1>
+      <p class="post-sub">Reforço mínimo de um sistema Linux: contas, rede e atualizações. As três coisas que mais importam, por esta ordem.</p>
+      <p class="post-meta"><time datetime="2026-08-02">02/08/2026</time> · ethics.click</p>
+
+      <p>Há uma tentação constante quando se fala de segurança em Linux: falar de SELinux, AppArmor, grsecurity, sandboxes, módulos do kernel… Tudo temas legítimos, mas todos depois do essencial. Se a base estiver mal feita, o resto é decoração.</p>
+      <p>Este texto é uma nota prática: o reforço mínimo que aplicaria a qualquer servidor ou máquina pessoal, sem ficheiros de configuração exóticos nem ferramentas de nicho. Três áreas, nesta ordem, porque a prioridade também importa.</p>
+
+      <h2>1. Contas — quem pode entrar</h2>
+      <p>A maioria das intrusões começa por aqui: uma conta com palavra-passe fraca, uma chave SSH partilhada, um sudo demasiado generoso.</p>
+      <ul>
+        <li><strong>Desativar o login direto de root.</strong> Em <code>/etc/ssh/sshd_config</code>: <code>PermitRootLogin no</code>. Trabalhar com uma conta de utilizador comum e escalar com sudo.</li>
+        <li><strong>Autenticação por chave SSH, não por palavra-passe.</strong> Gerar chaves Ed25519, instalar a pública no servidor e desativar <code>PasswordAuthentication yes</code> → <code>no</code>. Palavras-passe adivinháveis à distância de um bot.</li>
+        <li><strong>Chaves à prova de roubo.</strong> Usar passphrase na chave privada e, sempre que possível, uma chave de hardware (YubiKey, Nitrokey) como suporte. Uma chave roubada sem passphrase vale tanto como uma palavra-passe escrita num post-it.</li>
+        <li><strong>Auditar quem existe.</strong> <code>less /etc/passwd</code> de vez em quando: remover contas órfãs de ex-colegas, serviços antigos e contas de teste. Cada conta é uma porta.</li>
+        <li><strong>sudo com princípio do menor privilégio.</strong> Não dar <code>ALL=(ALL:ALL)</code> a toda a gente. Grupos como <code>sudo</code> ou <code>wheel</code> devem ter poucos membros, e vale a pena rever <code>sudo -l</code> de cada um.</li>
+        <li><strong>Bloquear tentativas repetidas.</strong> fail2ban é quase obrigatório em máquinas expostas à internet: bane IPs com demasiadas falhas de autenticação, automaticamente.</li>
+      </ul>
+      <p>O objetivo desta camada é simples: reduzir a superfície de autenticação a um conjunto pequeno, conhecido e auditável de pessoas e chaves.</p>
+
+      <h2>2. Rede — o que está exposto</h2>
+      <p>O segundo passo não é proteger o que está dentro, mas decidir o que responde lá fora.</p>
+      <ul>
+        <li><strong>Inventariar portas abertas.</strong> A partir de outra máquina: <code>nmap -sV endereço-do-servidor</code> ou, localmente, <code>ss -tulpn</code>. Tudo o que não é necessário deve ser fechado ou desinstalado — um serviço desligado é o único firewall perfeito.</li>
+        <li><strong>Firewall negativo por omissão.</strong> ufw (simples) ou nftables/firewalld (mais completo). Regra base: negar tudo, permitir explicitamente o que é preciso (SSH, HTTPS, o que servir). Num servidor privado, restringir ainda mais: o SSH só a partir de faixas conhecidas, por exemplo.</li>
+        <li><strong>SSH endurecido.</strong> Mudar a porta é cosmético (não é segurança, é menos ruído nos logs); o que muda o jogo é restringir utilizadores (<code>AllowUsers</code>), desativar autenticação de palavra-passe e desativar forwarding desnecessário.</li>
+        <li><strong>Cifrar tudo o que circula.</strong> Tudo atrás de HTTPS (HTTPS em todos os endpoints públicos), tráfego entre serviços internos também, se atravessar redes hostis.</li>
+        <li><strong>Considerar rede em camadas.</strong> Em ambientes maiores: VLANs, DMZ para serviços públicos, bases de dados que só respondem dentro da rede interna. Em casa ou num único VPS, um firewall bem configurado já cobre 95 % do valor.</li>
+      </ul>
+      <p>O princípio: ninguém deve conseguir chegar a um serviço que não precisa de ser público. A inacessibilidade é a melhor defesa.</p>
+
+      <h2>3. Atualizações — o que corrige sozinho</h2>
+      <p>É a parte mais aborrecida e a que mais ataques previne. A grande maioria dos comprometimentos em massa explora vulnerabilidades com patch disponível há semanas ou meses.</p>
+      <ul>
+        <li><strong>Atualizações automáticas de segurança, pelo menos.</strong> unattended-upgrades (Debian/Ubuntu) ativa-se com dois comandos e trabalha sozinho para pacotes de segurança.</li>
+        <li><strong>Verificar periodicamente o resto.</strong> <code>apt list --upgradable</code>, <code>dnf upgrade</code>, ou o gestor da sua distribuição. Ferramentas como o needrestart ajudam a detetar serviços que continuam com bibliotecas antigas carregadas em memória depois do update.</li>
+        <li><strong>Kernel incluído.</strong> Um reboot após atualizações de kernel é irritante, mas preferível a correr um kernel vulnerável. Quem não quer reboots manuais tem opções de kernel live-patching (kpatch, ksplice) — mas para a maioria, agendar reboots mensais é suficiente.</li>
+        <li><strong>Cadência acima de urgência.</strong> Um cron job ou rotina semanal de "verificar, atualizar, reiniciar se necessário" bate a reação a pânico quando sai um CVE no jornal.</li>
+      </ul>
+      <p>Nota honesta: atualizações não previnem tudo — zero-days existem. Mas eliminam o cenário mais comum, e é o melhor rácio esforço/benefício em toda esta lista.</p>
+
+      <h2>E depois?</h2>
+      <p>Quando as três camadas anteriores estiverem sólidas, aí sim: MAC (SELinux/AppArmor), monitorização centralizada de logs, backups testados, MFA em tudo. Mas nenhum destes compensa um root login aberto com palavra-passe de seis caracteres num sistema sem updates.</p>
+      <p>Hardening não é um produto que se instala; é uma disciplina de mínimos que se mantém. <strong>Contas primeiro, rede depois, updates sempre.</strong></p>
+
+      <div class="post-nav">
+	      <a class="voltar" href="index.html#blog">← Voltar ao blogue</a>
+        <a class="seguinte" href="floss.html">Artigo anterior →</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="lang-en" lang="en">
+    <article class="post-article">
+      <p class="post-kicker">Blog · Linux Hardening</p>
+      <h1>Linux hardening notes</h1>
+      <p class="post-sub">Minimal hardening for a Linux system: accounts, networking and updates. The three things that matter most, in that order.</p>
+      <p class="post-meta"><time datetime="2026-08-02">08/02/2026</time> · ethics.click</p>
+
+      <p>There's a constant temptation when discussing Linux security: jump straight to SELinux, AppArmor, grsecurity, sandboxes, kernel modules… All legitimate topics, but all come after the essentials. If the foundation is weak, the rest is decoration.</p>
+      <p>This piece is a practical note: the minimum hardening I'd apply to any server or personal machine, with no exotic config files or niche tools. Three areas, in this order — because the order matters too.</p>
+
+      <h2>1. Accounts — who can get in</h2>
+      <p>Most intrusions start here: a weak password on an account, a shared SSH key, an overly generous sudo.</p>
+      <ul>
+        <li><strong>Disable direct root login.</strong> In <code>/etc/ssh/sshd_config</code>: <code>PermitRootLogin no</code>. Work from a regular user account and escalate with sudo.</li>
+        <li><strong>Key-based SSH authentication, not passwords.</strong> Generate Ed25519 keys, install the public key on the server, then set <code>PasswordAuthentication</code> to <code>no</code>. Guessable passwords are one bot away from being guessed.</li>
+        <li><strong>Make keys theft-resistant.</strong> Use a passphrase on the private key and, where possible, back it with a hardware key (YubiKey, Nitrokey). A stolen key with no passphrase is worth as much as a password on a post-it note.</li>
+        <li><strong>Audit who exists.</strong> Run <code>less /etc/passwd</code> now and then: remove orphaned accounts from former colleagues, old services, test accounts. Every account is a door.</li>
+        <li><strong>sudo under least privilege.</strong> Don't hand out <code>ALL=(ALL:ALL)</code> to everyone. Groups like <code>sudo</code> or <code>wheel</code> should have few members, and reviewing each member's <code>sudo -l</code> is worth the time.</li>
+        <li><strong>Block repeated attempts.</strong> fail2ban is nearly mandatory on internet-exposed machines: it automatically bans IPs with too many failed authentication attempts.</li>
+      </ul>
+      <p>The goal of this layer is simple: shrink the authentication surface to a small, known, auditable set of people and keys.</p>
+
+      <h2>2. Network — what's exposed</h2>
+      <p>Step two isn't protecting what's inside; it's deciding what answers to the outside world.</p>
+      <ul>
+        <li><strong>Inventory open ports.</strong> From another machine: <code>nmap -sV your-server-address</code>, or locally: <code>ss -tulpn</code>. Anything not needed should be closed or uninstalled — a service that's switched off is the only perfect firewall.</li>
+        <li><strong>Deny-by-default firewall.</strong> ufw (simple) or nftables/firewalld (more complete). Baseline rule: deny everything, explicitly allow what you need (SSH, HTTPS, whatever you serve). On a private server, go further: SSH only from known ranges, for example.</li>
+        <li><strong>Harden SSH itself.</strong> Changing the port is cosmetic (it's less log noise, not security); what actually changes the game is restricting users (<code>AllowUsers</code>), disabling password auth, and turning off unnecessary forwarding.</li>
+        <li><strong>Encrypt everything in transit.</strong> HTTPS behind every public endpoint (Let's Encrypt handles the certificate), and internal service traffic too when it crosses hostile networks.</li>
+        <li><strong>Consider layered networking.</strong> In larger environments: VLANs, a DMZ for public services, databases that only answer on the internal network. At home or on a single VPS, a well-configured firewall already covers ~95% of the value.</li>
+      </ul>
+      <p>The principle: nobody should be able to reach a service that doesn't need to be public. Unreachability is the best defense.</p>
+
+      <h2>3. Updates — the fixes that ship themselves</h2>
+      <p>This is the most boring part and the one that prevents the most attacks. The vast majority of mass compromises exploit vulnerabilities whose patches have been available for weeks or months.</p>
+      <ul>
+        <li><strong>Enable automatic security updates, at the very least.</strong> unattended-upgrades (Debian/Ubuntu) takes two commands to set up and quietly handles security packages on its own.</li>
+        <li><strong>Check the rest periodically.</strong> <code>apt list --upgradable</code>, <code>dnf upgrade</code>, or your distribution's package manager. Tools like needrestart help spot services still running with old libraries loaded in memory after an update.</li>
+        <li><strong>Include the kernel.</strong> A reboot after kernel updates is annoying but preferable to running a vulnerable kernel. If you can't afford manual reboots, live-patching options exist (kpatch, ksplice) — but for most people, scheduling monthly reboots is enough.</li>
+        <li><strong>Rhythm beats urgency.</strong> A weekly cron job or routine — "check, update, reboot if needed" — beats panic-reacting whenever a CVE makes the news.</li>
+      </ul>
+      <p>An honest note: updates don't prevent everything — zero-days exist. But they eliminate the most common scenario, and they offer the best effort-to-benefit ratio on this entire list.</p>
+
+      <h2>What comes after?</h2>
+      <p>Once those three layers are solid, then yes: MAC (SELinux/AppArmor), centralized log monitoring, tested backups, MFA everywhere. But none of that compensates for an open root login with a six-character password on a system without updates.</p>
+      <p>Hardening isn't a product you install; it's a discipline of minimums you maintain. <strong>Accounts first, network second, updates always.</strong></p>
+
+      <div class="post-nav">
+	      <a class="voltar" href="index.html#blog">← Back to the blog</a>
+        <a class="seguinte" href="floss.html">Previous article →</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+  </main>
+
+  <footer>
+    <p><span data-i18n="footerNote">sem cookies, sem rastreio, sem JavaScript além de um seletor de tema e idioma.</span>
+       © <span id="year">2026</span> <span data-i18n="brand">ethics.click</span>
+    </p>
+    <p><span class="quote-wrap" data-i18n="quote">" Sem privacidade, não existe liberdade; sem liberdade, nenhuma segurança merece ser desejada</span>
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
