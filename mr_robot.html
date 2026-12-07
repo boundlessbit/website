@@ -3,103 +3,181 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#020403">
-<title>ZERO → HERO_</title>
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<title>Zero → Hero · ethics.click</title>
 <style>
+/* Palette synced with estilos.css — keep both in step if you change it there */
 :root{
-  --bg:#020403;--panel:#050d07;--green:#00ff41;--dim:#0e5c2b;--dimmer:#083b1c;
-  --red:#ff2b2b;--amber:#ffb000;--orange:#ff7a00;--purple:#b06cff;--white:#e8ffe8;
+  --bg:#f6f5f2; --surface:#fcfbf9; --text:#2e2d29; --muted:#71706a;
+  --accent:#3f9e80; --border:#e4e2dc;
+  --ok:#3f9e80; --bad:#c4453f;
+  --l1:#3f9e80; --l2:#a07d2c; --l3:#c96a2b; --l4:#c4453f; --l5:#6d4aff;
+  --shadow-sm:0 1px 2px rgba(30,28,22,.04),0 2px 8px rgba(30,28,22,.05);
+  --radius:12px;
+  color-scheme:light;
 }
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416; --surface:#1c1c1f; --text:#e9e9e6; --muted:#9a9a93;
+    --border:#2a2a2f;
+    --ok:#4db894; --bad:#e07a72;
+    --l1:#4db894; --l2:#cfa64e; --l3:#e08b52; --l4:#e07a72; --l5:#8f74ff;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.25),0 2px 10px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416; --surface:#1c1c1f; --text:#e9e9e6; --muted:#9a9a93;
+  --border:#2a2a2f;
+  --ok:#4db894; --bad:#e07a72;
+  --l1:#4db894; --l2:#cfa64e; --l3:#e08b52; --l4:#e07a72; --l5:#8f74ff;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25),0 2px 10px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg)}
 body{
-  color:var(--green);
-  font-family:"Courier New",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  min-height:100vh;min-height:100dvh;display:flex;justify-content:center;
-  padding:22px 14px 60px;font-size:15px;line-height:1.5;
-  text-shadow:0 0 6px rgba(0,255,65,.35);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg); color:var(--text);
+  line-height:1.65;
+  transition:background .25s ease,color .25s ease;
 }
-#crt{position:fixed;inset:0;pointer-events:none;z-index:50;
-  background:repeating-linear-gradient(0deg,rgba(0,255,65,.05) 0 1px,transparent 1px 3px);
-  animation:flick 4s infinite steps(1)}
-@keyframes flick{0%,100%{opacity:.9}48%{opacity:.75}52%{opacity:1}}
-.wrap{width:100%;max-width:780px;position:relative;z-index:1}
-.top{display:flex;justify-content:space-between;color:var(--dim);font-size:12px;letter-spacing:1px;border-bottom:1px dashed var(--dimmer);padding-bottom:6px;margin-bottom:18px;flex-wrap:wrap;gap:6px}
-h1{font-size:clamp(30px,7vw,52px);letter-spacing:4px;font-weight:700;margin:6px 0 2px}
-h1 .arr{color:var(--red);text-shadow:0 0 8px rgba(255,43,43,.5)}
-.curs{animation:blink 1s steps(1) infinite;color:var(--green)}
-@keyframes blink{50%{opacity:0}}
-.sub{color:var(--dim);letter-spacing:2px;font-size:12px;margin-bottom:26px}
-.boot{color:var(--dim);min-height:84px;margin-bottom:14px;font-size:13px}
-.brief{border:1px solid var(--dimmer);background:var(--panel);padding:16px 18px;margin-bottom:16px}
-.brief p{margin-bottom:10px}
-.brief p:last-child{margin-bottom:0}
-.quote{border-left:3px solid var(--red);padding:10px 14px;margin:18px 0;color:var(--white);font-style:italic;background:rgba(255,43,43,.05)}
-.legend{margin:18px 0 22px;font-size:13px}
-.legend div{margin:4px 0}
-.lvb{display:inline-block;min-width:210px;font-weight:bold}
-.l1{color:var(--green)}.l2{color:var(--amber)}.l3{color:var(--orange)}.l4{color:var(--red)}.l5{color:var(--purple)}
-.btn{display:inline-block;background:transparent;border:1px solid var(--green);color:var(--green);
-  font-family:inherit;font-size:16px;padding:12px 26px;cursor:pointer;letter-spacing:2px;margin-top:6px}
-.btn:hover{background:var(--green);color:#000;text-shadow:none}
-.btn.red{border-color:var(--red);color:var(--red)}
-.btn.red:hover{background:var(--red);color:#000}
-.meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:13px;letter-spacing:1px;margin-bottom:10px}
-.meta b{color:var(--white)}
-.bar{font-size:13px;color:var(--dim);letter-spacing:-1px;margin-bottom:22px;white-space:nowrap;overflow:hidden}
-.badge{display:inline-block;border:1px solid currentColor;padding:3px 12px;font-size:12px;letter-spacing:2px;margin-bottom:16px}
-.qtext{font-size:clamp(16px,3.4vw,19px);margin-bottom:22px;color:var(--white);text-shadow:0 0 6px rgba(232,255,232,.25)}
-.opt{display:block;width:100%;text-align:left;background:transparent;border:1px solid var(--dimmer);
-  color:var(--green);font-family:inherit;font-size:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;line-height:1.45}
-.opt:hover:not(:disabled){border-color:var(--green);background:rgba(0,255,65,.06)}
-.opt:disabled{cursor:default}
-.opt .key{color:var(--dim);margin-right:8px}
-.opt.ok{border-color:var(--green);background:rgba(0,255,65,.12)}
-.opt.bad{border-color:var(--red);background:rgba(255,43,43,.1);color:var(--red);animation:shake .3s}
-@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.verdict{margin:16px 0 8px;font-weight:bold;letter-spacing:1px;font-size:15px}
-.v-ok{color:var(--green)}.v-bad{color:var(--red)}
-.why{border:1px dashed var(--dimmer);background:var(--panel);padding:14px 16px;color:var(--white);font-size:14px;margin-top:8px}
-.hint{color:var(--dim);font-size:12px;margin-top:14px;letter-spacing:1px}
-.big{font-size:clamp(24px,5vw,38px);letter-spacing:3px;margin:12px 0 4px}
-.statline{margin:6px 0;font-size:14px}
-.statline b{color:var(--white)}
-.lvlsum{margin:18px 0;border:1px solid var(--dimmer);background:var(--panel);padding:12px 16px;font-size:13px}
-.footer{margin-top:40px;color:var(--dimmer);font-size:11px;letter-spacing:1px;text-align:center}
-::selection{background:var(--green);color:#000}
+.wrap{max-width:46rem;margin:0 auto;padding:1.25rem 1.5rem 4rem}
+.mono{font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace}
 
-/* --- mobile fixes --- */
-.hidden{display:none}
+/* Head row: back link + best score */
+.game-head{
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding:.75rem 0 1.25rem;
+}
+.back{color:var(--muted);font-size:.9rem;text-decoration:none}
+.back:hover{color:var(--accent)}
+.hiscore{color:var(--muted);font-size:.85rem;letter-spacing:.03em}
+
+.kicker{
+  color:var(--accent);font-size:.85rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem;
+}
+h1{
+  font-size:clamp(1.9rem,4vw,2.6rem);
+  line-height:1.2;letter-spacing:-.02em;margin:0 0 .4rem;
+}
+.sub{color:var(--muted);font-size:1rem;margin-bottom:2rem}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.4rem;
+  box-shadow:var(--shadow-sm);
+}
+.intro-card p+p{margin-top:.8rem}
+.intro-card b{color:var(--text)}
+
+.quote{
+  border-left:3px solid var(--accent);
+  padding:.6rem 1rem;margin:1.5rem 0;
+  color:var(--muted);font-style:italic;
+}
+
+/* Level legend + tags */
+.legend{list-style:none;margin:1.5rem 0 2rem;display:grid;gap:.5rem}
+.legend li{display:flex;align-items:baseline;gap:.7rem;font-size:.9rem;color:var(--muted)}
+.lv-tag{
+  display:inline-block;flex:0 0 auto;
+  font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  padding:.15rem .6rem;border-radius:999px;
+  border:1px solid currentColor;
+}
+.l1{color:var(--l1)}.l2{color:var(--l2)}.l3{color:var(--l3)}.l4{color:var(--l4)}.l5{color:var(--l5)}
+
+/* Buttons — same DNA as .cta on the main site */
+.cta{
+  display:inline-block;margin-top:1rem;
+  background:var(--accent);color:#fff;
+  padding:.55rem 1.3rem;border-radius:999px;
+  font:inherit;font-size:.95rem;font-weight:600;border:none;cursor:pointer;
+  box-shadow:var(--shadow-sm);
+}
+.cta:hover{filter:brightness(1.08);box-shadow:0 2px 4px rgba(30,28,22,.05),0 10px 28px rgba(30,28,22,.08)}
+.cta.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.hidden{display:none!important}
 button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.cont{display:block;width:100%;margin-top:16px}
 
-/* tap feedback replaces hover on touch */
-.opt:active:not(:disabled){border-color:var(--green);background:rgba(0,255,65,.06)}
-.btn:active{background:var(--green);color:#000;text-shadow:none}
-.btn.red:active{background:var(--red);color:#000}
+/* Stats row */
+.meta{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;font-size:.8rem;color:var(--muted);margin-bottom:.9rem}
+.meta .lab{text-transform:uppercase;letter-spacing:.07em;font-size:.7rem;margin-right:.35rem}
+.meta b{color:var(--text);font-weight:600}
 
-@media(max-width:520px){
-  h1{letter-spacing:1px}
-  .sub{letter-spacing:1px}
-  .lvb{display:block;min-width:0;margin-bottom:2px}
-  .opt{font-size:15px}
+/* Thin progress bar replaces the █/░ terminal bar */
+.progress{height:3px;border-radius:2px;background:var(--border);margin-bottom:1.4rem;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);transition:width .25s ease}
+
+.qtext{font-size:clamp(1.05rem,2.6vw,1.2rem);margin:.9rem 0 1.4rem;line-height:1.5}
+
+/* Options: quiet card-buttons; color only signals the outcome */
+.opts{display:grid;gap:.6rem}
+.opt{
+  text-align:left;background:var(--surface);
+  border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font:inherit;font-size:.95rem;
+  padding:.8rem 1rem;cursor:pointer;line-height:1.45;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .15s ease,background .15s ease;
+}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt .key{color:var(--muted);font-weight:600;margin-right:.6rem}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--surface))}
+
+.feedback{margin:1.1rem 0 .2rem;font-weight:700;font-size:.95rem}
+.v-ok{color:var(--ok)}.v-bad{color:var(--bad)}
+.why{
+  border-left:3px solid var(--border);
+  background:var(--surface);border-radius:0 var(--radius) var(--radius) 0;
+  padding:.8rem 1rem;color:var(--muted);font-size:.9rem;margin-top:.6rem;
+}
+.why b{color:var(--text)}
+
+.hint{color:var(--muted);font-size:.8rem;margin-top:1.2rem}
+.hint .kbd-hint{display:none}
+@media (pointer:fine){.hint .kbd-hint{display:inline}}
+
+/* Results */
+.big{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.02em;margin:.2rem 0 .6rem}
+.statline{font-size:.95rem;color:var(--muted);margin:.2rem 0}
+.statline b{color:var(--text)}
+.lvlsum{margin:1.5rem 0;display:grid;gap:.45rem;font-size:.9rem;color:var(--muted)}
+.lvlrow{display:flex;align-items:center;gap:.7rem}
+.lvlrow .swatch{width:.6rem;height:.6rem;border-radius:50%;flex:0 0 auto}
+.lvlrow b{color:var(--text);margin-left:auto}
+.swatch.l1{background:var(--l1)}.swatch.l2{background:var(--l2)}
+.swatch.l3{background:var(--l3)}.swatch.l4{background:var(--l4)}.swatch.l5{background:var(--l5)}
+
+.game-foot{
+  margin-top:3rem;padding-top:1rem;border-top:1px solid var(--border);
+  color:var(--muted);font-size:.8rem;text-align:center;
 }
 
-/* battery/perf: drop CRT scanlines + animations on touch & reduced-motion users */
-@media(pointer:coarse){#crt{display:none}}
-@media(prefers-reduced-motion:reduce){#crt{display:none} *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
 </style>
 </head>
 <body>
-<div id="crt"></div>
-<div class="wrap">
-  <div class="top"><span>//fsociety:exam_daemon&nbsp;v3.7</span><span id="hiscore">best: ----</span></div>
-  <h1>ZERO <span class="arr">→</span> HERO<span class="curs">_</span></h1>
-  <div class="sub">DIGITAL HYGIENE // PRIVACY // SECURITY // FREEDOM // FLOSS</div>
+<main class="wrap">
+  <header class="game-head">
+    <a class="back" href="index.html">← ethics.click</a>
+    <span class="hiscore mono" id="hiscore">best —</span>
+  </header>
   <div id="stage"></div>
-  <div class="footer">no trackers · no cookies · no cloud — this file is the whole game</div>
-</div>
+  <footer class="game-foot">no trackers · no cookies · no cloud — this file is the whole game</footer>
+</main>
 <script>
+"use strict";
 /* ===================== QUESTION VAULT ===================== */
 const DB=[
 {q:`What is the difference between information security, cybersecurity, and privacy?`,o:[`All three words describe the same discipline studied under different academic department names.`,`Security protects systems broadly; privacy governs personal data use; cybersecurity is the digital security subset.`,`Privacy is a software feature; security is a hardware feature; cybersecurity is mostly marketing terminology.`,`Security means antivirus products; privacy means passwords; cybersecurity describes any activity performed inside servers.`],a:1,l:1},
@@ -208,9 +286,8 @@ const DB=[
 ];
 
 /* ===================== ENGINE ===================== */
-const LV_NAMES={1:`LV.1 BASIC`,2:`LV.2 INTERMEDIATE`,3:`LV.3 ADVANCED`,4:`LV.4 EXPERT`,5:`LV.5 MASTERMIND`};
+const LV_NAMES={1:`LV.1 Basic`,2:`LV.2 Intermediate`,3:`LV.3 Advanced`,4:`LV.4 Expert`,5:`LV.5 Mastermind`};
 const LV_XP={1:20,2:40,3:60,4:80,5:100};
-const LV_COLOR={1:`#00ff41`,2:`#ffb000`,3:`#ff7a00`,4:`#ff2b2b`,5:`#b06cff`};
 const WHY={
   1:`Core mental model. Get this wrong and every control you build sits on sand — security, privacy and cybersecurity overlap but answer different questions.`,
   2:`Practitioner territory. These separate people who configure security from people who understand why it works.`,
@@ -226,55 +303,49 @@ const RANKS=[
   [1600,`ELITE OPERATOR`,`You think in attack trees and trust graphs. The herd never sees you coming.`],
   [99999,`DIGITAL HERO`,`The system no longer owns you. Teach someone else.`]
 ];
-const OKLINES=[
-  `ROOT ACCESS GRANTED`,`ACCESS GRANTED — PAYLOAD CONFIRMED`,`SHELL ACQUIRED`,
-  `PRIVILEGE ESCALATION SUCCESSFUL`,`KEY ACCEPTED — CIPHER INTACT`,
-  `INTRUSION LOGGED AS DEFENDED`,`FIREWALL HOLDS — PACKETS DROPPED`,`SIGNATURE MATCHES — THREAT NEUTRALIZED`
-];
-const BADLINES=[
-  `ACCESS DENIED — TRACE INITIATED`,`LOCKOUT IMMINENT — REAUTHENTICATION REQUIRED`,
-  `HONEYPOT TRIGGERED — BEHAVIOR LOGGED`,`PACKET MALFORMED — FLAG CHECK FAILED`,
-  `DECEPTION STACK CAUGHT YOU — OPSEC SLIP`,`SIGNATURE FIRED — YOU ARE IN THE LOGS`
-];
+const OKLINES=[`Correct`,`Good call`,`Clean answer`,`Exactly`];
+const BADLINES=[`Not quite`,`Missed it`,`Wrong call`];
 const LETTERS=[`A`,`B`,`C`,`D`];
 
 const stage=document.getElementById('stage');
 let run=null,awaiting=false;
 
+/* Carry over the visitor's theme choice from the main site */
+try{
+  const t=localStorage.getItem('theme');
+  if(t)document.documentElement.dataset.theme=t;
+}catch(e){}
+
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function loadBest(){try{return parseInt(localStorage.getItem('zh_best')||'0',10)||0;}catch(e){return 0;}}
 function saveBest(v){try{localStorage.setItem('zh_best',String(v));}catch(e){}}
-function showBest(){const b=loadBest();document.getElementById('hiscore').textContent='best: '+(b>0?b+' xp':'----');}
+function showBest(){const b=loadBest();document.getElementById('hiscore').textContent='best: '+(b>0?b+' xp':'—');}
 
 /* ---------- INTRO ---------- */
 function renderIntro(){
   const touch=matchMedia('(pointer:coarse)').matches;
   const ctl=touch
-    ? `> controls: tap an answer · tap CONTINUE to proceed`
-    : `> controls: press 1-4 or A-D to answer · ENTER to continue`;
+    ? `Tap an answer · tap Continue to proceed.`
+    : `Press 1–4 or A–D to answer · Enter to continue.`;
   stage.innerHTML=`
-  <div class="boot" id="boot"></div>
-  <div class="brief">
+  <p class="kicker">Digital hygiene · Privacy · Security · Freedom · FLOSS</p>
+  <h1>Zero → Hero</h1>
+  <p class="sub">A quiz on how the digital world actually works — reshuffled every run.</p>
+  <section class="card intro-card">
     <p>A never-the-same challenge on digital hygiene, privacy, security, freedom and FLOSS. Question order, answer order and difficulty mix are reshuffled every run — many answers look right, but only one really is. Read carefully.</p>
-    <p>You draw <b style="color:var(--white)">20 Random questions</b> from a growing vault of <b style="color:var(--white)">100</b>, earn XP scaled by difficulty, stack streak bonuses, and climb from LOST SHEEP to DIGITAL HERO. Every answer explains why.</p>
-  </div>
-  <div class="quote">"Without privacy, there is no freedom; without freedom, there is no security worth having."</div>
-  <div class="legend">
-    <div><span class="lvb l1">[ LV.1 BASIC ]</span>foundations &amp; awareness — 20 XP/question</div>
-    <div><span class="lvb l2">[ LV.2 INTERMEDIATE ]</span>practitioner — 40 XP/question</div>
-    <div><span class="lvb l3">[ LV.3 ADVANCED ]</span>specialist — 60 XP/question</div>
-    <div><span class="lvb l4">[ LV.4 EXPERT ]</span>deep mastery — 80 XP/question</div>
-    <div><span class="lvb l5">[ LV.5 MASTERMIND ]</span>strategy &amp; philosophy — 100 XP/question</div>
-  </div>
-  <button class="btn" id="start">&gt; EXECUTE EXAM _</button>`;
-  const boot=document.getElementById('boot');
-  const lines=[`> booting exam_daemon ... OK`,`> mounting question vault [100 entries] ... OK`,`> seeding entropy pool ... OK`,ctl];
-  let li=0;
-  (function typeLine(){
-    if(li>=lines.length)return;
-    const d=document.createElement('div');d.textContent=lines[li++];boot.appendChild(d);setTimeout(typeLine,260);
-  })();
+    <p>You draw <b>20 random questions</b> from a growing vault of <b>${DB.length}</b>, earn XP scaled by difficulty, stack streak bonuses, and climb from LOST SHEEP to DIGITAL HERO. Every answer explains why.</p>
+  </section>
+  <blockquote class="quote">“Without privacy, there is no freedom; without freedom, there is no security worth having.”</blockquote>
+  <ul class="legend">
+    <li><span class="lv-tag l1">LV.1 Basic</span><span>Foundations &amp; awareness — 20 XP/question</span></li>
+    <li><span class="lv-tag l2">LV.2 Intermediate</span><span>Practitioner — 40 XP/question</span></li>
+    <li><span class="lv-tag l3">LV.3 Advanced</span><span>Specialist — 60 XP/question</span></li>
+    <li><span class="lv-tag l4">LV.4 Expert</span><span>Deep mastery — 80 XP/question</span></li>
+    <li><span class="lv-tag l5">LV.5 Mastermind</span><span>Strategy &amp; philosophy — 100 XP/question</span></li>
+  </ul>
+  <button class="cta" id="start">Start the exam</button>
+  <p class="hint"><span class="kbd-hint">Keyboard: 1–4 or A–D to answer · Enter to continue. </span>${ctl}</p>`;
   document.getElementById('start').onclick=startRun;
 }
 
@@ -292,22 +363,19 @@ function renderQ(){
   awaiting=false;
   const q=run.qs[run.idx];
   run.t0=Date.now();
-  const SEGS=matchMedia('(max-width:520px)').matches?12:20;
-  const f=Math.round(run.idx/20*SEGS);
-  const bar='█'.repeat(f)+'░'.repeat(SEGS-f);
   stage.innerHTML=`
   <div class="meta">
-    <span>QUESTION <b>${run.idx+1}/20</b></span>
-    <span>STREAK <b id="m-streak">x${run.streak}</b></span>
-    <span>XP <b id="m-xp">${run.score}</b></span>
-    <span>BEST STREAK <b>${run.bestStreak? 'x'+run.bestStreak:'-'}</b></span>
+    <span><span class="lab">Question</span><b class="mono">${run.idx+1}/20</b></span>
+    <span><span class="lab">Streak</span><b class="mono" id="m-streak">x${run.streak}</b></span>
+    <span><span class="lab">XP</span><b class="mono" id="m-xp">${run.score}</b></span>
+    <span><span class="lab">Best streak</span><b class="mono">${run.bestStreak? 'x'+run.bestStreak:'—'}</b></span>
   </div>
-  <div class="bar">[${bar}]</div>
-  <span class="badge" style="color:${LV_COLOR[q.l]}">${LV_NAMES[q.l]}</span>
+  <div class="progress"><div class="progress-fill" style="width:${run.idx/20*100}%"></div></div>
+  <span class="lv-tag l${q.l}">${LV_NAMES[q.l]}</span>
   <div class="qtext">${esc(q.q)}</div>
-  <div id="opts">${q.opts.map((t,i)=>`<button class="opt" data-i="${i}"><span class="key">${LETTERS[i]})</span>${esc(t)}</button>`).join('')}</div>
-  <div id="fb" class="hidden"></div>
-  <button class="btn cont hidden" id="cont">&gt; CONTINUE ▸</button>`;
+  <div class="opts">${q.opts.map((t,i)=>`<button class="opt" data-i="${i}"><span class="key">${LETTERS[i]}</span>${esc(t)}</button>`).join('')}</div>
+  <div id="fb" class="feedback hidden"></div>
+  <button class="cta hidden" id="cont">Continue →</button>`;
   stage.querySelectorAll('.opt').forEach(b=>{
     b.onclick=()=>answer(parseInt(b.dataset.i,10));
   });
@@ -330,18 +398,19 @@ function answer(i){
     run.score+=gained;
     btns[q.correct].classList.add('ok');
     const fb=document.getElementById('fb');
-    fb.className='verdict v-ok';
-    fb.textContent=`>> ${OKLINES[Math.floor(Math.random()*OKLINES.length)]} [+${gained} XP]`;
+    fb.className='feedback v-ok';
+    fb.textContent=`${OKLINES[Math.floor(Math.random()*OKLINES.length)]} · +${gained} XP`;
   }else{
     run.streak=0;
     btns[q.correct].classList.add('ok');
     btns[i].classList.add('bad');
     const fb=document.getElementById('fb');
-    fb.className='verdict v-bad';
-    fb.textContent=`>> ${BADLINES[Math.floor(Math.random()*BADLINES.length)]}`;
+    fb.className='feedback v-bad';
+    fb.textContent=BADLINES[Math.floor(Math.random()*BADLINES.length)];
   }
-  const w=document.createElement('div');w.className='why';
-  w.textContent=`${LV_NAMES[q.l]} — `+WHY[q.l];
+  const w=document.createElement('div');
+  w.className='why';
+  w.innerHTML=`<b>${LV_NAMES[q.l]}</b> — `+WHY[q.l];
   document.getElementById('fb').after(w);
   stage.querySelector('#m-streak').textContent='x'+run.streak;
   stage.querySelector('#m-xp').textContent=run.score;
@@ -362,16 +431,21 @@ function renderResult(){
   showBest();
   const rows=Object.keys(run.lvl).map(k=>{
     const[c,t]=run.lvl[k];
-    return`<div style="color:${LV_COLOR[k]}">${LV_NAMES[k]} — <b style="color:var(--white)">${c}/${t}</b></div>`;
+    return`<div class="lvlrow"><span class="swatch l${k}"></span>${LV_NAMES[k]}<b class="mono">${c}/${t}</b></div>`;
   }).join('');
   stage.innerHTML=`
-  <div class="meta"><span>SESSION TERMINATED</span><span>ACCURACY <b>${acc}%</b></span><span>BEST STREAK <b>x${run.bestStreak}</b></span></div>
-  <div class="big" style="color:${LV_COLOR[5]}">${rank[1]}</div>
-  <div class="statline">TOTAL XP <b>${run.score}</b></div>
+  <div class="meta">
+    <span><span class="lab">Run complete</span></span>
+    <span><span class="lab">Accuracy</span><b class="mono">${acc}%</b></span>
+    <span><span class="lab">Best streak</span><b class="mono">x${run.bestStreak}</b></span>
+  </div>
+  <p class="kicker">Rank</p>
+  <div class="big">${rank[1]}</div>
+  <div class="statline">Total XP <b class="mono">${run.score}</b></div>
   <div class="statline">${rank[2]}</div>
-  <div class="lvlsum">${rows}</div>
-  <div class="quote" style="margin-bottom:20px">"Without privacy, there is no freedom; without freedom, there is no security worth having."</div>
-  <button class="btn red" id="again">&gt; REBOOT — NEW SHUFFLE _</button>`;
+  <section class="card lvlsum">${rows}</section>
+  <blockquote class="quote">“Without privacy, there is no freedom; without freedom, there is no security worth having.”</blockquote>
+  <button class="cta ghost" id="again">Reboot — new shuffle</button>`;
   document.getElementById('again').onclick=startRun;
   stage.scrollIntoView({behavior:'smooth'});
 }
@@ -379,6 +453,13 @@ function renderResult(){
 /* ---------- INPUT ---------- */
 function keyHandler(e){
   const k=e.key.toLowerCase();
+  if(!awaiting&&!run){
+    if(k==='enter'||k===' '){
+      const s=stage.querySelector('#start');
+      if(s){e.preventDefault();s.click();return;}
+    }
+    return;
+  }
   if(!awaiting&&stage.querySelector('.opt')){
     let n=-1;
     if(['1','2','3','4'].includes(k))n=parseInt(k,10)-1;
