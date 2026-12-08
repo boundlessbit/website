@@ -55,10 +55,11 @@ document.addEventListener("keydown", (e) => {
 /* ---- i18n --------------------------------------------------------------- */
 const I18N = {
   "pt-PT": {
-    devNoticeTitle: "Site em construção — e em boas mãos",
-    devNoticeBody: "Esta página está ativa, mas em desenvolvimento contínuo: sou eu quem a constrói, ao meu ritmo — a minha prática de programação não é especialmente virada para websites, por isso vou evoluindo o site ao longo do tempo. O essencial já funciona; o resto vai aparecendo.",
-    devNoticeBtn: "Perfeito, entrar",
+    devNoticeTitle: "Site completo — e em melhoramento contínuo",
+    devNoticeBody: "Este site foi construído e é mantido por mim. Todas as funcionalidades essenciais estão ativas, e continuo ativamente a melhorá-lo ao longo do tempo.",
+    devNoticeBtn: "Continuar para o site",
     devNoticeClose: "Fechar aviso",
+    devNoticeBadge: "Em aperfeiçoamento",
     siteTitle: "ethics.click",
     metaDesc: "ethics.click — freelancer independente. Hacking ético, OSINT, forense digital e segurança operacional: formação e soluções.",
     skip: "Saltar para o conteúdo",
@@ -148,15 +149,17 @@ const I18N = {
     toolSecureblueDesc: "Desktop Linux endurecido, baseado em Fedora Atomic — segurança real desde o primeiro arranque.",
     toolVeraCryptDesc: "Encriptação de discos e volumes em tempo real — sucessora auditada do TrueCrypt.",
     playCta: "▶ Testa os teus conhecimentos",
-    playHint: "Zero → Hero: 20 perguntas sorteadas de cada vez — da Ovelha Perdida ao Herói Digital.",
+    playHint: "20 perguntas sorteadas de cada vez.",
     engagementNoteTitle: "Antes de avançarmos",
     engagementNoteBody: "A análise inicial dos seus requisitos tem um custo único de 80 €, pago antecipadamente, antes de qualquer prestação de serviço. Esta análise permite avaliar os seus riscos reais e definir o âmbito adequado. Após essa fase, o trabalho subsequente é dimensionado e proposto de acordo com o orçamento indicado e as necessidades identificadas — sem surpresas e com medidas proporcionais ao seu caso concreto.",
+    moreLabel: "Detalhes →"
   },
   "en-US": {
-    devNoticeTitle: "Site under construction — and in good hands",
-    devNoticeBody: "This page is live but still taking shape: I'm building it myself, at my own pace — web development isn't my main craft, so the site evolves over time. The essentials already work; the rest lands as it's ready.",
-    devNoticeBtn: "Got it, come in",
+    devNoticeTitle: "Site complete — and continuously improving",
+    devNoticeBody: "This site was built and is maintained by me. All core features are live, and I'm actively improving it over time.",
+    devNoticeBtn: "Continue to site",
     devNoticeClose: "Close notice",
+    devNoticeBadge: "Actively improving",
     siteTitle: "ethics.click",
     metaDesc: "ethics.click — independent freelancer. Ethical hacking, OSINT, digital forensics and operational security: training and solutions.",
     skip: "Skip to content",
@@ -246,9 +249,10 @@ const I18N = {
     toolSecureblueDesc: "Hardened Linux desktop, built on Fedora Atomic — real security from first boot.",
     toolVeraCryptDesc: "Real-time disk and volume encryption — an audited successor to TrueCrypt.",
     playCta: "▶ Test your knowledge",
-    playHint: "Zero → Hero: 20 questions, reshuffled every run — from Lost Sheep to Digital Hero.",
+    playHint: "20 questions, reshuffled every run.",
     engagementNoteTitle: "Before we proceed",
     engagementNoteBody: "The initial analysis of your requirements carries a one-off fee of €80, payable upfront and before any service engagement. This analysis assesses your actual risks and defines the appropriate scope. Following that phase, further work is scoped and proposed against your stated budget and identified needs — no surprises, with measures proportionate to your specific situation.",
+    moreLabel: "Details →"
   }
 };
 

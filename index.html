@@ -19,22 +19,26 @@
 </head>
 <body>
   <!-- Aviso de desenvolvimento (mostrado pelo app.js até ser dispensado) -->
-<div class="modal-overlay" id="devNotice" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="devNoticeTitle">
-    <button class="modal-close" id="devNoticeClose" type="button"
-            aria-label="Fechar aviso" data-i18n-aria="devNoticeClose">✕</button>
-    <h2 id="devNoticeTitle" data-i18n="devNoticeTitle">Aviso</h2>
-
-    <!-- Seletor de idioma -->
-    <div class="lang-picker" role="group" aria-label="Idioma / Language">
-      <button type="button" class="lang-opt" data-lang="pt-PT">PT</button>
-      <button type="button" class="lang-opt" data-lang="en-US">EN</button>
+  <div class="modal-overlay notice-overlay" id="devNotice" hidden>
+    <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="devNoticeTitle">
+      <header class="notice-head">
+        <span class="notice-badge" data-i18n="devNoticeBadge">Em aperfeiçoamento</span>
+        <button class="notice-close" id="devNoticeClose" type="button"
+                aria-label="Fechar aviso" data-i18n-aria="devNoticeClose">✕</button>
+      </header>
+      <div class="notice-body">
+        <h2 id="devNoticeTitle" data-i18n="devNoticeTitle">Aviso</h2>
+        <p class="notice-text" data-i18n="devNoticeBody"></p>
+      </div>
+      <footer class="notice-foot">
+        <div class="lang-picker" role="group" aria-label="Idioma / Language">
+          <button type="button" class="lang-opt" data-lang="pt-PT">PT</button>
+          <button type="button" class="lang-opt" data-lang="en-US">EN</button>
+        </div>
+        <button class="cta" id="devNoticeOk" type="button" data-i18n="devNoticeBtn"></button>
+      </footer>
     </div>
-
-    <p class="modal-hint" data-i18n="devNoticeBody"></p>
-    <button class="cta" id="devNoticeOk" type="button" data-i18n="devNoticeBtn"></button>
   </div>
-</div>
 
   <a class="skip" href="#main" data-i18n="skip">Saltar para o conteúdo</a>
 
@@ -73,33 +77,39 @@
       <div class="grid">
         <article class="card">
           <h3 data-i18n="svc1Title">Hacking Ético &amp; Pentesting</h3>
-          <p data-i18n="svc1Body">Aprenda pentesting com autorização e rigor — ou contrate uma auditoria — para encontrar falhas antes de as encontrarem por si, com relatórios em linguagem clara.</p>
-          <span class="tag" data-i18n="svc1Tag">Aulas à distância ou presenciais · Particulares e organizações</span>
+          <p data-i18n="svc1Body">Falhas encontradas por si custam menos do que encontradas por outros. Testes de intrusão autorizados e auditorias com relatório claro — do achado à correção.</p>
+          <span class="tag" data-i18n="svc1Tag">Auditoria e formação · Âmbito definido em 48 h</span>
+          <button class="svc-more" type="button" data-svc="svc1" data-i18n="moreLabel">Detalhes →</button>
         </article>
         <article class="card">
           <h3 data-i18n="svc2Title">Forense Digital</h3>
-          <p data-i18n="svc2Body">Formação e investigação em forense digital — preservação de evidências, análise de sistemas e reconstrução de incidentes, do primeiro rasto ao relatório final.</p>
-          <span class="tag" data-i18n="svc2Tag">Aulas à distância ou presenciais · Particulares e organizações</span>
+          <p data-i18n="svc2Body">O que aconteceu, quando e com que provas. Preservação de evidências, análise de sistemas e reconstrução de incidentes — do primeiro rasto ao relatório que resiste a escrutínio.</p>
+          <span class="tag" data-i18n="svc2Tag">Investigação e formação · Evidências que se sustentam</span>
+          <button class="svc-more" type="button" data-svc="svc2" data-i18n="moreLabel">Detalhes →</button>
         </article>
         <article class="card">
           <h3 data-i18n="svc3Title">OSINT Avançado</h3>
-          <p data-i18n="svc3Body">Recolha e análise de informação de fontes abertas — metodologia, ferramentas e ética — para investigações próprias ou formação avançada.</p>
-          <span class="tag" data-i18n="svc3Tag">Aulas à distância ou presenciais · Particulares e organizações</span>
+          <p data-i18n="svc3Body">Informação pública, usada seriamente. Recolha e análise de fontes abertas com metodologia e ética — para investigações próprias ou para elevar as suas capacidades.</p>
+          <span class="tag" data-i18n="svc3Tag">Investigação e formação avançada · Método antes de ferramentas</span>
+          <button class="svc-more" type="button" data-svc="svc3" data-i18n="moreLabel">Detalhes →</button>
         </article>
         <article class="card">
           <h3 data-i18n="svc4Title">Segurança Operacional (OPSEC)</h3>
-          <p data-i18n="svc4Body">Planos práticos de OPSEC à medida — avaliação de riscos, hábitos e rotinas que protegem a vida profissional e pessoal de cada pessoa ou equipa.</p>
-          <span class="tag" data-i18n="svc4Tag">Planos personalizados · Particulares e organizações</span>
+          <p data-i18n="svc4Body">Segurança que cabe na sua vida real. Plano escrito à medida — riscos avaliados, hábitos proporcionais, zero teatro — para proteger o trabalho e o dia-a-dia de cada pessoa ou equipa.</p>
+          <span class="tag" data-i18n="svc4Tag">Plano escrito e implementável · À medida</span>
+          <button class="svc-more" type="button" data-svc="svc4" data-i18n="moreLabel">Detalhes →</button>
         </article>
         <article class="card">
           <h3 data-i18n="svc5Title">Hardening &amp; Redes</h3>
-          <p data-i18n="svc5Body">Reforço de sistemas Linux e Android e boas práticas de rede — soluções concretas que cada pessoa ou organização consegue aplicar e manter sozinha.</p>
-          <span class="tag" data-i18n="svc5Tag">Soluções à medida · Particulares e organizações</span>
+          <p data-i18n="svc5Body">Sistemas endurecidos, redes sob controlo. Linux e Android reforçados com boas práticas de rede — e documentados para que cada pessoa ou organização mantenha tudo sozinha.</p>
+          <span class="tag" data-i18n="svc5Tag">Documentado do primeiro ao último passo · Autonomia total</span>
+          <button class="svc-more" type="button" data-svc="svc5" data-i18n="moreLabel">Detalhes →</button>
         </article>
         <article class="card">
           <h3 data-i18n="svc6Title">Privacidade, Direitos Digitais &amp; FLOSS</h3>
-          <p data-i18n="svc6Body">Formação, sensibilização e trabalho de watchdog em defesa da privacidade e dos direitos digitais — com o Software Livre/Open Source (FLOSS) como fundação para a transparência e a segurança orientada pela comunidade.</p>
-          <span class="tag" data-i18n="svc6Tag">Formação e sensibilização · Particulares e organizações</span>
+          <p data-i18n="svc6Body">Privacidade como direito, não como alternativa. Formação, sensibilização e trabalho de watchdog — com o Software Livre/Open Source como fundação de transparência e confiança verificável.</p>
+          <span class="tag" data-i18n="svc6Tag">Formação e sensibilização · Base FLOSS</span>
+          <button class="svc-more" type="button" data-svc="svc6" data-i18n="moreLabel">Detalhes →</button>
         </article>
       </div>
     </section>
@@ -216,9 +226,10 @@
   <section id="play" class="play-zone">
     <div class="play-wrap">
       <button type="button" class="cta" id="playBtn" data-i18n="playCta">▶ Testa os teus conhecimentos</button>
-      <br>
-      <br>
-      <p class="play-hint" data-i18n="playHint"></p>
+      <p class="play-hint">
+        <span class="hint-big">Zero <span class="arrow">→</span> Hero</span>
+        <span data-i18n="playHint"></span>
+      </p>
     </div>
   </section>
 
@@ -290,5 +301,6 @@
   </footer>
 
 <script src="app.js"></script>
+<script src="servicos.js"></script>
 </body>
 </html>
