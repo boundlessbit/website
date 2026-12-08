@@ -21,24 +21,26 @@
   <!-- Aviso de desenvolvimento (mostrado pelo app.js até ser dispensado) -->
   <div class="modal-overlay notice-overlay" id="devNotice" hidden>
     <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="devNoticeTitle">
-      <header class="notice-head">
+      <div class="notice-head">
         <span class="notice-badge" data-i18n="devNoticeBadge">Em aperfeiçoamento</span>
         <button class="notice-close" id="devNoticeClose" type="button"
                 aria-label="Fechar aviso" data-i18n-aria="devNoticeClose">✕</button>
-      </header>
+      </div>
       <div class="notice-body">
         <h2 id="devNoticeTitle" data-i18n="devNoticeTitle">Aviso</h2>
         <p class="notice-text" data-i18n="devNoticeBody"></p>
       </div>
-      <footer class="notice-foot">
+      <div class="notice-foot">
         <div class="lang-picker" role="group" aria-label="Idioma / Language">
           <button type="button" class="lang-opt" data-lang="pt-PT">PT</button>
           <button type="button" class="lang-opt" data-lang="en-US">EN</button>
         </div>
         <button class="cta" id="devNoticeOk" type="button" data-i18n="devNoticeBtn"></button>
-      </footer>
+      </div>
     </div>
   </div>
+
+  <a class="skip" href="#main" data-i18n="skip">Saltar para o conteúdo</a>
 
   <a class="skip" href="#main" data-i18n="skip">Saltar para o conteúdo</a>
 
@@ -293,10 +295,10 @@
 </main>
 
   <footer>
-    <p><span data-i18n="footerNote">sem cookies, sem rastreio, sem JavaScript além de um seletor de tema e idioma.</span>
+    <p><span data-i18n="footerNote">sem cookies e sem rastreio — todo o site é estático.</span>
        © <span id="year">2026</span> <span data-i18n="brand">ethics.click</span>
     </p>
-    <p><span class="quote-wrap" data-i18n="quote">" Sem privacidade, não existe liberdade; sem liberdade, nenhuma segurança merece ser desejada</span>
+    <p><span class="quote-wrap" data-i18n="quote">"Sem privacidade, não existe liberdade; sem liberdade, nenhuma segurança merece ser desejada"</span>
     </p>
   </footer>
 
