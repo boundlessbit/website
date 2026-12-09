@@ -42,8 +42,6 @@
 
   <a class="skip" href="#main" data-i18n="skip">Saltar para o conteúdo</a>
 
-  <a class="skip" href="#main" data-i18n="skip">Saltar para o conteúdo</a>
-
   <header class="top">
     <a class="brand" href="#home"><span class="dot" aria-hidden="true"></span><span data-i18n="brand">ethics.click</span></a>
     <nav id="mainNav" aria-label="Main">
@@ -55,7 +53,7 @@
     </nav>
     <div class="header-right">
       <div class="controls">
-        <button id="langBtn" type="button" aria-label="Mudar o idioma">PT</button>
+        <button id="langBtn" type="button" data-i18n-aria="langLabel" aria-label="Mudar o idioma">PT</button>
         <button id="themeBtn" type="button" data-i18n-aria="themeLabel" aria-label="Alternar modo escuro">◐</button>
       </div>
       <button class="menu-btn" id="menuBtn" type="button" data-i18n-aria="menuLabel" aria-label="Abrir menu" aria-expanded="false">☰</button>
@@ -135,7 +133,99 @@
         </div><!-- /about-texts -->
 
       </div><!-- /about-layout -->
+            <!-- Certificações & Formação -->
+      <div class="certs-grid">
+        <div class="about-certs">
+          <h3 data-i18n="certsTitle">Certificações &amp; Formação</h3>
+          <p data-i18n="certsIntro"></p>
+
+          <h4 data-i18n="certsCertified">Certificado</h4>
+          <div class="cert-table-wrap">
+            <table class="cert-table">
+              <thead>
+                <tr>
+                  <th data-i18n="certColCredential">Credencial</th>
+                  <th data-i18n="certColIssuer">Emissor</th>
+                  <th data-i18n="certColExam">Exame</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Security+</td><td>CompTIA</td><td>SY0-701</td></tr>
+                <tr><td>Network+</td><td>CompTIA</td><td>N10-009</td></tr>
+                <tr><td>LPIC-1 Linux Administrator</td><td>Linux Professional Institute</td><td>101 &amp; 102</td></tr>
+                <tr><td>Linux Essentials</td><td>Linux Professional Institute</td><td>010-160</td></tr>
+                <tr><td>Security Essentials</td><td>Linux Professional Institute</td><td>020-100</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 data-i18n="certsStudying">Em estudo ativo</h4>
+          <p class="cert-study">CompTIA PenTest+ · ISC2 Certified in Cybersecurity (CC) · Certified Whitehat Hacker Associate (CWA)</p>
+
+          <h4 data-i18n="certsTrained">Onde me formei</h4>
+          <p data-i18n="certsTrainedBody"></p>
+
+          <h4 data-i18n="certsServices">Por detrás de cada serviço</h4>
+          <ul class="cert-services">
+            <li><strong>Pentesting</strong> — <span data-i18n="certSvc1"></span></li>
+            <li><strong>Forensics</strong> — <span data-i18n="certSvc2"></span></li>
+            <li><strong>OSINT</strong> — <span data-i18n="certSvc3"></span></li>
+            <li><strong>Hardening</strong> — <span data-i18n="certSvc4"></span></li>
+            <li><strong>Awareness</strong> — <span data-i18n="certSvc5"></span></li>
+          </ul>
+
+          <blockquote class="cert-quote" data-i18n="certQuote"></blockquote>
+
+          <h4 data-i18n="expTitle">Experiência</h4>
+          <ol class="exp-timeline">
+            <li><span class="tl-year" data-i18n="tl0Year">2005</span><p data-i18n="tl0"></p></li>
+            <li><span class="tl-year" data-i18n="tl1Year">2011–2013</span><p data-i18n="tl1"></p></li>
+            <li><span class="tl-year" data-i18n="tl2Year">Online</span><p data-i18n="tl2"></p></li>
+            <li><span class="tl-year" data-i18n="tl3Year">2014–2017</span><p data-i18n="tl3"></p></li>
+            <li><span class="tl-year" data-i18n="tl4Year">2017–2019</span><p data-i18n="tl4"></p></li>
+            <li><span class="tl-year" data-i18n="tl5Year">2020</span><p data-i18n="tl5"></p></li>
+            <li><span class="tl-year" data-i18n="tl6Year">Hoje</span><p data-i18n="tl6"></p></li>
+          </ol>
+        </div>
+
+        <!-- Barra lateral: plataformas de treino -->
+        <aside class="certs-side">
+          <h3 data-i18n="labsTitle">Plataformas de treino hands-on</h3>
+          <p class="side-intro" data-i18n="labsIntro"></p>
+
+          <h4 data-i18n="grpLabs">Laboratórios &amp; treino</h4>
+          <div class="plat-grid">
+            <a class="tool-card" href="https://www.hackthebox.com/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/hackthebox.svg" alt="Hack The Box" width="28" height="28" loading="lazy"><span class="tool-name">Hack The Box</span></a>
+            <a class="tool-card" href="https://tryhackme.com/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/tryhackme.svg" alt="TryHackMe" width="28" height="28" loading="lazy"><span class="tool-name">TryHackMe</span></a>
+            <a class="tool-card" href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/portswigger.svg" alt="PortSwigger Web Security Academy" width="28" height="28" loading="lazy"><span class="tool-name">PortSwigger Academy</span></a>
+            <a class="tool-card" href="https://picoctf.org/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/picoctf.svg" alt="picoCTF" width="28" height="28" loading="lazy"><span class="tool-name">picoCTF</span></a>
+            <a class="tool-card" href="https://www.root-me.org/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/rootme.svg" alt="Root Me" width="28" height="28" loading="lazy"><span class="tool-name">Root Me</span></a>
+            <a class="tool-card" href="https://pentesterlab.com/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/pentesterlab.svg" alt="PentesterLab" width="28" height="28" loading="lazy"><span class="tool-name">PentesterLab</span></a>
+            <a class="tool-card" href="https://www.offsec.com/labs/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/offsec.svg" alt="Proving Grounds" width="28" height="28" loading="lazy"><span class="tool-name">Proving Grounds</span></a>
+            <a class="tool-card" href="https://www.vulnhub.com/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/vulnhub.svg" alt="VulnHub" width="28" height="28" loading="lazy"><span class="tool-name">VulnHub</span></a>
+            <a class="tool-card" href="https://hackropole.fr/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/hackropole.svg" alt="Hackropole" width="28" height="28" loading="lazy"><span class="tool-name">Hackropole</span></a>
+          </div>
+
+          <h4 data-i18n="grpBB">Bug bounty &amp; divulgação responsável</h4>
+          <div class="plat-grid">
+            <a class="tool-card" href="https://www.hackerone.com/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/hackerone.svg" alt="HackerOne" width="28" height="28" loading="lazy"><span class="tool-name">HackerOne</span></a>
+            <a class="tool-card" href="https://www.bugcrowd.com/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/bugcrowd.svg" alt="Bugcrowd" width="28" height="28" loading="lazy"><span class="tool-name">Bugcrowd</span></a>
+            <a class="tool-card" href="https://www.intigriti.com/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/intigriti.svg" alt="Intigriti" width="28" height="28" loading="lazy"><span class="tool-name">Intigriti</span></a>
+          </div>
+
+          <h4 data-i18n="grpCTF">CTF &amp; desafios</h4>
+          <div class="plat-grid">
+            <a class="tool-card" href="https://pwn.college/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/pwn.college.png" alt="pwn.college" width="28" height="28" loading="lazy"><span class="tool-name">pwn.college</span></a>
+            <a class="tool-card" href="https://cryptohack.org/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/cryptohack.png" alt="CryptoHack" width="28" height="28" loading="lazy"><span class="tool-name">CryptoHack</span></a>
+            <a class="tool-card" href="https://crackmes.one/" target="_blank" rel="noopener noreferrer"><img src="imagens/logos/crackmes.one.png" alt="crackmes.one" width="28" height="28" loading="lazy"><span class="tool-name">crackmes.one</span></a>
+          </div>
+
+          <p class="plat-legal" data-i18n="platLegal"></p>
+        </aside>
+      </div>
     </section>
+
+
 
 <!-- ================= Ferramentas ================= -->
 <section id="tools">
@@ -244,7 +334,7 @@
           <strong data-i18n="cmEmailTitle">Email</strong>
           <p data-i18n="cmEmailDesc">A forma mais simples e universal de chegar até mim.</p>
           <button class="cta" type="button" data-contact="email" data-i18n="cmEmailCta">Contactar por email →</button>
-          <p class="reveal" id="reveal-email" hidden></p>
+          <p class="reveal" id="reveal-email" hidden aria-live="polite"></p>
           <ul class="pros">
             <li data-i18n="cmEmailPro1">Funciona em qualquer dispositivo, sem instalar nada</li>
             <li data-i18n="cmEmailPro2">Mensagem escrita, arquivável e pesquisável</li>
@@ -259,7 +349,7 @@
           <strong data-i18n="cmSignalTitle">Signal</strong>
           <p data-i18n="cmSignalDesc">Mensagens e chamadas encriptadas de ponta a ponta.</p>
           <button class="cta" type="button" data-contact="signal" data-i18n="cmSignalCta">Contactar no Signal →</button>
-          <p class="reveal" id="reveal-signal" hidden></p>
+          <p class="reveal" id="reveal-signal" hidden aria-live="polite"></p>
           <ul class="pros">
             <li data-i18n="cmSignalPro1">Encriptação ponta-a-ponta por predefinição</li>
             <li data-i18n="cmSignalPro2">Chamadas de voz e vídeo seguras</li>

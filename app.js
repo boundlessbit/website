@@ -55,11 +55,13 @@ document.addEventListener("keydown", (e) => {
 /* ---- i18n --------------------------------------------------------------- */
 const I18N = {
   "pt-PT": {
-    devNoticeTitle: "Site completo — e em melhoramento contínuo",
+    devNoticeTitle: "Site 99% completo ..",
     devNoticeBody: "Este site foi construído e é mantido por mim. Todas as funcionalidades essenciais estão ativas, e continuo ativamente a melhorá-lo ao longo do tempo.",
     devNoticeBtn: "Continuar para o site",
     devNoticeClose: "Fechar aviso",
     devNoticeBadge: "Em aperfeiçoamento",
+    siteTitleFull: "ethics.click — Cibersegurança & Privacidade",
+    langLabel: "Mudar o idioma",
     siteTitle: "ethics.click",
     metaDesc: "ethics.click — freelancer independente. Hacking ético, OSINT, forense digital e segurança operacional: formação e soluções.",
     skip: "Saltar para o conteúdo",
@@ -152,14 +154,51 @@ const I18N = {
     playHint: "20 perguntas sorteadas de cada vez.",
     engagementNoteTitle: "Antes de avançarmos",
     engagementNoteBody: "A análise inicial dos seus requisitos tem um custo único de 80 €, pago antecipadamente, antes de qualquer prestação de serviço. Esta análise permite avaliar os seus riscos reais e definir o âmbito adequado. Após essa fase, o trabalho subsequente é dimensionado e proposto de acordo com o orçamento indicado e as necessidades identificadas — sem surpresas e com medidas proporcionais ao seu caso concreto.",
-    moreLabel: "Detalhes →"
+    moreLabel: "Detalhes →",
+    certsTitle: "Certificações & Formação",
+    certsIntro: "Tenho certificações vendor-neutral em segurança, redes e Linux — e continuo em estudo ativo para o próximo nível. Tudo o que se segue sustenta diretamente os serviços deste site.",
+    certsCertified: "Certificado",
+    certColCredential: "Credencial", certColIssuer: "Emissor", certColExam: "Exame",
+    certsStudying: "Em estudo ativo",
+    certsTrained: "Onde me formei",
+    certsTrainedBody: "TryHackMe, LeetCode, Hackers-Arise, freeCodeCamp, StationX, Codecademy, Dion Training, Codewars, Exercism, Coursera... — laboratórios práticos, não só slides. A minha formação nunca para, porque a segurança nunca para.",
+    certsServices: "Por detrás de cada serviço",
+    certSvc1: "hacking autorizado, da investigação e varrimento à exploração e relatório",
+    certSvc2: "preservação de evidências, análise de sistemas, reconstrução de incidentes (formado em CDFA)",
+    certSvc3: "metodologia, ferramentas e ética para investigações reais",
+    certSvc4: "segurança de sistemas Linux e boas práticas de rede que aplico e mantenho diariamente",
+    certSvc5: "privacidade, direitos digitais e Software Livre/Open Source como princípios de trabalho, não como slogans",
+    certQuote: "A privacidade é a condição da liberdade; a liberdade é o que torna a segurança digna desse nome. Por isso não defendo a segurança — defendo aquilo sobre que ela assenta.",
+    expTitle: "Experiência — mais de 20 anos, de Portugal, Reino Unido à Alemanha",
+    tl0Year: "2005",
+    tl0: "Portugal — montagem de PCs e reparação de hardware e software. Onde tudo começou: a entender as máquinas por dentro antes de as entender por fora.",
+    tl1Year: "2011–2013",
+    tl1: "Reino Unido — início dos estudos em computação e segurança, e primeiros contactos com comunidades de hacking ético e software livre.",
+    tl2Year: "Online",
+    tl2: "Laboratórios caseiros, CTFs e estudo autónomo contínuo — a prática antes do papel.",
+    tl3Year: "2014–2017",
+    tl3: "Alemanha — formação e trabalho num ambiente de rigor documental e RGPD, onde a forense e a proteção de dados deixam de ser teoria.",
+    tl4Year: "2017–2019",
+    tl4: "Consolidação das certificações vendor-neutral em segurança, redes e Linux — a formalizar o que a prática já tinha construído.",
+    tl5Year: "2020",
+    tl5: "Fundação da ethics.click — passagem a freelancer independente: consultoria, formação e construção de soluções práticas.",
+    tl6Year: "Hoje",
+    tl6: "Estudo ativo rumo ao próximo nível (PenTest+, ISC2 CC, CWA) e formação forense (CDFA) — a ensinar, investigar e construir com software livre.",
+    labsTitle: "Plataformas de treino hands-on",
+    labsIntro: "Onde treino continuamente — laboratórios práticos e desafios, com permissão e em ambientes legais.",
+    grpLabs: "Laboratórios & treino",
+    grpBB: "Bug bounty & divulgação responsável",
+    grpCTF: "CTF & desafios",
+    platLegal: "Testa apenas em sistemas que são teus ou para os quais tens permissão explícita — essa é a linha entre investigação de segurança legal e crime.",
   },
   "en-US": {
-    devNoticeTitle: "Site complete — and continuously improving",
+    devNoticeTitle: "Site 99% complete ..",
     devNoticeBody: "This site was built and is maintained by me. All core features are live, and I'm actively improving it over time.",
     devNoticeBtn: "Continue to site",
     devNoticeClose: "Close notice",
     devNoticeBadge: "Actively improving",
+    siteTitleFull: "ethics.click — Cybersecurity & Privacy",
+    langLabel: "Change language",
     siteTitle: "ethics.click",
     metaDesc: "ethics.click — independent freelancer. Ethical hacking, OSINT, digital forensics and operational security: training and solutions.",
     skip: "Skip to content",
@@ -252,7 +291,42 @@ const I18N = {
     playHint: "20 questions, reshuffled every run.",
     engagementNoteTitle: "Before we proceed",
     engagementNoteBody: "The initial analysis of your requirements carries a one-off fee of €80, payable upfront and before any service engagement. This analysis assesses your actual risks and defines the appropriate scope. Following that phase, further work is scoped and proposed against your stated budget and identified needs — no surprises, with measures proportionate to your specific situation.",
-    moreLabel: "Details →"
+    moreLabel: "Details →",
+    certsTitle: "Certifications & Training",
+    certsIntro: "I hold vendor-neutral certifications across security, networking and Linux — and I'm still in active study for the next tier. Everything below directly backs the services on this site.",
+    certsCertified: "Certified",
+    certColCredential: "Credential", certColIssuer: "Issuer", certColExam: "Exam",
+    certsStudying: "In active study",
+    certsTrained: "Where I trained",
+    certsTrainedBody: "TryHackMe, LeetCode, Hackers-Arise, freeCodeCamp, StationX, Codecademy, Dion Training, Codewars, Exercism, Coursera... — hands-on labs, not just slide decks. My coursework never stops, because security never does.",
+    certsServices: "Behind each service",
+    certSvc1: "authorized hacking, from reconnaissance and scanning to exploitation and reporting",
+    certSvc2: "evidence preservation, system analysis, incident reconstruction (CDFA-trained)",
+    certSvc3: "methodology, tools and ethics for real investigations",
+    certSvc4: "Linux system security and network best practices I apply and maintain daily",
+    certSvc5: "privacy, digital rights and Free/Libre Open Source Software as working principles, not slogans",
+    certQuote: "Privacy is the precondition of freedom; freedom is what makes security worth having. Which is why I don't defend security — I defend what it stands on.",
+    expTitle: "Experience — 20+ years, from Portugal, UK to Germany",
+    tl0Year: "2005",
+    tl0: "Portugal — building PCs and repairing hardware and software. Where it all started: understanding machines from the inside before understanding them from the outside.",
+    tl1Year: "2011–2013",
+    tl1: "United Kingdom — early computing and security studies, and first contact with ethical hacking and free software communities.",
+    tl2Year: "Online",
+    tl2: "Home labs, CTFs and continuous self-directed study — practice before paper.",
+    tl3Year: "2014–2017",
+    tl3: "Germany — training and work in an environment of documentary rigour and GDPR, where forensics and data protection stop being theory.",
+    tl4Year: "2017–2019",
+    tl4: "Consolidation of vendor-neutral certifications across security, networking and Linux — formalizing what practice had already built.",
+    tl5Year: "2020",
+    tl5: "Founding of ethics.click — going fully independent: consulting, training and building practical solutions.",
+    tl6Year: "Today",
+    tl6: "Active study towards the next tier (PenTest+, ISC2 CC, CWA) and forensics training (CDFA) — teaching, investigating and building with free software.",
+    labsTitle: "Hands-on training platforms",
+    labsIntro: "Where I train continuously — practical labs and challenges, with permission and in legal environments.",
+    grpLabs: "Labs & training",
+    grpBB: "Bug bounty & responsible disclosure",
+    grpCTF: "CTF & challenges",
+    platLegal: "Always test only on systems you own or have explicit permission to attack — that's the line between legal security research and a crime.",
   }
 };
 
@@ -294,7 +368,10 @@ function renderBlog(lang) {
 
     const time = document.createElement("time");
     time.setAttribute("datetime", p.date);
-    time.textContent = p.date;
+    time.textContent = new Intl.DateTimeFormat(
+    currentLang === "pt-PT" ? "pt-PT" : "en-US",
+    { day: "2-digit", month: "2-digit", year: "numeric" }
+    ).format(new Date(p.date + "T12:00:00"));
 
     card.append(h3, excerpt, btn, time);
     track.appendChild(card);
@@ -321,15 +398,27 @@ function setLang(lang, persist = true) {
   const dict = I18N[lang] || I18N["en-US"];
   currentLang = lang === "pt-PT" ? "pt-PT" : "en-US";
   document.documentElement.lang = currentLang;
-  if (document.querySelector("title[data-i18n]")) document.title = dict.siteTitle;
+
+  // Título completo, não apenas o domínio (ver I18N: siteTitleFull)
+  document.title = dict.siteTitleFull;
+
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const key = el.getAttribute("data-i18n");
-    if (dict[key]) el.textContent = dict[key];
+    if (!dict[key]) continue;
+
+    if (el.tagName === "META") {
+      // <meta> guarda o texto no atributo "content", não em textContent
+      el.setAttribute("content", dict[key]);
+    } else {
+      el.textContent = dict[key];
+    }
   }
+
   for (const el of document.querySelectorAll("[data-i18n-aria]")) {
     const key = el.getAttribute("data-i18n-aria");
     if (dict[key]) el.setAttribute("aria-label", dict[key]);
   }
+
   const langBtn = $("#langBtn");
   if (langBtn) langBtn.textContent = currentLang === "pt-PT" ? "EN" : "PT";
   renderBlog(currentLang);
@@ -374,7 +463,10 @@ function syncPostView() {
     view.hidden = !isOpen;
     if (isOpen) opened = view;
   }
-  if (opened) opened.scrollIntoView({ behavior: "smooth" });
+  if (opened) opened.scrollIntoView({
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto" : "smooth"
+  });
 }
 
 /* ---- Contacto ------------------------------------------------------------ */
@@ -390,6 +482,18 @@ function buildContactLink(type) {
   return a;
 }
 
+/* ---- Foco preso dentro de diálogos (partilhado) --------------------------- */
+function trapFocus(box) {
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const f = box.querySelectorAll("button, a[href]");
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+}
+
 /* ---- Modal Signal (apenas desktop) --------------------------------------- */
 function openSignalModal() {
   const target = document.getElementById("reveal-signal");
@@ -397,6 +501,8 @@ function openSignalModal() {
     target.replaceChildren(buildContactLink("signal"));
     target.hidden = false;
   }
+
+  const lastFocus = document.activeElement;
 
   const overlay = document.createElement("div");
   overlay.className = "modal-overlay";
@@ -435,6 +541,7 @@ function openSignalModal() {
   const hide = () => {
     overlay.remove();
     document.removeEventListener("keydown", onKey);
+    lastFocus?.focus?.();
   };
 
   close.addEventListener("click", hide);
@@ -442,6 +549,7 @@ function openSignalModal() {
   document.addEventListener("keydown", onKey);
 
   box.append(close, img, hint, linkP);
+  trapFocus(box);                     // ← Tab/Shift+Tab ficam dentro do diálogo
   overlay.append(box);
   document.body.append(overlay);
   close.focus();
@@ -634,20 +742,25 @@ document.addEventListener("DOMContentLoaded", () => {
       const type = btn.dataset.contact;
 
       if (type === "signal" && isDesktop.matches) {
-        btn.hidden = true;
         openSignalModal();
         return;
       }
 
       const target = document.getElementById("reveal-" + type);
-      if (!target.hidden) return;
+      if (!target) return;
+
+      // Já revelado? Reabre o link em vez de esconder o botão.
+      if (!target.hidden) {
+        target.querySelector("a")?.click();
+        return;
+      }
+
       const link = buildContactLink(type);
       target.replaceChildren(link);
       target.hidden = false;
-      btn.hidden = true;
       link.click();
     });
-  }
+}
 
   setupPhotoProtection();
   randomFilterLoop();
@@ -686,22 +799,25 @@ document.addEventListener("DOMContentLoaded", () => {
   // Aviso de desenvolvimento
   const notice = $("#devNotice");
   if (notice && !localStorage.getItem("devNoticeSeen")) {
+    const lastFocus = document.activeElement;
+
     notice.hidden = false;
 
     const closeNotice = () => {
       notice.hidden = true;
       localStorage.setItem("devNoticeSeen", "1");
+      document.removeEventListener("keydown", onEsc);
+      lastFocus?.focus?.();
     };
+
+    const onEsc = (e) => {
+      if (e.key === "Escape") closeNotice();
+    };
+    document.addEventListener("keydown", onEsc);
 
     $("#devNoticeOk").addEventListener("click", closeNotice);
     $("#devNoticeClose").addEventListener("click", closeNotice);
     notice.addEventListener("click", (e) => { if (e.target === notice) closeNotice(); });
-    document.addEventListener("keydown", function onEsc(e) {
-      if (e.key === "Escape") {
-        closeNotice();
-        document.removeEventListener("keydown", onEsc);
-      }
-    });
 
     const syncPicker = () => {
       notice.querySelectorAll(".lang-opt").forEach((b) =>
@@ -714,6 +830,11 @@ document.addEventListener("DOMContentLoaded", () => {
         setLang(b.dataset.lang);
         syncPicker();
       }));
+
+    // Foco entra no diálogo e fica preso nele
+    const noticeBox = notice.querySelector(".notice-box") ?? notice;
+    trapFocus(noticeBox);
+    $("#devNoticeOk").focus();
   }
 
 });
