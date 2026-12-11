@@ -28,6 +28,7 @@ function effectiveDark() {
 
 /* ---- Blogue -------------------------------------------------------------- */
 const POSTS = [
+  { key: "post8", date: "2026-12-18", url: "autonomia-digital.html" },
   { key: "post7", date: "2026-12-05", url: "nada-a-esconder.html" },
   { key: "post6", date: "2026-11-10", url: "malabarismo-digital.html" },
   { key: "post5", date: "2026-10-16", url: "desafio-30-dias.html" },
@@ -116,6 +117,8 @@ const I18N = {
     post6Excerpt: "Todas as decisões digitais são uma troca entre três forças em tensão. O modelo de ameaças certo transforma um dilema impossível em escolhas conscientes — para pessoas e organizações.",
     post7Title: "\u201CNão tenho nada a esconder\u201D: porque é que este argumento falha",
     post7Excerpt: "\u201CNão tenho nada a esconder\u201D não é um argumento — é uma renúncia. Os contrargumentos que uso quando alguém descarta a privacidade com estas cinco palavras.",
+    post8Title: "Higiene digital: cinco ideias, um hábito",
+    post8Excerpt: "Ética, segurança, privacidade, liberdade e autonomia não são cinco disciplinas — são camadas da mesma estrutura. E mantê-la tem nome: higiene digital.",
     contactTitle: "Contacto",
     cmEmailTitle: "Email",
     cmEmailCta: "Contactar por email →",
@@ -161,29 +164,35 @@ const I18N = {
     certColCredential: "Credencial", certColIssuer: "Emissor", certColExam: "Exame",
     certsStudying: "Em estudo ativo",
     certsTrained: "Onde me formei",
-    certsTrainedBody: "TryHackMe, LeetCode, Hackers-Arise, freeCodeCamp, StationX, Codecademy, Dion Training, Codewars, Exercism, Coursera... — laboratórios práticos, não só slides. A minha formação nunca para, porque a segurança nunca para.",
+    certsTrainedBody: "Formação profissional contínua e prática em plataformas como TryHackMe, Hack The Box, PortSwigger Academy, Dion Training e StationX — laboratórios reais, simulações de ataque e exercícios metódicos, não materiais passivos de leitura. A degradação de competências é um vetor de ameaça real — por isso, a formação estruturada é um compromisso permanente, não um evento ocasional.",
     certsServices: "Por detrás de cada serviço",
     certSvc1: "hacking autorizado, da investigação e varrimento à exploração e relatório",
-    certSvc2: "preservação de evidências, análise de sistemas, reconstrução de incidentes (formado em CDFA)",
+    certSvc2: "preservação de evidências, análise de sistemas, reconstrução de incidentes",
     certSvc3: "metodologia, ferramentas e ética para investigações reais",
     certSvc4: "segurança de sistemas Linux e boas práticas de rede que aplico e mantenho diariamente",
     certSvc5: "privacidade, direitos digitais e Software Livre/Open Source como princípios de trabalho, não como slogans",
     certQuote: "A privacidade é a condição da liberdade; a liberdade é o que torna a segurança digna desse nome. Por isso não defendo a segurança — defendo aquilo sobre que ela assenta.",
-    expTitle: "Experiência — mais de 20 anos, de Portugal, Reino Unido à Alemanha",
+    expTitle: "Experiência — mais de 20 anos, de Portugal e Reino Unido à Alemanha",
     tl0Year: "2005",
-    tl0: "Portugal — montagem de PCs e reparação de hardware e software. Onde tudo começou: a entender as máquinas por dentro antes de as entender por fora.",
+    tl0: "Portugal — montagem de PCs à medida e reparação de hardware e software. Aprender os sistemas ao nível do componente: como as máquinas falham — e como a falha ensina arquitetura melhor do que qualquer manual.",
     tl1Year: "2011–2013",
-    tl1: "Reino Unido — início dos estudos em computação e segurança, e primeiros contactos com comunidades de hacking ético e software livre.",
-    tl2Year: "Online",
-    tl2: "Laboratórios caseiros, CTFs e estudo autónomo contínuo — a prática antes do papel.",
+    tl1Lead: "Reino Unido — uma base que se construiu em duas frentes:",
+    tl1a: "Estudos formais em computação e segurança — a fundamentação teórica da prática posterior.",
+    tl1b: "Primeiro contacto com comunidades de hacking ético e software livre — onde a segurança deixou de ser matéria e passou a ser cultura.",
+    tl2Year: "Contínuo",
+    tl2: "Prática autodirigida: laboratórios caseiros, CTFs e estudo permanente — porque as competências ofensivas são perecíveis e só a prática deliberada as mantém afiadas.",
     tl3Year: "2014–2017",
-    tl3: "Alemanha — formação e trabalho num ambiente de rigor documental e RGPD, onde a forense e a proteção de dados deixam de ser teoria.",
+    tl3Lead: "Alemanha — formação e trabalho profissional num período de dupla maturação:",
+    tl3a: "Ambiente de rigor documental e governação RGPD — a disciplina de registar, verificar e responsabilizar cada decisão.",
+    tl3b: "Forense digital e proteção de dados deixaram de ser teoria: passaram a prática diária, observável e auditável.",
     tl4Year: "2017–2019",
-    tl4: "Consolidação das certificações vendor-neutral em segurança, redes e Linux — a formalizar o que a prática já tinha construído.",
+    tl4Lead: "Consolidação — transformar a experiência de campo em credenciais verificáveis:",
+    tl4a: "Certificações vendor-neutral em segurança e redes (Security+, Network+) — o formal em cima do prático.",
+    tl4b: "Especialização Linux (Linux Essentials, LPIC-1) — a confirmação do que já se administrava todos os dias.",
     tl5Year: "2020",
-    tl5: "Fundação da ethics.click — passagem a freelancer independente: consultoria, formação e construção de soluções práticas.",
+    tl5: "Passagem a freelancer independente — consultoria, formação e construção de soluções de segurança práticas para particulares e organizações.",
     tl6Year: "Hoje",
-    tl6: "Estudo ativo rumo ao próximo nível (PenTest+, ISC2 CC, CWA) e formação forense (CDFA) — a ensinar, investigar e construir com software livre.",
+    tl6: "Avanço rumo ao próximo nível (PNPT, OSCP, GCFA, LFCE) com formação forense contínua — a ensinar, investigar e construir com Software Livre/Open Source como fundamento da confiança verificável.",
     labsTitle: "Plataformas de treino hands-on",
     labsIntro: "Onde treino continuamente — laboratórios práticos e desafios, com permissão e em ambientes legais.",
     grpLabs: "Laboratórios & treino",
@@ -253,6 +262,8 @@ const I18N = {
     post6Excerpt: "Every digital decision trades off three forces in tension. The right threat model turns an impossible dilemma into conscious choices — for individuals and organisations alike.",
     post7Title: "\u201CI have nothing to hide\u201D: why this argument fails",
     post7Excerpt: "\u201CI have nothing to hide\u201D isn't an argument — it's a surrender. The counter-arguments I use when someone dismisses privacy with those five words.",
+    post8Title: "Digital hygiene: five ideas, one habit",
+    post8Excerpt: "Ethics, security, privacy, freedom and autonomy aren't five separate disciplines — they're layers of the same structure. Maintaining it has a name: digital hygiene.",
     contactTitle: "Contact",
     cmEmailTitle: "Email",
     cmEmailCta: "Contact by email →",
@@ -298,29 +309,35 @@ const I18N = {
     certColCredential: "Credential", certColIssuer: "Issuer", certColExam: "Exam",
     certsStudying: "In active study",
     certsTrained: "Where I trained",
-    certsTrainedBody: "TryHackMe, LeetCode, Hackers-Arise, freeCodeCamp, StationX, Codecademy, Dion Training, Codewars, Exercism, Coursera... — hands-on labs, not just slide decks. My coursework never stops, because security never does.",
+    certsTrainedBody: "Continuous, hands-on professional development across platforms such as TryHackMe, Hack The Box, PortSwigger Academy, Dion Training and StationX — practical labs, attack simulations and methodical drills rather than passive lecture material. Skill decay is a real threat vector, so structured training remains a standing commitment, not an occasional event.",
     certsServices: "Behind each service",
     certSvc1: "authorized hacking, from reconnaissance and scanning to exploitation and reporting",
-    certSvc2: "evidence preservation, system analysis, incident reconstruction (CDFA-trained)",
+    certSvc2: "evidence preservation, system analysis, incident reconstruction",
     certSvc3: "methodology, tools and ethics for real investigations",
     certSvc4: "Linux system security and network best practices I apply and maintain daily",
     certSvc5: "privacy, digital rights and Free/Libre Open Source Software as working principles, not slogans",
     certQuote: "Privacy is the precondition of freedom; freedom is what makes security worth having. Which is why I don't defend security — I defend what it stands on.",
-    expTitle: "Experience — 20+ years, from Portugal, UK to Germany",
+    expTitle: "Experience — 20+ Years Across Portugal, the UK and Germany",
     tl0Year: "2005",
-    tl0: "Portugal — building PCs and repairing hardware and software. Where it all started: understanding machines from the inside before understanding them from the outside.",
+    tl0: "Portugal — assembled custom PCs and ran hands-on hardware and software repair. Learned systems from the component level up: how machines fail, and how failure teaches you architecture better than any manual.",
     tl1Year: "2011–2013",
-    tl1: "United Kingdom — early computing and security studies, and first contact with ethical hacking and free software communities.",
-    tl2Year: "Online",
-    tl2: "Home labs, CTFs and continuous self-directed study — practice before paper.",
+    tl1Lead: "United Kingdom — a foundation built on two fronts:",
+    tl1a: "Formal studies in computing and security — the theoretical grounding for everything that followed.",
+    tl1b: "First contact with ethical hacking and free-software communities — where security stopped being a subject and became a culture.",
+    tl2Year: "Ongoing",
+    tl2: "Self-directed practice: home labs, CTF competitions and continuous study — because offensive skills are perishable and only deliberate practice maintains them.",
     tl3Year: "2014–2017",
-    tl3: "Germany — training and work in an environment of documentary rigour and GDPR, where forensics and data protection stop being theory.",
+    tl3Lead: "Germany — professional training and work during a period of double maturation:",
+    tl3a: "An environment of documentary rigour and GDPR governance — the discipline of recording, verifying and owning every decision.",
+    tl3b: "Digital forensics and data protection stopped being theory: they became daily, observable, auditable practice.",
     tl4Year: "2017–2019",
-    tl4: "Consolidation of vendor-neutral certifications across security, networking and Linux — formalizing what practice had already built.",
+    tl4Lead: "Consolidation — turning field experience into verifiable credentials:",
+    tl4a: "Vendor-neutral certifications in security and networking (Security+, Network+) — the formal on top of the practical.",
+    tl4b: "Linux specialization (Linux Essentials, LPIC-1) — confirmation of what was already administered daily.",
     tl5Year: "2020",
-    tl5: "Founding of ethics.click — going fully independent: consulting, training and building practical solutions.",
+    tl5: "Went fully independent as a freelancer — consulting, training and building practical security solutions for individuals and organizations.",
     tl6Year: "Today",
-    tl6: "Active study towards the next tier (PenTest+, ISC2 CC, CWA) and forensics training (CDFA) — teaching, investigating and building with free software.",
+    tl6: "Advancing toward the next tier (PNPT, OSCP, GCFA, LFCE) with ongoing forensics training — teaching, investigating, and building with Free/Libre Open Source Software as the foundation of verifiable trust.",
     labsTitle: "Hands-on training platforms",
     labsIntro: "Where I train continuously — practical labs and challenges, with permission and in legal environments.",
     grpLabs: "Labs & training",
@@ -404,6 +421,8 @@ function setLang(lang, persist = true) {
 
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const key = el.getAttribute("data-i18n");
+    if (el.classList.contains("hero-quote")) el.dataset.glitch = dict[key];
+
     if (!dict[key]) continue;
 
     if (el.tagName === "META") {
@@ -426,12 +445,9 @@ function setLang(lang, persist = true) {
 }
 
 function cycleTheme() {
-  const order = ["auto", "dark", "light"];
-  const current = document.documentElement.dataset.theme || "auto";
-  const idx = order.indexOf(current) === -1 ? 0 : order.indexOf(current);
-  const nextTheme = order[(idx + 1) % order.length];
-  document.documentElement.dataset.theme = nextTheme;
-  localStorage.setItem("theme", nextTheme);
+  const next = effectiveDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  localStorage.setItem("theme", next);
   applyPhotoForTheme();
 }
 
@@ -766,21 +782,35 @@ document.addEventListener("DOMContentLoaded", () => {
   randomFilterLoop();
   randomGlitchLoop();
 
-  // Botão play
+   // Botão play — cresce com o scroll: 0% ao entrar no viewport, 100% ao chegar ao meio
   const playBtn = $("#playBtn");
   if (playBtn) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) playBtn.classList.add("shrink");
 
-    const target = playBtn.closest("section");
-    if (target) {
-      const io = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          playBtn.classList.add("grown");
-          io.disconnect();
-        }
-      }, { threshold: 0.5 });
-      io.observe(target);
+    if (!reduced) {
+      playBtn.classList.add("scroll-grow");
+
+      let ticking = false;
+      const update = () => {
+        const r = playBtn.getBoundingClientRect();
+        const vh = window.innerHeight;
+
+        // progresso: 0 quando o topo do botão entra pela base do viewport,
+        //            1 quando o topo chega ao meio da janela
+        const p = Math.min(1, Math.max(0, (vh - r.top) / (vh / 2)));
+
+        playBtn.style.scale = (0.35 + p * 0.65).toFixed(3);
+        playBtn.style.opacity = (0.15 + p * 0.85).toFixed(3);
+        ticking = false;
+      };
+
+      const onScroll = () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+      };
+
+      addEventListener("scroll", onScroll, { passive: true });
+      addEventListener("resize", onScroll);
+      update();
     }
   }
 
@@ -821,7 +851,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const syncPicker = () => {
       notice.querySelectorAll(".lang-opt").forEach((b) =>
-        b.classList.toggle("active", b.dataset.lang === currentLang));
+        b.hidden = b.dataset.lang === currentLang);
     };
     syncPicker();
 
