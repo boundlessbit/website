@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>ethics.click — Blogue</title>
+    <title>ethics.click - Blogue</title>
     <link>https://ethics.click/</link>
     <description>Hacking ético, OSINT, forense digital e segurança operacional: artigos sobre OPSEC, hardening, privacidade e FLOSS.</description>
     <language>pt-PT</language>
@@ -14,7 +14,7 @@
       <link>https://ethics.click/autonomia-digital.html</link>
       <guid isPermaLink="true">https://ethics.click/autonomia-digital.html</guid>
       <pubDate>Fri, 18 Dec 2026 10:00:00 +0000</pubDate>
-      <description>Ética, segurança, privacidade, liberdade e autonomia não são cinco disciplinas — são camadas da mesma estrutura. E mantê-la tem nome: higiene digital.</description>
+      <description>Ética, segurança, privacidade, liberdade e autonomia não são cinco disciplinas - são camadas da mesma estrutura. E mantê-la tem nome: higiene digital.</description>
     </item>
 
     <item>
@@ -22,7 +22,7 @@
       <link>https://ethics.click/nada-a-esconder.html</link>
       <guid isPermaLink="true">https://ethics.click/nada-a-esconder.html</guid>
       <pubDate>Sat, 05 Dec 2026 10:00:00 +0000</pubDate>
-      <description>A privacidade foi redefinida de direito em confissão — algo apenas relevante para quem tem segredos culposos. Este texto desconstrói as cinco palavras mais usadas contra ela.</description>
+      <description>A privacidade foi redefinida de direito em confissão - algo apenas relevante para quem tem segredos culposos. Este texto desconstrói as cinco palavras mais usadas contra ela.</description>
     </item>
 
     <item>
@@ -30,7 +30,7 @@
       <link>https://ethics.click/malabarismo-digital.html</link>
       <guid isPermaLink="true">https://ethics.click/malabarismo-digital.html</guid>
       <pubDate>Tue, 10 Nov 2026 10:00:00 +0000</pubDate>
-      <description>Todas as decisões digitais são uma troca entre três forças em tensão. Quem não escolhe deliberadamente já escolheu — apenas escolheu mal.</description>
+      <description>Todas as decisões digitais são uma troca entre três forças em tensão. Quem não escolhe deliberadamente já escolheu - apenas escolheu mal.</description>
     </item>
 
     <item>
@@ -46,7 +46,7 @@
       <link>https://ethics.click/extreme-privacy.html</link>
       <guid isPermaLink="true">https://ethics.click/extreme-privacy.html</guid>
       <pubDate>Mon, 21 Sep 2026 10:00:00 +0000</pubDate>
-      <description>O manual que o ex-investigador do FBI entregava a novos clientes: 20 ações concretas, em seis fases, para tornar a sua vida online radicalmente mais difícil de rastrear — e o essencial que qualquer pessoa pode começar hoje.</description>
+      <description>O manual que o ex-investigador do FBI entregava a novos clientes: 20 ações concretas, em seis fases, para tornar a sua vida online radicalmente mais difícil de rastrear - e o essencial que qualquer pessoa pode começar hoje.</description>
     </item>
 
     <item>
@@ -54,7 +54,7 @@
       <link>https://ethics.click/opsec-para-todos.html</link>
       <guid isPermaLink="true">https://ethics.click/opsec-para-todos.html</guid>
       <pubDate>Thu, 27 Aug 2026 10:00:00 +0000</pubDate>
-      <description>Como aplicar princípios de OPSEC no dia-a-dia — sem paranoias, sem complicações, apenas hábitos que fazem a diferença.</description>
+      <description>Como aplicar princípios de OPSEC no dia-a-dia - sem paranoias, sem complicações, apenas hábitos que fazem a diferença.</description>
     </item>
 
     <item>
@@ -70,7 +70,7 @@
       <link>https://ethics.click/floss.html</link>
       <guid isPermaLink="true">https://ethics.click/floss.html</guid>
       <pubDate>Wed, 08 Jul 2026 10:00:00 +0000</pubDate>
-      <description>Porque é que o software livre e de código aberto é o fundamento da transparência — e porque é que a auditoria coletiva supera qualquer promessa fechada.</description>
+      <description>Porque é que o software livre e de código aberto é o fundamento da transparência - e porque é que a auditoria coletiva supera qualquer promessa fechada.</description>
     </item>
 
   </channel>

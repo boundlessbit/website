@@ -7,8 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="index, follow">
-  <meta name="description" content="Notas de hardening para Linux — ethics.click">
-  <title>Notas de hardening para Linux — ethics.click</title>
+  <meta name="description" content="Notas de hardening para Linux - ethics.click">
+  <title>Notas de hardening para Linux - ethics.click</title>
   <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%233f9e80'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='11'%20fill='%23fcfbf9'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="estilos.css">
@@ -62,7 +62,7 @@
       <p>Há uma tentação constante quando se fala de segurança em Linux: falar de SELinux, AppArmor, grsecurity, sandboxes, módulos do kernel… Tudo temas legítimos, mas todos depois do essencial. Se a base estiver mal feita, o resto é decoração.</p>
       <p>Este texto é uma nota prática: o reforço mínimo que aplicaria a qualquer servidor ou máquina pessoal, sem ficheiros de configuração exóticos nem ferramentas de nicho. Três áreas, nesta ordem, porque a prioridade também importa.</p>
 
-      <h2>1. Contas — quem pode entrar</h2>
+      <h2>1. Contas - quem pode entrar</h2>
       <p>A maioria das intrusões começa por aqui: uma conta com palavra-passe fraca, uma chave SSH partilhada, um sudo demasiado generoso.</p>
       <ul>
         <li><strong>Desativar o login direto de root.</strong> Em <code>/etc/ssh/sshd_config</code>: <code>PermitRootLogin no</code>. Trabalhar com uma conta de utilizador comum e escalar com sudo.</li>
@@ -74,10 +74,10 @@
       </ul>
       <p>O objetivo desta camada é simples: reduzir a superfície de autenticação a um conjunto pequeno, conhecido e auditável de pessoas e chaves.</p>
 
-      <h2>2. Rede — o que está exposto</h2>
+      <h2>2. Rede - o que está exposto</h2>
       <p>O segundo passo não é proteger o que está dentro, mas decidir o que responde lá fora.</p>
       <ul>
-        <li><strong>Inventariar portas abertas.</strong> A partir de outra máquina: <code>nmap -sV endereço-do-servidor</code> ou, localmente, <code>ss -tulpn</code>. Tudo o que não é necessário deve ser fechado ou desinstalado — um serviço desligado é o único firewall perfeito.</li>
+        <li><strong>Inventariar portas abertas.</strong> A partir de outra máquina: <code>nmap -sV endereço-do-servidor</code> ou, localmente, <code>ss -tulpn</code>. Tudo o que não é necessário deve ser fechado ou desinstalado - um serviço desligado é o único firewall perfeito.</li>
         <li><strong>Firewall negativo por omissão.</strong> ufw (simples) ou nftables/firewalld (mais completo). Regra base: negar tudo, permitir explicitamente o que é preciso (SSH, HTTPS, o que servir). Num servidor privado, restringir ainda mais: o SSH só a partir de faixas conhecidas, por exemplo.</li>
         <li><strong>SSH endurecido.</strong> Mudar a porta é cosmético (não é segurança, é menos ruído nos logs); o que muda o jogo é restringir utilizadores (<code>AllowUsers</code>), desativar autenticação de palavra-passe e desativar forwarding desnecessário.</li>
         <li><strong>Cifrar tudo o que circula.</strong> Tudo atrás de HTTPS (HTTPS em todos os endpoints públicos), tráfego entre serviços internos também, se atravessar redes hostis.</li>
@@ -85,15 +85,15 @@
       </ul>
       <p>O princípio: ninguém deve conseguir chegar a um serviço que não precisa de ser público. A inacessibilidade é a melhor defesa.</p>
 
-      <h2>3. Atualizações — o que corrige sozinho</h2>
+      <h2>3. Atualizações - o que corrige sozinho</h2>
       <p>É a parte mais aborrecida e a que mais ataques previne. A grande maioria dos comprometimentos em massa explora vulnerabilidades com patch disponível há semanas ou meses.</p>
       <ul>
         <li><strong>Atualizações automáticas de segurança, pelo menos.</strong> unattended-upgrades (Debian/Ubuntu) ativa-se com dois comandos e trabalha sozinho para pacotes de segurança.</li>
         <li><strong>Verificar periodicamente o resto.</strong> <code>apt list --upgradable</code>, <code>dnf upgrade</code>, ou o gestor da sua distribuição. Ferramentas como o needrestart ajudam a detetar serviços que continuam com bibliotecas antigas carregadas em memória depois do update.</li>
-        <li><strong>Kernel incluído.</strong> Um reboot após atualizações de kernel é irritante, mas preferível a correr um kernel vulnerável. Quem não quer reboots manuais tem opções de kernel live-patching (kpatch, ksplice) — mas para a maioria, agendar reboots mensais é suficiente.</li>
+        <li><strong>Kernel incluído.</strong> Um reboot após atualizações de kernel é irritante, mas preferível a correr um kernel vulnerável. Quem não quer reboots manuais tem opções de kernel live-patching (kpatch, ksplice) - mas para a maioria, agendar reboots mensais é suficiente.</li>
         <li><strong>Cadência acima de urgência.</strong> Um cron job ou rotina semanal de "verificar, atualizar, reiniciar se necessário" bate a reação a pânico quando sai um CVE no jornal.</li>
       </ul>
-      <p>Nota honesta: atualizações não previnem tudo — zero-days existem. Mas eliminam o cenário mais comum, e é o melhor rácio esforço/benefício em toda esta lista.</p>
+      <p>Nota honesta: atualizações não previnem tudo - zero-days existem. Mas eliminam o cenário mais comum, e é o melhor rácio esforço/benefício em toda esta lista.</p>
 
       <h2>E depois?</h2>
       <p>Quando as três camadas anteriores estiverem sólidas, aí sim: MAC (SELinux/AppArmor), monitorização centralizada de logs, backups testados, MFA em tudo. Mas nenhum destes compensa um root login aberto com palavra-passe de seis caracteres num sistema sem updates.</p>
@@ -114,9 +114,9 @@
       <p class="post-meta"><time datetime="2026-08-02">08/02/2026</time> · ethics.click</p>
 
       <p>There's a constant temptation when discussing Linux security: jump straight to SELinux, AppArmor, grsecurity, sandboxes, kernel modules… All legitimate topics, but all come after the essentials. If the foundation is weak, the rest is decoration.</p>
-      <p>This piece is a practical note: the minimum hardening I'd apply to any server or personal machine, with no exotic config files or niche tools. Three areas, in this order — because the order matters too.</p>
+      <p>This piece is a practical note: the minimum hardening I'd apply to any server or personal machine, with no exotic config files or niche tools. Three areas, in this order - because the order matters too.</p>
 
-      <h2>1. Accounts — who can get in</h2>
+      <h2>1. Accounts - who can get in</h2>
       <p>Most intrusions start here: a weak password on an account, a shared SSH key, an overly generous sudo.</p>
       <ul>
         <li><strong>Disable direct root login.</strong> In <code>/etc/ssh/sshd_config</code>: <code>PermitRootLogin no</code>. Work from a regular user account and escalate with sudo.</li>
@@ -128,10 +128,10 @@
       </ul>
       <p>The goal of this layer is simple: shrink the authentication surface to a small, known, auditable set of people and keys.</p>
 
-      <h2>2. Network — what's exposed</h2>
+      <h2>2. Network - what's exposed</h2>
       <p>Step two isn't protecting what's inside; it's deciding what answers to the outside world.</p>
       <ul>
-        <li><strong>Inventory open ports.</strong> From another machine: <code>nmap -sV your-server-address</code>, or locally: <code>ss -tulpn</code>. Anything not needed should be closed or uninstalled — a service that's switched off is the only perfect firewall.</li>
+        <li><strong>Inventory open ports.</strong> From another machine: <code>nmap -sV your-server-address</code>, or locally: <code>ss -tulpn</code>. Anything not needed should be closed or uninstalled - a service that's switched off is the only perfect firewall.</li>
         <li><strong>Deny-by-default firewall.</strong> ufw (simple) or nftables/firewalld (more complete). Baseline rule: deny everything, explicitly allow what you need (SSH, HTTPS, whatever you serve). On a private server, go further: SSH only from known ranges, for example.</li>
         <li><strong>Harden SSH itself.</strong> Changing the port is cosmetic (it's less log noise, not security); what actually changes the game is restricting users (<code>AllowUsers</code>), disabling password auth, and turning off unnecessary forwarding.</li>
         <li><strong>Encrypt everything in transit.</strong> HTTPS behind every public endpoint (Let's Encrypt handles the certificate), and internal service traffic too when it crosses hostile networks.</li>
@@ -139,15 +139,15 @@
       </ul>
       <p>The principle: nobody should be able to reach a service that doesn't need to be public. Unreachability is the best defense.</p>
 
-      <h2>3. Updates — the fixes that ship themselves</h2>
+      <h2>3. Updates - the fixes that ship themselves</h2>
       <p>This is the most boring part and the one that prevents the most attacks. The vast majority of mass compromises exploit vulnerabilities whose patches have been available for weeks or months.</p>
       <ul>
         <li><strong>Enable automatic security updates, at the very least.</strong> unattended-upgrades (Debian/Ubuntu) takes two commands to set up and quietly handles security packages on its own.</li>
         <li><strong>Check the rest periodically.</strong> <code>apt list --upgradable</code>, <code>dnf upgrade</code>, or your distribution's package manager. Tools like needrestart help spot services still running with old libraries loaded in memory after an update.</li>
-        <li><strong>Include the kernel.</strong> A reboot after kernel updates is annoying but preferable to running a vulnerable kernel. If you can't afford manual reboots, live-patching options exist (kpatch, ksplice) — but for most people, scheduling monthly reboots is enough.</li>
-        <li><strong>Rhythm beats urgency.</strong> A weekly cron job or routine — "check, update, reboot if needed" — beats panic-reacting whenever a CVE makes the news.</li>
+        <li><strong>Include the kernel.</strong> A reboot after kernel updates is annoying but preferable to running a vulnerable kernel. If you can't afford manual reboots, live-patching options exist (kpatch, ksplice) - but for most people, scheduling monthly reboots is enough.</li>
+        <li><strong>Rhythm beats urgency.</strong> A weekly cron job or routine - "check, update, reboot if needed" - beats panic-reacting whenever a CVE makes the news.</li>
       </ul>
-      <p>An honest note: updates don't prevent everything — zero-days exist. But they eliminate the most common scenario, and they offer the best effort-to-benefit ratio on this entire list.</p>
+      <p>An honest note: updates don't prevent everything - zero-days exist. But they eliminate the most common scenario, and they offer the best effort-to-benefit ratio on this entire list.</p>
 
       <h2>What comes after?</h2>
       <p>Once those three layers are solid, then yes: MAC (SELinux/AppArmor), centralized log monitoring, tested backups, MFA everywhere. But none of that compensates for an open root login with a six-character password on a system without updates.</p>

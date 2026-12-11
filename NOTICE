@@ -1,4 +1,4 @@
-ethics.click — content notice
+ethics.click - content notice
 
 The following are NOT covered by the MIT licence and remain
 © ethics.click, all rights reserved:
@@ -12,7 +12,7 @@ The following are NOT covered by the MIT licence and remain
 - Logos in imagens/logos/ (these belong to their respective projects;
   they are referenced here for identification only)
 
-Everything else — index.html structure, estilos.css, the logic in app.js —
+Everything else - index.html structure, estilos.css, the logic in app.js -
 may be reused, modified and redistributed under the terms of the MIT licence
 in the LICENSE file.
 

@@ -5,27 +5,27 @@ ethical hacking, OSINT, digital forensics and operational security.
 
 **Live:** https://ethics.click
 
-The whole site is static — plain HTML, CSS and vanilla JavaScript. No build
+The whole site is static - plain HTML, CSS and vanilla JavaScript. No build
 step, no framework, no cookies, no tracking, no external requests. Deployable
 as-is on GitHub Pages or any static host.
 
 ## Features
 
-- **Fully static** — a strict CSP (`default-src 'none'`, all assets
+- **Fully static** - a strict CSP (`default-src 'none'`, all assets
   self-hosted) guarantees the site phones home to no one.
-- **Bilingual (PT-PT / EN-US)** — every interface string and every blog post
+- **Bilingual (PT-PT / EN-US)** - every interface string and every blog post
   exists in both languages, toggled at runtime and persisted in `localStorage`.
-- **Light / dark / auto theme** — follows the system preference by default,
+- **Light / dark / auto theme** - follows the system preference by default,
   with an override stored locally.
-- **Integrated blog** — all posts live in `index.html` as hidden sections,
+- **Integrated blog** - all posts live in `index.html` as hidden sections,
   opened via URL hash (`index.html#post-opsec`). Keyboard navigation between
   posts with ←/→. The blog slider cards are rendered from a single `POSTS`
   array in `app.js`.
-- **RSS feed** — `rss.xml` at the site root, one item per post.
-- **Zero → Hero game** — a self-contained digital-hygiene quiz
+- **RSS feed** - `rss.xml` at the site root, one item per post.
+- **Zero → Hero game** - a self-contained digital-hygiene quiz
   (`mr_robot.html`), 20 random questions per run across 5 difficulty levels,
   opened in a new tab from the play button.
-- **Accessibility** — skip link, ARIA labels on all controls,
+- **Accessibility** - skip link, ARIA labels on all controls,
   `prefers-reduced-motion` respected in both CSS animations and JS effects.
 
 ## Project structure
@@ -43,7 +43,7 @@ as-is on GitHub Pages or any static host.
 
 
 `mr_robot_game.txt` is the plain-text master list of quiz questions with the
-correct answers marked ✅ — it's the authoring copy behind `mr_robot.html`, so
+correct answers marked ✅ - it's the authoring copy behind `mr_robot.html`, so
 beware spoilers if you plan to play the game first.
 
 

@@ -1,0 +1,9 @@
+Post	                    Date	            Nr
+floss	                    2026-07-08	        01
+hardening-linux	            2026-08-02	        02
+opsec-para-todos	        2026-08-27	        03
+extreme-privacy	            2026-09-21	        04
+desafio-30-dias	            2026-10-16	        05
+malabarismo-digital	        2026-11-10	        06
+nada-a-esconder	            2026-12-05	        07
+autonomia-digital	        2026-12-18	        08

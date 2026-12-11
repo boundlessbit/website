@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>ethics.click — Blog (EN)</title>
+    <title>ethics.click - Blog (EN)</title>
     <link>https://ethics.click/</link>
     <description>Ethical hacking, OSINT, digital forensics and operational security: articles on OPSEC, hardening, privacy and FLOSS.</description>
     <language>en-US</language>
@@ -14,7 +14,7 @@
       <link>https://ethics.click/nada-a-esconder.html</link>
       <guid isPermaLink="true">https://ethics.click/nada-a-esconder.html</guid>
       <pubDate>Sat, 05 Dec 2026 10:00:00 +0000</pubDate>
-      <description>Somewhere along the way, privacy was redefined from a right into a confession — something only relevant to people with guilty secrets. This piece dismantles the five words most often used against it.</description>
+      <description>Somewhere along the way, privacy was redefined from a right into a confession - something only relevant to people with guilty secrets. This piece dismantles the five words most often used against it.</description>
     </item>
 
     <item>
@@ -22,7 +22,7 @@
       <link>https://ethics.click/malabarismo-digital.html</link>
       <guid isPermaLink="true">https://ethics.click/malabarismo-digital.html</guid>
       <pubDate>Tue, 10 Nov 2026 10:00:00 +0000</pubDate>
-      <description>Every digital decision is a trade-off between three forces in tension. If you don't choose deliberately, you've already chosen — you've just chosen badly.</description>
+      <description>Every digital decision is a trade-off between three forces in tension. If you don't choose deliberately, you've already chosen - you've just chosen badly.</description>
     </item>
 
     <item>
@@ -38,7 +38,7 @@
       <link>https://ethics.click/extreme-privacy.html</link>
       <guid isPermaLink="true">https://ethics.click/extreme-privacy.html</guid>
       <pubDate>Mon, 21 Sep 2026 10:00:00 +0000</pubDate>
-      <description>The playbook a former FBI investigator handed new clients: 20 concrete actions, in six phases, to make your online life radically harder to track — and the essentials anyone can start today.</description>
+      <description>The playbook a former FBI investigator handed new clients: 20 concrete actions, in six phases, to make your online life radically harder to track - and the essentials anyone can start today.</description>
     </item>
 
     <item>
@@ -46,7 +46,7 @@
       <link>https://ethics.click/opsec-para-todos.html</link>
       <guid isPermaLink="true">https://ethics.click/opsec-para-todos.html</guid>
       <pubDate>Thu, 27 Aug 2026 10:00:00 +0000</pubDate>
-      <description>Applying OPSEC principles to daily life — no paranoia, no complexity, just habits that make a difference.</description>
+      <description>Applying OPSEC principles to daily life - no paranoia, no complexity, just habits that make a difference.</description>
     </item>
 
     <item>
@@ -62,7 +62,7 @@
       <link>https://ethics.click/floss.html</link>
       <guid isPermaLink="true">https://ethics.click/floss.html</guid>
       <pubDate>Wed, 08 Jul 2026 10:00:00 +0000</pubDate>
-      <description>Why free and open source software is the foundation of transparency — and why collective auditing beats any closed promise.</description>
+      <description>Why free and open source software is the foundation of transparency - and why collective auditing beats any closed promise.</description>
     </item>
 
   </channel>

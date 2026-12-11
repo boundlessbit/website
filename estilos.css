@@ -151,6 +151,18 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   color: var(--accent); font-size: .8rem; font-weight: 600;
 }
 
+/* ---- Trovoada elétrica entre cartões ------------------------------------ */
+.slider-mask { position: relative; }
+
+.storm-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;   /* nunca bloqueia cliques/scroll */
+  z-index: 3;
+}
+
 /* Sobre: foto de perfil + texto */
 .about-layout {
   display: flex; align-items: stretch; gap: 2rem;
@@ -192,7 +204,7 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 .about-photo.fx-off img,
 .about-photo.fx-off .glitch-layer { filter: none !important; }
 
-/* Blogue: slider horizontal */
+/* ---- Blogue: slider horizontal ---- */
 .slider-wrap {
   display: flex; align-items: stretch; gap: .75rem;
 }
@@ -205,15 +217,23 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   padding-bottom: 1rem;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
+  /* Cover Flow: câmara 3D (tem de ficar no elemento que NÃO tem máscara) */
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
 }
-.slider {
+/* máscara movida para o wrapper - mask achataria o 3D se estivesse no .slider */
+.slider-mask {
+  flex: 1;
+  min-width: 0;
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 2.5rem, #000 calc(100% - 2.5rem), transparent 100%);
 }
+
 .blog-card {
   flex: 0 0 min(30rem, 92vw);
   scroll-snap-align: center;
   display: flex; flex-direction: column;
+  margin-inline: 1.2rem;
   padding: 1.8rem;
   min-height: 20rem;
   text-align: center;
@@ -317,7 +337,7 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   overflow: hidden;
 }
 
-/* Linha de varrimento subtil — mantém o DNA "scanner", sem excesso */
+/* Linha de varrimento subtil - mantém o DNA "scanner", sem excesso */
 .play-zone::before {
   content: "";
   position: absolute;
@@ -721,7 +741,7 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 /* ================================================================
    Detalhes dos serviços: botão nos cartões + modal tecnológico
    NOTA: .service-box usa também a classe .modal-box, que no CSS
-   original tem max-width: 20rem — aqui anulamos esse limite.
+   original tem max-width: 20rem - aqui anulamos esse limite.
    ================================================================ */
 
 /* Botão "Detalhes" nos cartões */
@@ -747,7 +767,7 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 .service-overlay { animation: svc-fade .25s ease both; }
 .service-overlay.closing { animation: svc-fade .22s ease reverse both; }
 
-/* Caixa do modal — base comum (mobile-first) */
+/* Caixa do modal - base comum (mobile-first) */
 .service-box {
   max-width: none;                    /* ← anula o max-width: 20rem de .modal-box */
   position: relative; overflow: hidden;
@@ -1230,4 +1250,168 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 @media (max-width: 960px) {
   .certs-grid { grid-template-columns: 1fr; gap: 2rem; }
   .certs-side { position: static; }
+}
+
+/* ---- Blogue: Cover Flow — modern futurist ------------------------------- */
+
+.blog-card {
+  position: relative;                 /* ancora para os pseudo-elementos */
+  will-change: transform;
+  margin-inline: 1.2rem;
+  transition: none;                   /* o JS controla o transform por frame */
+  padding: 1.7rem 1.5rem 1.5rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* linha de acento no topo — eco do scanner do .service-box */
+.blog-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 5%, var(--accent) 50%, transparent 95%);
+  opacity: .5;
+  pointer-events: none;
+}
+
+/* halo suave vindo de cima */
+.blog-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 85% 55% at 50% 0%,
+    color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.blog-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow:
+    var(--shadow-md),
+    0 0 24px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* título e meta no espírito "terminal" */
+.blog-card h3 {
+  letter-spacing: -.01em;
+}
+.blog-card time {
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  font-size: .75rem;
+  letter-spacing: .1em;
+}
+
+/* --- a capa: ecrã holográfico 16:10 em vez de capa de disco --- */
+.blog-cover {
+  width: 10.5rem;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  color: var(--bg);
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--accent) 28%, transparent), transparent 55%),
+    radial-gradient(circle at 85% 125%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 62%),
+    var(--text);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--bg) 14%, transparent),
+    0 2px 14px rgba(0, 0, 0, .3);
+}
+
+/* grelha de circuito fina, em vez de scanlines */
+.blog-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to right,
+      color-mix(in srgb, var(--bg) 7%, transparent) 0 1px, transparent 1px 13px),
+    repeating-linear-gradient(to bottom,
+      color-mix(in srgb, var(--bg) 7%, transparent) 0 1px, transparent 1px 13px);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
+  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 85%);
+  pointer-events: none;
+}
+
+/* varrimento de luz lento */
+.blog-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,
+    transparent 30%,
+    color-mix(in srgb, var(--bg) 20%, transparent) 46%,
+    transparent 62%);
+  transform: translateX(-130%);
+  animation: cover-shine 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes cover-shine {
+  0%, 55%  { transform: translateX(-130%); }
+  85%, 100% { transform: translateX(130%); }
+}
+
+/* número em gradiente — "gravado" no ecrã */
+.cover-num {
+  font-size: 2.7rem;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1;
+  background: linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--accent) 75%, var(--bg)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* label como chip fino */
+.cover-label {
+  font-size: .55rem;
+  font-weight: 700;
+  letter-spacing: .32em;
+  text-indent: .32em;              /* compensa o letter-spacing centrado */
+  text-transform: uppercase;
+  opacity: .85;
+  padding: .14rem .55rem;
+  border: 1px solid color-mix(in srgb, var(--bg) 28%, transparent);
+  border-radius: 999px;
+}
+
+.cover-date {
+  font-size: .68rem;
+  letter-spacing: .14em;
+  opacity: .7;
+}
+
+/* --- cartão "Em breve" --- */
+.coming-soon {
+  background: transparent;
+  border: 1px dashed color-mix(in srgb, var(--accent) 40%, var(--border));
+  opacity: .8;
+}
+.coming-soon h3 {
+  background: linear-gradient(90deg, var(--muted), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (max-width: 720px) {
+  .blog-cover { width: 8.5rem; }
+  .cover-num  { font-size: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-cover::before { animation: none; transform: none; opacity: 0; }
+  .blog-card { transform: none !important; margin-inline: .5rem; }
 }
