@@ -29,26 +29,16 @@ as-is on GitHub Pages or any static host.
   `prefers-reduced-motion` respected in both CSS animations and JS effects.
 
 ## Project structure
-  ├── index.html # entire site: landing page + all blog posts (hidden views)
-  
+  ├── index.html # entire site: landing page + all blog posts (hidden views) 
   ├── estilos.css # all styles, incl. theme, glitch effect and print styles 
-  
-  ├── app.js # i18n dictionary, blog slider, theme/lang logic, contact, photo FX
-  
-  ├── mr_robot.html # "Zero → Hero" quiz game (self-contained)
-  
+  ├── app.js # i18n dictionary, blog slider, theme/lang logic, contact, photo FX 
+  ├── mr_robot.html # "Zero → Hero" quiz game (self-contained) 
   ├── rss.xml # RSS 2.0 feed 
-  
   ├── mr_robot_game.txt # source question bank (100 questions, answers included) 
-  
-  ├── perfil.webp # profile photo (light theme)
-  
-  ├── perfil-dark.webp # profile photo (dark theme)
-  
-  ├── perfil-inv.webp # inverted photo used by glitch layer 2
-  
-  ├── signal-qr.png # Signal QR code shown in the desktop contact modal
-  
+  ├── perfil.webp # profile photo (light theme) 
+  ├── perfil-dark.webp # profile photo (dark theme) 
+  ├── perfil-inv.webp # inverted photo used by glitch layer 2 
+  ├── signal-qr.png # Signal QR code shown in the desktop contact modal 
   └── imagens/logos/ # tool logos (12 SVGs, with letter-tile fallback)
 
 
@@ -57,3 +47,9 @@ correct answers marked ✅ - it's the authoring copy behind `mr_robot.html`, so
 beware spoilers if you plan to play the game first.
 
 
+## Running locally
+Any static file server works:
+
+```bash
+python3 -m http.server 8000
+# → http://localhost:8000

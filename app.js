@@ -165,6 +165,10 @@ const I18N = {
     toolCorebootDesc: "Firmware livre que substitui BIOS/UEFI proprietárias - a cadeia de arranque em código auditável.",
     toolSecureblueDesc: "Desktop Linux endurecido, baseado em Fedora Atomic - segurança real desde o primeiro arranque.",
     toolVeraCryptDesc: "Encriptação de discos e volumes em tempo real - sucessora auditada do TrueCrypt.",
+    hwToolsTitle: "Hardware",
+    toolNitrokeyDesc: "Chaves de segurança em hardware aberto, feitas em Berlim - FIDO2, OpenPGP e SSH com as chaves fora do alcance de malware.",
+    toolBuskillDesc: "Cabo USB 'dead man switch': se o portátil for arrancado de ti, tranca ou autodestrói - código GPLv3.",
+    toolNovaDesc: "Portáteis configuráveis na Holanda, com firmware Dasharo/coreboot, Qubes OS opcional e câmara/microfone removíveis.",
     playCta: "▶ Testa os teus conhecimentos",
     playHint: "20 perguntas sorteadas de cada vez.",
     engagementNoteTitle: "Antes de avançarmos",
@@ -310,6 +314,10 @@ const I18N = {
     toolCorebootDesc: "Free firmware replacing proprietary BIOS/UEFI - a boot chain you can actually audit.",
     toolSecureblueDesc: "Hardened Linux desktop, built on Fedora Atomic - real security from first boot.",
     toolVeraCryptDesc: "Real-time disk and volume encryption - an audited successor to TrueCrypt.",
+    hwToolsTitle: "Hardware",
+    toolNitrokeyDesc: "Open hardware security keys, made in Berlin - FIDO2, OpenPGP and SSH with keys malware can't steal.",
+    toolBuskillDesc: "A USB dead-man's-switch: if your laptop gets snatched, it locks or self-destructs - GPLv3 code.",
+    toolNovaDesc: "Custom laptops built in the Netherlands - Dasharo/coreboot firmware, optional Qubes OS, removable camera and mic.",
     playCta: "▶ Test your knowledge",
     playHint: "20 questions, reshuffled every run.",
     engagementNoteTitle: "Before we proceed",
@@ -498,7 +506,10 @@ function initLightningStorm() {
   fit();
   addEventListener("resize", fit);
 
-  /* dispara um arco entre dois cartões vizinhos visíveis */
+  /* dispara um arco entre dois cartões vizinhos visíveis
+     FIX: escolha do par feita por índice dentro de vis (lista ordenada
+     pela ordem do DOM), sem misturar índices de vis com os de cards.
+     Assim vis[pick+1] é sempre o vizinho imediato real de vis[pick]. */
   const strike = () => {
     const cards = [...track.querySelectorAll(".blog-card")];
     const mr = mask.getBoundingClientRect();
@@ -507,9 +518,9 @@ function initLightningStorm() {
       .filter(({ r }) => r.right > mr.left && r.left < mr.right);
     if (vis.length < 2) return;
 
-    const a = vis[Math.floor(Math.random() * (vis.length - 1))];
-    const b = vis[a.i + 1] ? { r: cards[vis.indexOf(a) + 1].getBoundingClientRect() } : null;
-    if (!b) return;
+    const pick = Math.floor(Math.random() * (vis.length - 1));
+    const a = vis[pick];
+    const b = vis[pick + 1];         // vizinho imediato — sempre correto
 
     const r1 = a.r, r2 = b.r;
     bolts.push({
