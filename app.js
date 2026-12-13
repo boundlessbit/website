@@ -38,32 +38,36 @@ const POSTS = [
   { key: "post1", date: "2026-07-08", url: "floss.html" }
 ];
 
-/* FIX: ordem derivada de POSTS (mais recente → mais antigo).
-   Antes tinha ids antigos ("post-nothing", "post-tradeoff", …) que não
-   existem em POSTS, por isso POST_ORDER.indexOf(id) devolvia -1 e as
-   setas ←/→ nunca navegavam (e faltava o post8).
-   Se as suas .post-view usarem ids pelos URLs em vez das keys
-   (id="opsec-para-todos" etc.), troque por:
-   const POST_ORDER = POSTS.map((p) => p.url.replace(/\.html$/, "")); */
-/* FIX: numeração cronológica pela data de publicação (mais antigo = 01) */
-const POST_NUM = Object.fromEntries(
-  [...POSTS]
-    .sort((a, b) => a.date.localeCompare(b.date))
-    .map((p, idx) => [p.key, String(idx + 1).padStart(2, "0")])
-);
+/* Ordem cronológica para navegação ←/→ (mais antigo → mais recente).
+   Os artigos vivem em ficheiros próprios, pelo que as setas navegam
+   entre páginas, não entre hashes. */
+const POST_ORDER = [...POSTS].sort((a, b) => a.date.localeCompare(b.date));
+
+const postSlug = (s) => s.replace(/\.html$/, "").replace(/\/+$/, "");
 
 document.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
   if (document.querySelector(".modal-overlay")) return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
 
-  const id = decodeURIComponent(location.hash.slice(1));
-  const i = POST_ORDER.indexOf(id);
+  // Em que artigo estamos? Standalone: nome do ficheiro; index: hash (#slug)
+  const file = postSlug(location.pathname.split("/").pop() || "index.html");
+  const hash = postSlug(decodeURIComponent(location.hash.slice(1)));
+  const i = POST_ORDER.findIndex(
+    (p) => postSlug(p.url) === (file === "index" ? hash : file)
+  );
   if (i === -1) return;
 
   const next = e.key === "ArrowRight" ? POST_ORDER[i + 1] : POST_ORDER[i - 1];
-  if (next) location.hash = next;
+  if (next) location.href = next.url;   // ← navega para a página do artigo
 });
+
+/* FIX: numeração cronológica pela data de publicação (mais antigo = 01) */
+const POST_NUM = Object.fromEntries(
+  [...POSTS]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((p, idx) => [p.key, String(idx + 1).padStart(2, "0")])
+);
 
 /* ---- i18n --------------------------------------------------------------- */
 const I18N = {
@@ -257,7 +261,7 @@ const I18N = {
     svc5Body: "Hardened systems, networks under control. Linux and Android reinforced with network best practices - documented so every person or organisation maintains it all themselves.",
     svc5Tag: "Documented from first to last step · Full autonomy",
     svc6Title: "Privacy, Digital Rights & FLOSS",
-    svc6Body: "Privacy as a right, not an alternative. Training, awareness and watchdog work - with Free/Libre and Open Source Software as the foundation of transparency and verifiable trust.",
+    svc6Body: "Privacy as a right, not as an alternative. Training, awareness and watchdog work - with Free/Libre and Open Source Software as the foundation of transparency and verifiable trust.",
     svc6Tag: "Training and awareness · FLOSS-grounded",
     aboutTitle: "About",
     aboutP1: "I'm an independent freelancer behind ethics.click. I work in cybersecurity, ethical hacking, advanced OSINT, digital forensics and operational security - building and teaching practical solutions that protect people and their data.",
@@ -285,7 +289,7 @@ const I18N = {
     cmEmailCta: "Contact by email →",
     cmEmailDesc: "The simplest and most universal way to reach me.",
     cmEmailPro1: "Works on any device, nothing to install",
-    cmEmailPro2: "Written message, archivable and searchable",
+    cmEmailPro2: "Written message, arquivable and searchable",
     cmEmailPro3: "Supports attachments and well-thought replies",
     cmEmailCon1: "Reply may take longer",
     cmEmailCon2: "Metadata is visible to the email provider",
@@ -295,7 +299,7 @@ const I18N = {
     cmSignalPro1: "End-to-end encryption by default",
     cmSignalPro2: "Secure voice and video calls",
     cmSignalPro3: "Minimal metadata collection",
-    cmSignalCon1: "Both sides need the app installed",
+    cmSignalCon1: "Both sides need the app",
     cmSignalCon2: "Requires creating an account with a phone number",
     quote: "Without privacy, there is no freedom; without freedom, there is no security worth having.",
     footerNote: "no cookies, no tracking - the whole site is static.",
@@ -385,7 +389,6 @@ function renderBlog(lang) {
   soon.appendChild(soonTitle);
   track.appendChild(soon);
 
-  let i = 0;
   for (const p of POSTS) {
     const card = document.createElement("article");
     card.className = "card blog-card";
@@ -404,7 +407,6 @@ function renderBlog(lang) {
     date.textContent = p.date;
     cover.append(num, label, date);
     card.appendChild(cover);
-    i++;
 
     const h3 = document.createElement("h3");
     const a = document.createElement("a");
@@ -450,15 +452,20 @@ function renderBlog(lang) {
   }
 }
 
-/* ---- Trovoada: relâmpagos entre cartões do blogue ------------------------
-   Canvas sobreposto ao slider; dispara arcos elétricos irregulares entre
-   cartões vizinhos visíveis, com brilho de tempestade e parpadeio.        */
+/* ---- Trovoada: relâmpagos no slider do blogue ----------------------------
+   Canvas sobreposto ao slider.
+   Desktop: arcos horizontais entre cartões vizinhos visíveis.
+   Mobile: micro-relâmpagos contidos no próprio cartão — entram pela
+   borda superior, inferior ou lateral e rastejam para dentro.            */
 const STORM = {
   COLOR: null,                 // preenchido a partir de --accent
   MAX_PER_MINUTE: 10,          // ritmo médio da tempestade
   LIFE: 260,                   // ms de vida de cada arco (com parpadeio)
   GLOW: 14                     // raio do shadowBlur
 };
+
+/* Breakpoint mobile — mesmo corte usado no CSS (max-width: 720px) */
+const STORM_MOBILE_MQ = matchMedia("(max-width: 720px)");
 
 function stormColor() {
   if (STORM.COLOR) return STORM.COLOR;
@@ -506,30 +513,94 @@ function initLightningStorm() {
   fit();
   addEventListener("resize", fit);
 
-  /* dispara um arco entre dois cartões vizinhos visíveis
-     FIX: escolha do par feita por índice dentro de vis (lista ordenada
-     pela ordem do DOM), sem misturar índices de vis com os de cards.
-     Assim vis[pick+1] é sempre o vizinho imediato real de vis[pick]. */
+  /* ---- Dispara um relâmpago ---------------------------------------------
+     MOBILE: micro-arco contido num cartão visível — parte da borda
+             (topo, base ou lateral) e rasteja PARA DENTRO do cartão.
+             Escolha do lado aleatória (25% cada).
+     DESKTOP: arco horizontal entre dois cartões vizinhos visíveis,
+             escolhido por índice na lista ordenada pelo DOM.             */
   const strike = () => {
     const cards = [...track.querySelectorAll(".blog-card")];
     const mr = mask.getBoundingClientRect();
     const vis = cards
-      .map((c, i) => ({ c, i, r: c.getBoundingClientRect() }))
+      .map((c) => ({ c, r: c.getBoundingClientRect() }))
       .filter(({ r }) => r.right > mr.left && r.left < mr.right);
+    if (!vis.length) return;
+
+    const now = performance.now();
+
+    /* ==== MOBILE: topo, base e laterais do próprio cartão ==== */
+    if (STORM_MOBILE_MQ.matches) {
+      const r = vis[Math.floor(Math.random() * vis.length)].r;
+      const cl = r.left - mr.left;      // borda esquerda (coords do canvas)
+      const cr = r.right - mr.left;     // borda direita
+      const ct = r.top - mr.top;       // borda superior
+      const cb = r.bottom - mr.top;    // borda inferior
+
+      const side = Math.floor(Math.random() * 4);   // 0=topo 1=base 2=esq 3=dir
+      const w = r.width, h = r.height;
+
+      if (side === 0) {
+        // TOP: entra pelo topo e desce para dentro do cartão
+        const x = cl + w * (0.2 + Math.random() * 0.6);
+        bolts.push({
+          x1: x + (Math.random() - 0.5) * 14,
+          y1: ct + 3,
+          x2: x,
+          y2: ct + h * (0.12 + Math.random() * 0.1),
+          depth: 26 + Math.random() * 16,
+          born: now, flick: 0.55 + Math.random() * 0.45
+        });
+      } else if (side === 1) {
+        // BOTTOM: entra pela base e sobe para dentro do cartão
+        const x = cl + w * (0.2 + Math.random() * 0.6);
+        bolts.push({
+          x1: x + (Math.random() - 0.5) * 14,
+          y1: cb - 3,
+          x2: x,
+          y2: cb - h * (0.12 + Math.random() * 0.1),
+          depth: 26 + Math.random() * 16,
+          born: now, flick: 0.55 + Math.random() * 0.45
+        });
+      } else if (side === 2) {
+        // LEFT: entra pela lateral esquerda e avança para dentro
+        const y = ct + h * (0.2 + Math.random() * 0.6);
+        bolts.push({
+          x1: cl + 3,
+          y1: y + (Math.random() - 0.5) * 14,
+          x2: cl + w * (0.1 + Math.random() * 0.08),
+          y2: y,
+          depth: 22 + Math.random() * 14,
+          born: now, flick: 0.55 + Math.random() * 0.45
+        });
+      } else {
+        // RIGHT: entra pela lateral direita e avança para dentro
+        const y = ct + h * (0.2 + Math.random() * 0.6);
+        bolts.push({
+          x1: cr - 3,
+          y1: y + (Math.random() - 0.5) * 14,
+          x2: cr - w * (0.1 + Math.random() * 0.08),
+          y2: y,
+          depth: 22 + Math.random() * 14,
+          born: now, flick: 0.55 + Math.random() * 0.45
+        });
+      }
+      flash = Math.max(flash, 0.3);
+      return;
+    }
+
+    /* ==== DESKTOP: arco entre vizinhos imediatos (como antes) ==== */
     if (vis.length < 2) return;
-
     const pick = Math.floor(Math.random() * (vis.length - 1));
-    const a = vis[pick];
-    const b = vis[pick + 1];         // vizinho imediato — sempre correto
+    const r1 = vis[pick].r, r2 = vis[pick + 1].r;   // vizinho imediato real
 
-    const r1 = a.r, r2 = b.r;
     bolts.push({
       x1: r1.right - mr.left,
       y1: r1.top - mr.top + r1.height * (0.2 + Math.random() * 0.6),
       x2: r2.left - mr.left,
       y2: r2.top - mr.top + r2.height * (0.2 + Math.random() * 0.6),
       depth: Math.abs(r2.left - r1.right) + 46,
-      born: performance.now(),
+      born: now,
       flick: 0.55 + Math.random() * 0.45
     });
     flash = Math.max(flash, 0.35);
@@ -651,30 +722,32 @@ function updateCoverFlow() {
   if (!track) return;
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const mid = track.scrollLeft + track.clientWidth / 2;
+  const cards = [...track.querySelectorAll(".blog-card")];
+  if (cards.length < 2) return;
 
-  for (const card of track.querySelectorAll(".blog-card")) {
+  const t = track.getBoundingClientRect();
+  const mid = t.left + track.clientWidth / 2;   // centro VISÍVEL do slider
+
+  // passo real entre centros de cartões vizinhos (largura + gaps + margens)
+  const r0 = cards[0].getBoundingClientRect();
+  const r1 = cards[1].getBoundingClientRect();
+  const pitch =
+    Math.abs((r1.left + r1.width / 2) - (r0.left + r0.width / 2)) || r0.width;
+
+  const SPAN = 2.5;   // efeito completo só ao fim de ~2.5 cartões do centro
+
+  for (const card of cards) {
     if (reduced) { card.style.transform = ""; continue; }
 
     const r = card.getBoundingClientRect();
-    const t = track.getBoundingClientRect();
-    const center = r.left - t.left + r.width / 2;
-    // ↓↓↓ SEU BLOCO COMEÇA AQUI ↓↓↓
-    const delta = (center - mid) / r.width;             // 0 = cartão centrado
-    const clamped = Math.max(-1, Math.min(1, delta));
+    const center = r.left + r.width / 2;
+    const d = (center - mid) / pitch;                    // −n … 0 … +n (em cartões)
+    const eased = Math.sign(d) *
+      Math.pow(Math.min(1, Math.abs(d) / SPAN), 1.4);
 
-    // zona plana: |delta| <= 0.35 fica totalmente reto,
-    // só depois é que a rotação começa a rampar
-    const FLAT = 0.35;
-    const raw = (Math.abs(clamped) - FLAT) / (1 - FLAT);
-    const t2 = Math.max(0, Math.min(1, raw));
-    const eased = Math.sign(clamped) * Math.pow(t2, 1.4);
-
-    const angle = eased * +0;                          // máx. ±12°
+    const angle = eased * 12;                            // máx. ±12°
     const lift  = Math.abs(eased) * 18;                  // px "afundado"
-
-    // ZOOM: centro = 1.00 exato; os restantes encolhem a partir daí
-    /*const zoom = 1.00 - Math.abs(eased) * 0.82;*/
+    const zoom  = 1.00 - Math.abs(eased) * 0.25;
 
     card.style.transform =
       `translateY(${lift.toFixed(1)}px) rotateY(${angle.toFixed(2)}deg) scale(${zoom.toFixed(3)})`;
@@ -974,11 +1047,11 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#blogTrack")?.addEventListener("scroll", updateCoverFlow, { passive: true });
   addEventListener("resize", updateCoverFlow);
 
-  initLightningStorm();     
+  initLightningStorm();
   $("#playBtn")?.addEventListener("click", () => {
     window.open("mr_robot.html?lang=" + encodeURIComponent(currentLang), "_blank", "noopener");
   });
-
+  
   // Contactos
   for (const btn of document.querySelectorAll(".cta[data-contact]")) {
     btn.addEventListener("click", () => {
@@ -1049,7 +1122,7 @@ document.addEventListener("DOMContentLoaded", () => {
         io.disconnect();
         setTimeout(stopPhotoFx, 15000);
       }
-    }, { threshold: 0.2 });
+    }, { threshold: 0 });
     io.observe(about);
   }
 
