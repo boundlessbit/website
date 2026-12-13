@@ -1451,3 +1451,46 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   .blog-cover::before { animation: none; transform: none; opacity: 0; }
   .blog-card { transform: none !important; margin-inline: .5rem; }
 }
+
+/* ---- Ícones sociais (máscara CSS: herdam a cor do tema) ---- */
+.social-links {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: .6rem;
+  margin-top: 1.5rem;
+  max-width: 60rem;
+  margin-inline: auto;
+  padding: 0 1.5rem;
+}
+.social-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.4rem; height: 2.4rem;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  color: var(--muted);                       /* cor normal do ícone */
+  transition: border-color .2s ease, color .2s ease, transform .2s ease;
+}
+.social-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);                      /* ← verde no hover, como o RSS */
+  transform: translateY(-2px);
+}
+.social-link svg { display: block; }
+
+/* o ícone é o próprio elemento, pintado pela máscara */
+.social-link:not(.rss)::before {
+  content: "";
+  display: block;
+  width: 20px; height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* cada marca: caminho do SVG no stylesheet (CSP-safe, sem style inline) */
+.ic-matrix   { --icon: url("imagens/logos/matrix.svg"); }
+.ic-github   { --icon: url("imagens/logos/github.svg"); }
+.ic-mastodon { --icon: url("imagens/logos/mastodon.svg"); }
+.ic-bluesky  { --icon: url("imagens/logos/bluesky.svg"); }
+.ic-linkedin { --icon: url("imagens/logos/linkedin.svg"); }

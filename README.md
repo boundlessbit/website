@@ -17,10 +17,9 @@ as-is on GitHub Pages or any static host.
   exists in both languages, toggled at runtime and persisted in `localStorage`.
 - **Light / dark / auto theme** - follows the system preference by default,
   with an override stored locally.
-- **Integrated blog** - all posts live in `index.html` as hidden sections,
-  opened via URL hash (`index.html#post-opsec`). Keyboard navigation between
-  posts with ←/→. The blog slider cards are rendered from a single `POSTS`
-  array in `app.js`.
+- - **Integrated blog** - every post is a self-contained bilingual page
+  (floss.html … autonomia-digital.html), rendered in the blog slider from a
+  single `POSTS` array in `app.js`. Navigate between posts with ←/→.
 - **RSS feed** - `rss.xml` at the site root, one item per post.
 - **Zero → Hero game** - a self-contained digital-hygiene quiz
   (`mr_robot.html`), 20 random questions per run across 5 difficulty levels,

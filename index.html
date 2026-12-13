@@ -123,13 +123,13 @@
     <section id="about">
       <h2 data-i18n="aboutTitle">Sobre</h2>
       <div class="about-layout">
-
+        <!-- /about-photo -->
         <div class="about-photo" id="photoWrap">
           <img id="profilePhoto" alt="Fotografia de perfil" src="perfil.webp"
                data-fallback="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20200'%3E%3Crect%20width='200'%20height='200'%20fill='%233f9e80'/%3E%3Ccircle%20cx='100'%20cy='76'%20r='36'%20fill='%23fcfbf9'/%3E%3Cpath%20d='M38%20172a62%2062%200%200%201%20124%200'%20fill='%23fcfbf9'/%3E%3C/svg%3E">
           <span class="glitch-layer" aria-hidden="true"></span>
           <span class="glitch-layer" aria-hidden="true"></span>
-        </div><!-- /about-photo -->
+        </div>
 
         <div class="about-texts">
           <p class="about-text" data-i18n="aboutP1">Sou freelancer independente por trás da ethics.click. Trabalho em cibersegurança, hacking ético, OSINT avançado, forense digital e segurança operacional - construindo e ensinando soluções práticas que protegem pessoas e os seus dados.</p>
@@ -349,14 +349,6 @@
     </div>
     <button class="slider-btn" id="blogNext" type="button" data-i18n-aria="nextLabel" aria-label="Artigo seguinte">›</button>
   </div>
-  <!-- Feed RSS -->
-  <a class="rss-link" href="/rss.xml" type="application/rss+xml" title="ethics.click - Blogue (RSS)">
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-      <path d="M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7V4zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7v-3zm2.5 6.5A2.5 2.5 0 0 1 9 19H6.5A2.5 2.5 0 0 1 4 16.5V14h.5a2.5 2.5 0 0 1 2 1z" fill="currentColor"/>
-      <circle cx="6.2" cy="17.8" r="2.2" fill="currentColor"/>
-    </svg>
-    <span>RSS</span>
-  </a>
 </section>
 
 <!-- Jogo Zero → Hero -->
@@ -428,6 +420,46 @@
       <p data-i18n="engagementNoteBody">A análise inicial dos seus requisitos tem um custo único de 80 €, pago antecipadamente, antes de qualquer prestação de serviço. Esta análise permite avaliar os seus riscos reais e definir o âmbito adequado. Após essa fase, o trabalho subsequente é dimensionado e proposto de acordo com o orçamento indicado e as necessidades identificadas - sem surpresas e com medidas proporcionais ao seu caso concreto.</p>
     </section>
 </main>
+<!-- Ícones sociais -->
+<div class="social-links">
+  <a class="social-link ic-matrix"
+     href="https://matrix.to/#/@sysethicsowl:matrix.org" target="_blank" rel="noopener noreferrer"
+     aria-label="Matrix" title="Matrix"></a>
+  <a class="social-link ic-github"
+     href="https://github.com/sysethicsowl" target="_blank" rel="noopener noreferrer"
+     aria-label="GitHub" title="GitHub"></a>
+  <a class="social-link ic-mastodon"
+     href="https://mastodon.social/@sysethicsowl" target="_blank" rel="noopener noreferrer"
+     aria-label="Mastodon" title="Mastodon"></a>
+  <a class="social-link ic-bluesky"
+     href="https://bsky.app/profile/sysethicsowl.bsky.social" target="_blank" rel="noopener noreferrer"
+     aria-label="Bluesky" title="Bluesky"></a>
+  <a class="social-link ic-linkedin"
+     href="https://www.linkedin.com/in/sys-ethics-owl-628155456" target="_blank" rel="noopener noreferrer"
+     aria-label="LinkedIn" title="LinkedIn"></a>
+  <a class="social-link rss" href="/rss.xml" target="_blank" rel="noopener noreferrer"
+     aria-label="RSS" title="RSS">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d="M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7V4zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7v-3zm2.5 6.5A2.5 2.5 0 0 1 9 19H6.5A2.5 2.5 0 0 1 4 16.5V14h.5a2.5 2.5 0 0 1 2 1z" fill="currentColor"/>
+      <circle cx="6.2" cy="17.8" r="2.2" fill="currentColor"/>
+    </svg>
+  </a>
+</div>
+  <!--<a class="social-link" href="/rss.en.xml" target="_blank" rel="noopener noreferrer" aria-label="RSS (English)" title="RSS - English">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d="M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7V4zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7v-3zm2.5 6.5A2.5 2.5 0 0 1 9 19H6.5A2.5 2.5 0 0 1 4 16.5V14h.5a2.5 2.5 0 0 1 2 1z" fill="currentColor"/>
+      <circle cx="6.2" cy="17.8" r="2.2" fill="currentColor"/>
+    </svg>
+  </a>
+   Feed RSS 
+  <a class="rss-link" href="/rss.xml" type="application/rss+xml" title="ethics.click - Blogue (RSS)">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+      <path d="M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7V4zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7v-3zm2.5 6.5A2.5 2.5 0 0 1 9 19H6.5A2.5 2.5 0 0 1 4 16.5V14h.5a2.5 2.5 0 0 1 2 1z" fill="currentColor"/>
+      <circle cx="6.2" cy="17.8" r="2.2" fill="currentColor"/>
+    </svg>
+    <span>RSS</span>
+  </a>-->
+</div>
 
   <footer>
     <p><span data-i18n="footerNote">sem cookies e sem rastreio - todo o site é estático.</span>
