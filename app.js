@@ -434,22 +434,33 @@ function renderBlog(lang) {
   }
 
   const cards = track.querySelectorAll(".blog-card");
-  const first = cards[1];
-  if (first) {
-    requestAnimationFrame(() => {
-      const left =
-        first.getBoundingClientRect().left -
-        track.getBoundingClientRect().left +
-        track.scrollLeft;
-      track.scrollTo({
-        left: left - (track.clientWidth - first.offsetWidth) / 2,
-        behavior: "auto"
-      });
-      updateCoverFlow();                     // ← recalcula a inclinação após centrar
+const first = cards[1];
+if (first) {
+  requestAnimationFrame(() => {
+    // desliga snap + smooth durante o salto programático
+    track.style.scrollSnapType = "none";
+    track.style.scrollBehavior = "auto";     // anula o smooth do CSS
+
+    const left =
+      first.getBoundingClientRect().left -
+      track.getBoundingClientRect().left +
+      track.scrollLeft;
+
+    track.scrollTo({
+      left: left - (track.clientWidth - first.offsetWidth) / 2,
+      behavior: "instant"                     // salto real, sem animação
     });
-  } else {
-    updateCoverFlow();
-  }
+
+    // só volta a ligar snap/smooth depois de a posição estar assente
+    requestAnimationFrame(() => {
+      track.style.scrollSnapType = "";
+      track.style.scrollBehavior = "";
+      updateCoverFlow();
+    });
+  });
+} else {
+  updateCoverFlow();
+}
 }
 
 /* ---- Trovoada: relâmpagos no slider do blogue ----------------------------
