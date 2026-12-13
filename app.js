@@ -50,7 +50,6 @@ document.addEventListener("keydown", (e) => {
   if (document.querySelector(".modal-overlay")) return;
   if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
 
-  // Em que artigo estamos? Standalone: nome do ficheiro; index: hash (#slug)
   const file = postSlug(location.pathname.split("/").pop() || "index.html");
   const hash = postSlug(decodeURIComponent(location.hash.slice(1)));
   const i = POST_ORDER.findIndex(
@@ -59,7 +58,7 @@ document.addEventListener("keydown", (e) => {
   if (i === -1) return;
 
   const next = e.key === "ArrowRight" ? POST_ORDER[i + 1] : POST_ORDER[i - 1];
-  if (next) location.href = next.url;   // ← navega para a página do artigo
+  if (next) location.href = next.url;
 });
 
 /* FIX: numeração cronológica pela data de publicação (mais antigo = 01) */
@@ -375,6 +374,38 @@ const $ = (sel) => document.querySelector(sel);
 let currentLang = "pt-PT";
 
 /* ---- Blogue: renderização do slider (DOM seguro, sem innerHTML) ---------- */
+function centerSlider() {
+  const track = $("#blogTrack");
+  if (!track) return;
+
+  const first = track.querySelectorAll(".blog-card")[1];  // [0] = "Em breve"
+  if (!first) { updateCoverFlow(); return; }
+
+  // desliga snap + smooth durante o salto programático
+  track.style.scrollSnapType = "none";
+  track.style.scrollBehavior = "auto";
+
+  // FIX: centralizar SEM scrollIntoView — esse método rola também a página
+  // verticalmente até ao slider. Aqui calcula-se o delta horizontal e escreve
+  // apenas em scrollLeft: nenhum ancestral (a página) se mexe.
+  const jump = () => {
+    const delta =
+      first.getBoundingClientRect().left -
+      track.getBoundingClientRect().left -
+      (track.clientWidth - first.getBoundingClientRect().width) / 2;
+    track.scrollLeft += delta;
+  };
+
+  jump();
+  // segunda passada: se fontes/layout ainda assentarem, corrige
+  requestAnimationFrame(() => {
+    jump();
+    track.style.scrollSnapType = "";   // reativa o snap dos demais
+    track.style.scrollBehavior = "";
+    updateCoverFlow();
+  });
+}
+
 function renderBlog(lang) {
   const track = $("#blogTrack");
   if (!track) return;                       // ← FIX: página standalone (artigo em ficheiro próprio)
@@ -433,36 +464,11 @@ function renderBlog(lang) {
     track.appendChild(card);
   }
 
-  const cards = track.querySelectorAll(".blog-card");
-  const first = cards[1];
-  if (first) {
-    // desliga snap + smooth durante o salto programático
-    track.style.scrollSnapType = "none";
-    track.style.scrollBehavior = "auto";
-
-    const centerCard = () =>
-      first.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
-
-    requestAnimationFrame(() => {
-      centerCard();
-      // segunda passada: se fontes/layout ainda assentarem, corrige
-      requestAnimationFrame(() => {
-        centerCard();
-        track.style.scrollSnapType = "";   // reativa o snap dos demais
-        track.style.scrollBehavior = "";
-        updateCoverFlow();
-      });
-    });
-  } else {
-    updateCoverFlow();
-  }
+  // centraliza durante o arranque…
+  requestAnimationFrame(centerSlider);
 }
 
-/* ---- Trovoada: relâmpagos no slider do blogue ----------------------------
-   Canvas sobreposto ao slider.
-   Desktop: arcos horizontais entre cartões vizinhos visíveis.
-   Mobile: micro-relâmpagos contidos no próprio cartão — entram pela
-   borda superior, inferior ou lateral e rastejam para dentro.            */
+/* ---- Trovoada: relâmpagos no slider do blogue ---------------------------- */
 const STORM = {
   COLOR: null,                 // preenchido a partir de --accent
   MAX_PER_MINUTE: 10,          // ritmo médio da tempestade
@@ -519,12 +525,6 @@ function initLightningStorm() {
   fit();
   addEventListener("resize", fit);
 
-  /* ---- Dispara um relâmpago ---------------------------------------------
-     MOBILE: micro-arco contido num cartão visível — parte da borda
-             (topo, base ou lateral) e rasteja PARA DENTRO do cartão.
-             Escolha do lado aleatória (25% cada).
-     DESKTOP: arco horizontal entre dois cartões vizinhos visíveis,
-             escolhido por índice na lista ordenada pelo DOM.             */
   const strike = () => {
     const cards = [...track.querySelectorAll(".blog-card")];
     const mr = mask.getBoundingClientRect();
@@ -538,16 +538,15 @@ function initLightningStorm() {
     /* ==== MOBILE: topo, base e laterais do próprio cartão ==== */
     if (STORM_MOBILE_MQ.matches) {
       const r = vis[Math.floor(Math.random() * vis.length)].r;
-      const cl = r.left - mr.left;      // borda esquerda (coords do canvas)
-      const cr = r.right - mr.left;     // borda direita
-      const ct = r.top - mr.top;       // borda superior
-      const cb = r.bottom - mr.top;    // borda inferior
+      const cl = r.left - mr.left;
+      const cr = r.right - mr.left;
+      const ct = r.top - mr.top;
+      const cb = r.bottom - mr.top;
 
       const side = Math.floor(Math.random() * 4);   // 0=topo 1=base 2=esq 3=dir
       const w = r.width, h = r.height;
 
       if (side === 0) {
-        // TOP: entra pelo topo e desce para dentro do cartão
         const x = cl + w * (0.2 + Math.random() * 0.6);
         bolts.push({
           x1: x + (Math.random() - 0.5) * 14,
@@ -558,7 +557,6 @@ function initLightningStorm() {
           born: now, flick: 0.55 + Math.random() * 0.45
         });
       } else if (side === 1) {
-        // BOTTOM: entra pela base e sobe para dentro do cartão
         const x = cl + w * (0.2 + Math.random() * 0.6);
         bolts.push({
           x1: x + (Math.random() - 0.5) * 14,
@@ -569,7 +567,6 @@ function initLightningStorm() {
           born: now, flick: 0.55 + Math.random() * 0.45
         });
       } else if (side === 2) {
-        // LEFT: entra pela lateral esquerda e avança para dentro
         const y = ct + h * (0.2 + Math.random() * 0.6);
         bolts.push({
           x1: cl + 3,
@@ -580,7 +577,6 @@ function initLightningStorm() {
           born: now, flick: 0.55 + Math.random() * 0.45
         });
       } else {
-        // RIGHT: entra pela lateral direita e avança para dentro
         const y = ct + h * (0.2 + Math.random() * 0.6);
         bolts.push({
           x1: cr - 3,
@@ -595,7 +591,7 @@ function initLightningStorm() {
       return;
     }
 
-    /* ==== DESKTOP: arco entre vizinhos imediatos (como antes) ==== */
+    /* ==== DESKTOP: arco entre vizinhos imediatos ==== */
     if (vis.length < 2) return;
     const pick = Math.floor(Math.random() * (vis.length - 1));
     const r1 = vis[pick].r, r2 = vis[pick + 1].r;   // vizinho imediato real
@@ -762,10 +758,7 @@ function updateCoverFlow() {
   }
 }
 
-/* ---- Artigos: mostra/esconde conforme o contexto -------------------------
-   FIX: num ficheiro standalone não existe #blogTrack nem navegação por hash
-   → mostrar sempre o artigo. No index (com slider), comporta o estado pelo
-   hash, como antes.                                                      */
+/* ---- Artigos: mostra/esconde conforme o contexto ------------------------- */
 function syncPostView() {
   const views = document.querySelectorAll(".post-view");
   if (!views.length) return;
@@ -916,7 +909,7 @@ function randomGlitchLoop() {
 const FILTER_POOL = [
   () => `grayscale(${(Math.random()).toFixed(2)})`,
   () => `sepia(${(Math.random() * 0.9).toFixed(2)})`,
-  () => `hue-rotate(${Math.floor(Math.random() * 360)}deg)`,
+  () => `hue-rotate(${(Math.floor(Math.random() * 360))}deg)`,
   () => `invert(${(Math.random() * 0.6).toFixed(2)})`,
   () => `saturate(${(Math.random() * 2.5).toFixed(2)})`,
   () => `contrast(${(0.6 + Math.random() * 1.2).toFixed(2)})`,
@@ -1005,6 +998,17 @@ function stopPhotoFx() {
 
 /* ---- Arranque ------------------------------------------------------------ */
 document.addEventListener("DOMContentLoaded", () => {
+
+  /* ---- FIX: COMEÇAR SEMPRE NO TOPO DA PÁGINA ----
+     Sem isto, o browser restaura a última posição de scroll no reload.
+     scrollRestoration "manual" desliga esse comportamento;
+     scrollTo(0,0) garante o topo mesmo com hash de secção (#about, etc.).
+     Corre ANTES de syncPostView() para que um hash #post-… ainda funcione. */
+  if ("scrollRestoration" in history) {
+    history.scrollRestoration = "manual";
+  }
+  window.scrollTo(0, 0);
+
   const savedTheme = localStorage.getItem("theme");
   if (savedTheme) document.documentElement.dataset.theme = savedTheme;
 
@@ -1059,7 +1063,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#playBtn")?.addEventListener("click", () => {
     window.open("mr_robot.html?lang=" + encodeURIComponent(currentLang), "_blank", "noopener");
   });
-  
+
   // Contactos
   for (const btn of document.querySelectorAll(".cta[data-contact]")) {
     btn.addEventListener("click", () => {
@@ -1103,8 +1107,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const r = playBtn.getBoundingClientRect();
         const vh = window.innerHeight;
 
-        // progresso: 0 quando o topo do botão entra pela base do viewport,
-        //            1 quando o topo chega ao meio da janela
         const p = Math.min(1, Math.max(0, (vh - r.top) / (vh / 2)));
 
         playBtn.style.scale = (0.35 + p * 0.65).toFixed(3);
@@ -1178,3 +1180,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 syncPostView(); // cobre index.html#post-… e standalone (mostra sempre)
+
+/* FIX REFRESH: o browser restaura o scroll do slider no fim do load —
+   recentralizar nesse momento para o estado ser igual ao primeiro arranque. */
+window.addEventListener("load", centerSlider);
