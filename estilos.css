@@ -209,7 +209,7 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   display: flex; align-items: stretch; gap: .75rem;
 }
 .slider {
-  display: flex; gap: 1rem;
+  display: flex; gap: .5rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
@@ -233,7 +233,7 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   flex: 0 0 min(30rem, 92vw);
   scroll-snap-align: center;
   display: flex; flex-direction: column;
-  margin-inline: 1.2rem;
+  margin-inline: .6rem;
   padding: 1.8rem;
   min-height: 20rem;
   text-align: center;
@@ -556,7 +556,34 @@ footer {
 
   .quote-wrap { width: 100%; }
 
-  .slider-btn { display: none; }
+  /* ---- Setas de navegação do blogue: flutuantes sobre os cartões ---- */
+  .slider-wrap {
+    position: relative;              /* ancora os botões absolutos */
+  }
+
+  .slider-mask {
+    flex: 1;
+  }
+
+  .slider-btn {
+    position: absolute;
+    top: 72%;                        /* ao nível médio dos cartões */
+    z-index: 4;                      /* acima do storm-canvas (z-index: 3) */
+    width: 2.4rem; height: 2.4rem;
+    font-size: 1.2rem;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .slider-btn:hover {
+    transform: none;                 /* evita o "salto" do botão flutuante */
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  #blogPrev { left: .4rem; }
+  #blogNext { right: .4rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
