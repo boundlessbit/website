@@ -433,7 +433,7 @@ function renderBlog(lang) {
     track.appendChild(card);
   }
 
-  const cards = track.querySelectorAll(".blog-card");
+const cards = track.querySelectorAll(".blog-card");
 const first = cards[1];
 if (first) {
   requestAnimationFrame(() => {
