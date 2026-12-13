@@ -433,34 +433,29 @@ function renderBlog(lang) {
     track.appendChild(card);
   }
 
-const cards = track.querySelectorAll(".blog-card");
-const first = cards[1];
-if (first) {
-  requestAnimationFrame(() => {
+  const cards = track.querySelectorAll(".blog-card");
+  const first = cards[1];
+  if (first) {
     // desliga snap + smooth durante o salto programático
     track.style.scrollSnapType = "none";
-    track.style.scrollBehavior = "auto";     // anula o smooth do CSS
+    track.style.scrollBehavior = "auto";
 
-    const left =
-      first.getBoundingClientRect().left -
-      track.getBoundingClientRect().left +
-      track.scrollLeft;
+    const centerCard = () =>
+      first.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
 
-    track.scrollTo({
-      left: left - (track.clientWidth - first.offsetWidth) / 2,
-      behavior: "instant"                     // salto real, sem animação
-    });
-
-    // só volta a ligar snap/smooth depois de a posição estar assente
     requestAnimationFrame(() => {
-      track.style.scrollSnapType = "";
-      track.style.scrollBehavior = "";
-      updateCoverFlow();
+      centerCard();
+      // segunda passada: se fontes/layout ainda assentarem, corrige
+      requestAnimationFrame(() => {
+        centerCard();
+        track.style.scrollSnapType = "";   // reativa o snap dos demais
+        track.style.scrollBehavior = "";
+        updateCoverFlow();
+      });
     });
-  });
-} else {
-  updateCoverFlow();
-}
+  } else {
+    updateCoverFlow();
+  }
 }
 
 /* ---- Trovoada: relâmpagos no slider do blogue ----------------------------
@@ -722,8 +717,10 @@ function slideBy(dir) {
   if (!track) return;
   const cards = track.querySelectorAll(".blog-card");
   if (cards.length < 2) return;
-  // passo real entre cartões (inclui gap e margens laterais do Cover Flow)
-  const pitch = cards[1].offsetLeft - cards[0].offsetLeft;
+  // passo entre cartões REAIS (o "Em breve" tem largura diferente)
+  const a = cards.length > 2 ? cards[1] : cards[0];
+  const b = cards.length > 2 ? cards[2] : cards[1];
+  const pitch = b.offsetLeft - a.offsetLeft;
   track.scrollBy({ left: dir * pitch, behavior: "smooth" });
 }
 
