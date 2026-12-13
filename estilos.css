@@ -208,19 +208,28 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
 .slider-wrap {
   display: flex; align-items: stretch; gap: .75rem;
 }
+
 .slider {
   display: flex; gap: .5rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  padding: .25rem max(calc(50% - 15rem), 1rem);
-  padding-bottom: 1rem;
+  padding: .25rem 0 1rem;          /* ← horizontal moved to ::before/::after */
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
-  /* Cover Flow: câmara 3D (tem de ficar no elemento que NÃO tem máscara) */
   perspective: 1100px;
   perspective-origin: 50% 45%;
 }
+
+/* Espaçadores nas pontas: contam como conteúdo scrollável
+   em TODOS os browsers (o padding do fim não conta no WebKit).
+   Fórmula: 50% da faixa − metade da largura do cartão.       */
+.slider::before,
+.slider::after {
+  content: "";
+  flex: 0 0 max(calc(50% - min(15rem, 46vw)), 1rem);
+}
+
 /* máscara movida para o wrapper - mask achataria o 3D se estivesse no .slider */
 .slider-mask {
   flex: 1;
