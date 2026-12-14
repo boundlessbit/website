@@ -2,7 +2,7 @@
 
 /* ---- Contactos (edite aqui os seus dados reais) -------------------------- */
 const CONTACT = {
-  email: "hello@ethics.click",
+  email: "info@ethics.click",
   signalUser: "ethics_click.01",
   signalUrl: "https://signal.me/#eu/hTSsEJpOLLodu34geTBqpUdqZiQe2-fU-_X-lOOLFdLedxW_fMhMN6EKGKwtjzms"
 };
