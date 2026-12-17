@@ -1036,10 +1036,35 @@ document.addEventListener("DOMContentLoaded", () => {
      scrollRestoration "manual" desliga esse comportamento;
      scrollTo(0,0) garante o topo mesmo com hash de secção (#about, etc.).
      Corre ANTES de syncPostView() para que um hash #post-… ainda funcione. */
+    /* Guarda a posição de leitura ao SAIR da página (chave por ficheiro,
+     para o questionario.html não sobrescrever a posição do index) */
+  addEventListener("pagehide", () => {
+    try {
+      sessionStorage.setItem("scroll:" + location.pathname,
+                             String(Math.round(window.scrollY)));
+    } catch (_) { /* sessionStorage indisponível */ }
+  });
+
   if ("scrollRestoration" in history) {
     history.scrollRestoration = "manual";
   }
-  window.scrollTo(0, 0);
+
+  /* FIX: topo em entradas novas (reload, hash, link externo) — mas se
+     o visitante veio duma subpágina do mesmo site (ex.: questionario.html),
+     restaura a posição onde estava. */
+  let returnPos = null;
+  try {
+    if (!location.hash && document.referrer) {
+      const ref = new URL(document.referrer, location.href);
+      const samePage = ref.origin === location.origin &&
+                       ref.pathname === location.pathname;
+      if (ref.origin === location.origin && !samePage) {
+        returnPos = sessionStorage.getItem("scroll:" + location.pathname);
+      }
+    }
+  } catch (_) { /* referrer inválido */ }
+
+  window.scrollTo(0, returnPos ? (parseInt(returnPos, 10) || 0) : 0);
 
   const savedTheme = localStorage.getItem("theme");
   if (savedTheme) document.documentElement.dataset.theme = savedTheme;
@@ -1269,6 +1294,25 @@ window.addEventListener("load", centerSlider);
       document.body.append(a);
       a.click();
       a.remove();
+    });
+  });
+
+  /* "← Voltar": volta pelo histórico (restaura a posição); se não houver
+     histórico (aba nova), cai no href normal após uma pequena espera.
+     FORA do forEach: os dois links (PT e EN) recebem o listener uma vez. */
+  document.querySelectorAll("a.voltar[href^='index.html']").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      let sameOrigin;
+      try {
+        sameOrigin = document.referrer &&
+          new URL(document.referrer, location.href).origin === location.origin;
+      } catch (_) { sameOrigin = false; }
+      if (!sameOrigin) return;          // aba/link externo: href normal
+      e.preventDefault();
+      const fallback = a.href;
+      history.back();
+      /* Se o back não navegou (histórico vazio), usa o fallback */
+      setTimeout(() => { location.assign(fallback); }, 350);
     });
   });
 })();
