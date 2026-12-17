@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ethics.click - Threat model / Modelo de ameaças</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar para o conteúdo</a>
+
+  <header class="top">
+    <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span>ethics.click</a>
+    <div class="controls">
+      <button id="langBtn" type="button" aria-label="Mudar o idioma">PT</button>
+      <button id="themeBtn" type="button" aria-label="Alternar modo escuro">
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="post-view">
+
+    <!-- ================= PT ================= -->
+    <div class="lang-pt">
+      <article class="post-article tq-article">
+        <p class="post-kicker">Antes da primeira sessão</p>
+        <h1>Avaliação do seu modelo de ameaças</h1>
+        <p class="post-meta">~15 minutos · as respostas ficam no seu dispositivo até as enviar</p>
+        <p>Responda com palavras suas; não há respostas erradas. Se uma pergunta não souber responder, escreva "não sei" - isso também é informação útil.</p>
+
+        <fieldset class="card tq-block">
+          <legend><strong>1 · Contexto</strong></legend>
+
+          <label class="tq-q">1.1 · O serviço é para a sua vida pessoal, profissional, ou ambas?</label>
+          <textarea class="tq" data-q="Serviço para: pessoal, profissional ou ambos?" rows="2"></textarea>
+
+          <label class="tq-q">1.2 · Qual é a sua profissão / área de atividade?</label>
+          <textarea class="tq" data-q="Profissão / área de atividade" rows="2"></textarea>
+
+          <label class="tq-q">1.3 · Trabalha sozinho, em equipa, ou dirige uma organização? Quantas pessoas estariam envolvidas?</label>
+          <textarea class="tq" data-q="Trabalha sozinho, em equipa, ou dirige uma organização? Quantas pessoas?" rows="2"></textarea>
+
+          <label class="tq-q">1.4 · Há alguma lei, contrato ou setor específico que lhe imponha regras sobre dados (RGPD, sigilo profissional, contratos com clientes)?</label>
+          <textarea class="tq" data-q="Leis/contratos que lhe impõem regras sobre dados (RGPD, sigilo, contratos)?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>2 · O que protege</strong></legend>
+
+          <label class="tq-q">2.1 · Que dados, se perdessem ou fossem divulgados, lhe causariam o maior prejuízo? (documentos financeiros, trabalhos de clientes, comunicações, fotos, ideias de negócio…)</label>
+          <textarea class="tq" data-q="Dados que, se perdidos ou divulgados, mais o prejudicariam" rows="2"></textarea>
+
+          <label class="tq-q">2.2 · Guarda informação de terceiros (clientes, familiares, pacientes, utentes)? Que tipo?</label>
+          <textarea class="tq" data-q="Informação de terceiros que guarda (clientes, família) - que tipo?" rows="2"></textarea>
+
+          <label class="tq-q">2.3 · Onde vive hoje essa informação? (telemóvel, computador, nuvem, papel, dispersa por vários sítios)</label>
+          <textarea class="tq" data-q="Onde vive essa informação hoje (telemóvel, computador, nuvem, papel)?" rows="2"></textarea>
+
+          <label class="tq-q">2.4 · Perdeu ou teve comprometido algum dispositivo ou conta alguma vez? O que aconteceu?</label>
+          <textarea class="tq" data-q="Já perdeu um dispositivo ou teve uma conta comprometida? O que aconteceu?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>3 · Contra quem</strong></legend>
+          <p>Marque o que se aplica:</p>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Criminosos oportunistas (roubo, malware, ransomware)"> Criminosos oportunistas</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Concorrentes ou ex-parceiros de negócio"> Concorrentes ou ex-parceiros</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Stalker, ex-parceiro ou conhecido hostil"> Stalker / ex-parceiro / conhecido hostil</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Empresas que recolhem e vendem dados"> Empresas que recolhem e vendem dados</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Autoridades / ataques direcionados"> Ataques direcionados</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Ainda não sei - é por isso que preciso desta avaliação"> Ainda não sei</label>
+
+          <label class="tq-q">3.1 · Alguém tem acesso físico aos seus dispositivos além de si (família, colegas, partilha de casa/escritório)?</label>
+          <textarea class="tq" data-q="Outra pessoa tem acesso físico aos seus dispositivos?" rows="2"></textarea>
+
+          <label class="tq-q">3.2 · Viaja com frequência? Para onde? Passa por fronteiras/alfândegas com equipamento?</label>
+          <textarea class="tq" data-q="Viaja com frequência? Passa fronteiras com equipamento?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>4 · Dispositivos e contas atuais</strong></legend>
+
+          <label class="tq-q">4.1 · Que computador e telemóvel usa hoje? Idade aproximada de cada?</label>
+          <textarea class="tq" data-q="Computador e telemóvel que usa hoje (e idade aproximada)" rows="2"></textarea>
+
+          <label class="tq-q">4.2 · Faz atualizações regularmente, ou evita-as?</label>
+          <textarea class="tq" data-q="Faz atualizações regularmente, ou evita-as?" rows="2"></textarea>
+
+          <label class="tq-q">4.3 · Que serviços críticos dependem do seu telemóvel (banca, 2FA por SMS, trabalho)?</label>
+          <textarea class="tq" data-q="Serviços críticos que dependem do telemóvel (banca, 2FA por SMS, trabalho)" rows="2"></textarea>
+
+          <label class="tq-q">4.4 · Usa a mesma palavra-passe (ou variantes) em vários sitios?</label>
+          <textarea class="tq" data-q="Usa a mesma palavra-passe (ou variantes) em vários sitios?" rows="2"></textarea>
+
+          <label class="tq-q">4.5 · Onde estão hoje as suas contas de email principais? Fazem 2FA? De que tipo?</label>
+          <textarea class="tq" data-q="Contas de email principais: têm 2FA? De que tipo?" rows="2"></textarea>
+
+          <label class="tq-q">4.6 · Tem backups? De quê, para onde, e quando foi a última vez que os verificou?</label>
+          <textarea class="tq" data-q="Backups: de quê, para onde, quando verificou pela última vez?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>5 · Hábitos e rede</strong></legend>
+
+          <label class="tq-q">5.1 · Usa Wi-Fi públicas (cafés, hotéis, aeroportos)? Com que frequência?</label>
+          <textarea class="tq" data-q="Usa Wi-Fi públicas (cafés, hotéis)? Com que frequência?" rows="2"></textarea>
+
+          <label class="tq-q">5.2 · Costuma partilhar nas redes sociais deslocações, rotinas ou informação sobre casa/família?</label>
+          <textarea class="tq" data-q="Partilha nas redes sociais deslocações, rotinas ou informação sobre casa/família?" rows="2"></textarea>
+
+          <label class="tq-q">5.3 · O que já tentou fazer para melhorar a sua segurança, e porque não funcionou?</label>
+          <textarea class="tq" data-q="O que já tentou melhorar, e porque não funcionou?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>6 · Expectativas</strong></legend>
+
+          <label class="tq-q">6.1 · O que o preocupou o suficiente para procurar ajuda agora?</label>
+          <textarea class="tq" data-q="O que o preocupou o suficiente para procurar ajuda agora?" rows="2"></textarea>
+
+          <label class="tq-q">6.2 · Prefere soluções simples e sem fricção, ou aceita mais etapas em troca de mais proteção?</label>
+          <textarea class="tq" data-q="Prefere simplicidade, ou aceita mais etapas por mais proteção?" rows="2"></textarea>
+
+          <label class="tq-q">6.3 · Qual é o seu orçamento de equipamento, se houver necessidade de comprar hardware novo?</label>
+          <textarea class="tq" data-q="Orçamento de equipamento, se houver necessidade de comprar hardware?" rows="2"></textarea>
+
+          <label class="tq-q">6.4 · Quanto tempo consegue dedicar à transição (instalações, migração de contas)? Datas a evitar?</label>
+          <textarea class="tq" data-q="Tempo disponível para a transição? Datas a evitar?" rows="2"></textarea>
+        </fieldset>
+
+        <div class="tq-actions">
+          <button class="cta tq-generate" type="button">Gerar resumo das respostas</button>
+        </div>
+
+        <div class="tq-result card" hidden>
+          <p><strong>O seu resumo:</strong> copie e cole numa mensagem Signal, ou clique abaixo para abrir o email já preenchido.</p>
+          <textarea class="tq-output" rows="14" readonly></textarea>
+          <div class="tq-actions">
+            <button class="cta tq-copy" type="button">Copiar resumo</button>
+            <button class="cta tq-mail" type="button">Enviar por email →</button>
+          </div>
+          <p class="notice-text">O email abre no seu cliente de email habitual - a mensagem não passa por este site. Se o resumo for muito longo, prefira copiar e enviar por Signal.</p>
+        </div>
+
+        <a class="voltar" href="index.html#contact">← Voltar</a>
+      </article>
+    </div>
+
+    <!-- ================= EN ================= -->
+    <div class="lang-en">
+      <article class="post-article tq-article">
+        <p class="post-kicker">Before the first session</p>
+        <h1>Threat model assessment</h1>
+        <p class="post-meta">~15 minutes · answers stay on your device until you send them</p>
+        <p>Answer in your own words; there are no wrong answers. If you can't answer a question, write "I don't know" - that is also useful information.</p>
+
+        <fieldset class="card tq-block">
+          <legend><strong>1 · Context</strong></legend>
+
+          <label class="tq-q">1.1 · Is this for your personal life, professional life, or both?</label>
+          <textarea class="tq" data-q="Personal, professional, or both?" rows="2"></textarea>
+
+          <label class="tq-q">1.2 · What is your profession / field of activity?</label>
+          <textarea class="tq" data-q="Profession / field of activity" rows="2"></textarea>
+
+          <label class="tq-q">1.3 · Do you work alone, in a team, or run an organization? How many people would be involved?</label>
+          <textarea class="tq" data-q="Work alone, in a team, or run an organization? How many people?" rows="2"></textarea>
+
+          <label class="tq-q">1.4 · Does any law, contract or industry impose rules on your data (GDPR, professional secrecy, client contracts)?</label>
+          <textarea class="tq" data-q="Laws/contracts imposing rules on your data (GDPR, secrecy, client contracts)?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>2 · What you protect</strong></legend>
+
+          <label class="tq-q">2.1 · What data, if lost or exposed, would hurt you most? (financial documents, client work, communications, photos, business ideas…)</label>
+          <textarea class="tq" data-q="Data that, if lost or exposed, would hurt you most" rows="2"></textarea>
+
+          <label class="tq-q">2.2 · Do you hold information about third parties (clients, family members, patients)? What kind?</label>
+          <textarea class="tq" data-q="Third-party information you hold (clients, family) - what kind?" rows="2"></textarea>
+
+          <label class="tq-q">2.3 · Where does that information live today? (phone, computer, cloud, paper, scattered across places)</label>
+          <textarea class="tq" data-q="Where does it live today (phone, computer, cloud, paper)?" rows="2"></textarea>
+
+          <label class="tq-q">2.4 · Have you ever lost a device or had an account compromised? What happened?</label>
+          <textarea class="tq" data-q="Ever lost a device or had an account compromised? What happened?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>3 · Against whom</strong></legend>
+          <p>Mark what applies:</p>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Opportunistic criminals (theft, malware, ransomware)"> Opportunistic criminals</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Competitors or former business partners"> Competitors / ex-partners</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Stalker, ex-partner, or hostile acquaintance"> Stalker / ex-partner / hostile acquaintance</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Companies collecting and selling data"> Data brokers</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="Targeted attacks"> Targeted attacks</label>
+          <label class="tq-chk"><input type="checkbox" class="tq-adv" value="I still don't know - that's why I need this assessment"> Still don't know</label>
+
+          <label class="tq-q">3.1 · Does anyone besides you have physical access to your devices (family, colleagues, shared home/office)?</label>
+          <textarea class="tq" data-q="Does anyone else have physical access to your devices?" rows="2"></textarea>
+
+          <label class="tq-q">3.2 · Do you travel often? Where? Do you cross borders/checkpoints with equipment?</label>
+          <textarea class="tq" data-q="Travel often? Cross borders with equipment?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>4 · Current devices and accounts</strong></legend>
+
+          <label class="tq-q">4.1 · What computer and phone do you use today? Rough age of each?</label>
+          <textarea class="tq" data-q="Computer and phone you use today (rough age)" rows="2"></textarea>
+
+          <label class="tq-q">4.2 · Do you apply updates regularly, or avoid them?</label>
+          <textarea class="tq" data-q="Do you apply updates regularly, or avoid them?" rows="2"></textarea>
+
+          <label class="tq-q">4.3 · Which critical services depend on your phone (banking, SMS 2FA, work)?</label>
+          <textarea class="tq" data-q="Critical services that depend on your phone (banking, SMS 2FA, work)" rows="2"></textarea>
+
+          <label class="tq-q">4.4 · Do you use the same password (or variations) across multiple sites?</label>
+          <textarea class="tq" data-q="Same password (or variants) across multiple sites?" rows="2"></textarea>
+
+          <label class="tq-q">4.5 · Where are your main email accounts today? Do they have 2FA? What kind?</label>
+          <textarea class="tq" data-q="Main email accounts: 2FA? What kind?" rows="2"></textarea>
+
+          <label class="tq-q">4.6 · Do you have backups? Of what, stored where, and when did you last verify them?</label>
+          <textarea class="tq" data-q="Backups: of what, stored where, last verified when?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>5 · Habits and network</strong></legend>
+
+          <label class="tq-q">5.1 · Do you use public Wi-Fi (cafés, hotels, airports)? How often?</label>
+          <textarea class="tq" data-q="Public Wi-Fi (cafés, hotels)? How often?" rows="2"></textarea>
+
+          <label class="tq-q">5.2 · Do you post travels, routines, or information about your home/family on social media?</label>
+          <textarea class="tq" data-q="Posting travels, routines, home/family info on social media?" rows="2"></textarea>
+
+          <label class="tq-q">5.3 · What have you already tried to improve your security, and why didn't it work?</label>
+          <textarea class="tq" data-q="What have you tried before, and why didn't it work?" rows="2"></textarea>
+        </fieldset>
+
+        <fieldset class="card tq-block">
+          <legend><strong>6 · Expectations</strong></legend>
+
+          <label class="tq-q">6.1 · What worried you enough to seek help now?</label>
+          <textarea class="tq" data-q="What worried you enough to seek help now?" rows="2"></textarea>
+
+          <label class="tq-q">6.2 · Do you prefer simple, low-friction solutions, or do you accept more steps in exchange for more protection?</label>
+          <textarea class="tq" data-q="Prefer simplicity, or more steps for more protection?" rows="2"></textarea>
+
+          <label class="tq-q">6.3 · What is your equipment budget, if new hardware is needed?</label>
+          <textarea class="tq" data-q="Equipment budget, if new hardware is needed?" rows="2"></textarea>
+
+          <label class="tq-q">6.4 · How much time can you dedicate to the transition (installs, account migration)? Any dates to avoid?</label>
+          <textarea class="tq" data-q="Time available for the transition? Dates to avoid?" rows="2"></textarea>
+        </fieldset>
+
+        <div class="tq-actions">
+          <button class="cta tq-generate" type="button">Generate summary</button>
+        </div>
+
+        <div class="tq-result card" hidden>
+          <p><strong>Your summary:</strong> copy and paste it into a Signal message, or click below to open a pre-filled email.</p>
+          <textarea class="tq-output" rows="14" readonly></textarea>
+          <div class="tq-actions">
+            <button class="cta tq-copy" type="button">Copy summary</button>
+            <button class="cta tq-mail" type="button">Send by email →</button>
+          </div>
+          <p class="notice-text">The email opens in your usual mail client - the message never touches this site. If the summary is very long, copy it and send it via Signal instead.</p>
+        </div>
+
+        <a class="voltar" href="index.html#contact">← Back</a>
+      </article>
+    </div>
+
+  </main>
+
+  <footer>
+    <p><span>sem cookies e sem rastreio - todo o site é estático.</span></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

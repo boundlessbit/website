@@ -71,6 +71,22 @@ const POST_NUM = Object.fromEntries(
 /* ---- i18n --------------------------------------------------------------- */
 const I18N = {
   "pt-PT": {
+    packTitle: "Pacote inicial - Segurança digital, de cima a baixo",
+    packIntro: "Acompanho-o individualmente na montagem da sua segurança digital, de cima a baixo. Este é o pacote básico inicial - para a sua vida pessoal, profissional ou ambas. Analiso primeiro o seu modelo de ameaças - o que protege e contra quem - e a partir daí tomamos cada decisão:",
+    packT1: "Hardware",
+    packD1: "computador e telemóvel adequados ao seu caso, e acessórios",
+    packT2: "Sistemas",
+    packD2: "seguros e privados: Linux no computador, Android blindado e discreto no telemóvel",
+    packT3: "Identidade digital",
+    packD3: "compartimentação, gestor de passwords offline, chaves para MFA, emails seguros com domínio próprio",
+    packT4: "Dados",
+    packD4: "armazenamento encriptado e backups 3-2-1 testados",
+    packT5: "Rede e hábitos",
+    packD5: "router seguro, VPN própria, browser endurecido e higiene OPSEC no dia-a-dia",
+    packClose: "Tudo instalado, documentado e explicado passo a passo - para que fique autónomo, não dependente de mim.",
+    tqTitle: "Questionário de modelo de ameaças",
+    tqDesc: "~15 minutos, no seu dispositivo - as respostas só saem daí quando as envia.",
+    tqBtn: "Preencher o questionário →",
     devNoticeTitle: "Site 99% completo ..",
     devNoticeBody: "Este site foi construído e é mantido por mim. Todas as funcionalidades essenciais estão ativas, e continuo ativamente a melhorá-lo ao longo do tempo.",
     devNoticeBtn: "Continuar para o site",
@@ -220,6 +236,22 @@ const I18N = {
     platLegal: "Testa apenas em sistemas que são teus ou para os quais tens permissão explícita - essa é a linha entre investigação de segurança legal e crime."
   },
   "en-US": {
+    packTitle: "Starter package - Digital security, top to bottom",
+    packIntro: "I guide you one-on-one in building your digital security from top to bottom. This is the starter package - for your personal life, professional life, or both. I first analyze your threat model - what you protect and against whom - and from there we make every decision:",
+    packT1: "Hardware",
+    packD1: "computer and phone suited to your case, plus accessories",
+    packT2: "Systems",
+    packD2: "secure and private: Linux on the computer, hardened and discreet Android on the phone",
+    packT3: "Digital identity",
+    packD3: "compartmentalization, offline password manager, MFA keys, secure email with your own domain",
+    packT4: "Data",
+    packD4: "encrypted storage and tested 3-2-1 backups",
+    packT5: "Network and habits",
+    packD5: "secure router, your own VPN, hardened browser, and everyday OPSEC hygiene",
+    packClose: "All installed, documented and explained step by step - so you end up autonomous, not dependent on me.",
+    tqTitle: "Threat model assessment",
+    tqDesc: "~15 minutes, on your device - your answers leave it only when you send them.",
+    tqBtn: "Fill in the questionnaire →",
     devNoticeTitle: "Site 99% complete ..",
     devNoticeBody: "This site was built and is maintained by me. All core features are live, and I'm actively improving it over time.",
     devNoticeBtn: "Continue to site",
@@ -1184,3 +1216,59 @@ syncPostView(); // cobre index.html#post-… e standalone (mostra sempre)
 /* FIX REFRESH: o browser restaura o scroll do slider no fim do load —
    recentralizar nesse momento para o estado ser igual ao primeiro arranque. */
 window.addEventListener("load", centerSlider);
+
+/* ---- Questionário de modelo de ameaças (questionario.html) ---------------- */
+(function () {
+  document.querySelectorAll(".tq-article").forEach((block) => {
+    const out = block.querySelector(".tq-output");
+    const result = block.querySelector(".tq-result");
+    if (!out || !result) return;
+
+    const pt = () => currentLang === "pt-PT";
+
+    const build = () => {
+      const lines = [];
+      const adv = [...block.querySelectorAll(".tq-adv:checked")]
+        .map((c) => "- " + c.value);
+      if (adv.length) {
+        lines.push(pt() ? "Adversários:" : "Adversaries:", ...adv, "");
+      }
+      block.querySelectorAll("textarea.tq").forEach((t) => {
+        if (!t.value.trim()) return;
+        lines.push(t.dataset.q, t.value.trim(), "");
+      });
+      return lines.join("\n").trim();
+    };
+
+    block.querySelector(".tq-generate")?.addEventListener("click", () => {
+      const text = build();
+      out.value = text ||
+        (pt() ? "Ainda sem respostas - preencha pelo menos uma pergunta."
+              : "No answers yet - fill in at least one question.");
+      result.hidden = false;
+      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    block.querySelector(".tq-copy")?.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(out.value);
+      const btn = block.querySelector(".tq-copy");
+      btn.textContent = pt() ? "Copiado ✓" : "Copied ✓";
+      setTimeout(() => {
+        btn.textContent = pt() ? "Copiar resumo" : "Copy summary";
+      }, 2000);
+    });
+
+    block.querySelector(".tq-mail")?.addEventListener("click", () => {
+      if (!out.value.trim()) return;
+      const subject = encodeURIComponent("[ethics.click] Threat model / Modelo de ameaças");
+      // âncora efémera: mais fiável que location.href em alguns browsers
+      const a = document.createElement("a");
+      a.href = "mailto:" + CONTACT.email +
+               "?subject=" + subject +
+               "&body=" + encodeURIComponent(out.value);
+      document.body.append(a);
+      a.click();
+      a.remove();
+    });
+  });
+})();
