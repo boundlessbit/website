@@ -1479,7 +1479,7 @@ window.addEventListener("load", centerSlider);
         kicker: "Explicador · Privacidade",
         h1: "O espectro da privacidade",
         lead: "A privacidade não está «ligada» nem «desligada». Entre estar sob os holofotes com o nome verdadeiro e o topo frágil chamado anonimato, há nove níveis distintos. Cada um tem os seus compromissos — e a sua própria forma de falhar.",
-        chips: ["9 níveis", "Árvore interativa com submenus", "Subpontos acionáveis", "Autoavaliação com 18 afirmações"]
+        chips: ["9 níveis", "Árvore interativa com submenus", "Subpontos acionáveis"]
       },
 
       tree: {
@@ -1897,7 +1897,7 @@ window.addEventListener("load", centerSlider);
         kicker: "Explainer · Privacy",
         h1: "The privacy spectrum",
         lead: "Privacy isn't “on” or “off”. Between standing in the spotlight under your real name and the fragile top of the ladder called anonymity, there are nine distinct levels. Each one has its own trade-offs — and its own way of failing.",
-        chips: ["9 levels", "Interactive tree with sub-menus", "Actionable sub-points", "18-statement self-assessment"]
+        chips: ["9 levels", "Interactive tree with sub-menus", "Actionable sub-points"]
       },
 
       tree: {
