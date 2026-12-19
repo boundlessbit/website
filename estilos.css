@@ -1627,3 +1627,447 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 /* Nota profissional no fim do questionário */
 .tq-engagement { margin: 2rem 0 1.5rem; border-left: 3px solid var(--accent); }
 .tq-engagement h3 { margin-bottom: .5rem; }
+
+/* ---- Questionário: botão de exemplo em forma de tab (à direita) --------- */
+.tq-row-end {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -1px;              /* encosta à borda inferior da textarea */
+}
+
+.tq-ex {
+  flex: 0 0 auto;
+  padding: .3rem .9rem .35rem;
+  border: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: .72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tq-ex:hover,
+.tq-ex:focus-visible { background: color-mix(in srgb, var(--accent) 85%, #000); }
+
+.tq-ex:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* cantos superiores redondos, fundo reto junto ao tab */
+.tq-block textarea.tq { border-radius: var(--radius) var(--radius) 0 0; }
+
+/* ---- Questionário: notas de exemplo -------------------------------------- */
+.tq-ex-note {
+  margin: .35rem 0 .7rem;
+  padding: .55rem .8rem;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: .92rem;
+  color: var(--muted);
+}
+
+/* ---- Questionário: caixas de resposta que crescem com o texto ------------ */
+.tq-block textarea.tq {
+  display: block;
+  width: 100%;
+  min-height: 4.8rem;
+  resize: vertical;
+  overflow: hidden;
+}
+
+/* ---- Questionário: brilho suave na caixa em uso -------------------------- */
+.tq-block textarea.tq {
+  border: 1px solid var(--border, #ccc);
+  outline: none;
+}
+
+.tq-block textarea.tq:focus {
+  border-color: var(--border, #ccc);
+  outline: none;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, #000 22%, transparent) 0%,
+      color-mix(in srgb, #000 10%, transparent) 35%,
+      color-mix(in srgb, #000 0%, transparent) 75%
+    ),
+    color-mix(in srgb, var(--accent) 3%, transparent);
+  box-shadow:
+    inset 0 -1.4rem 1.2rem color-mix(in srgb, var(--accent) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #000 10%, transparent);
+}
+
+/* ================================================================
+   index.html — cartão do Espectro da Privacidade
+   · radar com as 9 cores do espectro, uma de cada vez, por ordem
+   · ondulação tipo água (distorção) a partir do radar, com fadeout
+   · contorno do cartão a piscar no sincronismo dos pulsos (accent)
+   ================================================================ */
+.radar-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+  padding: 1.6rem 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse 60% 120% at 8% 50%,
+      color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--border) 32%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--border) 32%, transparent) 1px, transparent 1px),
+    var(--surface);
+  background-size: auto, 26px 26px, 26px 26px, auto;
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s ease, transform .25s ease, box-shadow .25s ease;
+  --radar-size: 11rem;
+}
+.radar-card,
+.radar-card:hover,
+.radar-card:focus,
+.radar-card:active,
+.radar-card * { text-decoration: none; }
+.radar-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.radar-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* contorno do cartão: pisca no sincronismo dos pulsos (2 por ciclo) */
+.radar-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  animation: border-blink 3s ease-out infinite;
+}
+@keyframes border-blink {
+  0%   { opacity: 0; }    /* pulso 1 (w1) nasce  */
+  5%   { opacity: 1; }
+  14%  { opacity: .12; }
+  30%  { opacity: .5; }
+  46%  { opacity: 0; }
+  50%  { opacity: 0; }    /* pulso 2 (w2) nasce */
+  55%  { opacity: 1; }
+  64%  { opacity: .12; }
+  80%  { opacity: .5; }
+  96%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* ---- palco: radar + ondulação centrada nele ---- */
+.radar-stage {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: var(--radar-size);
+  height: var(--radar-size);
+}
+
+/* ---- ecrã do radar (único sítio com as cores do espectro) ---- */
+.radar-visual {
+  display: block;                /* span inline → sem isto, width/height não aplicam */
+  position: relative;
+  z-index: 1;
+  width: var(--radar-size);
+  height: var(--radar-size);
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow-sm);
+  overflow: hidden;
+  color: #e8674a;
+  animation: spectrum-cycle 9s linear infinite;
+}
+
+.radar-ring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 32%, var(--border));
+}
+.radar-ring.r1 { width: 96%; height: 96%; }
+.radar-ring.r2 { width: 64%; height: 64%; }
+.radar-ring.r3 { width: 32%; height: 32%; }
+
+/* varrimento — uma só cor (a do momento) */
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    transparent 0deg 290deg,
+    color-mix(in srgb, currentColor 25%, transparent) 332deg,
+    currentColor 360deg);
+  animation: radar-spin 2.6s linear infinite;
+  opacity: .85;
+  pointer-events: none;
+}
+@keyframes radar-spin { to { transform: rotate(360deg); } }
+
+/* ecos detetados */
+.radar-blip {
+  position: absolute;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+  opacity: 0;
+  animation: radar-blip 2.4s ease-out infinite;
+}
+.radar-blip.b1 { top: 26%; left: 62%; animation-delay: .4s; }
+.radar-blip.b2 { top: 62%; left: 72%; animation-delay: 1.2s; }
+.radar-blip.b3 { top: 48%; left: 28%; animation-delay: 2.0s; }
+@keyframes radar-blip {
+  0%   { opacity: 0; transform: scale(.4); }
+  6%   { opacity: 1; transform: scale(1); }
+  30%  { opacity: .9; transform: scale(1); }
+  55%  { opacity: 0; transform: scale(.6); }
+  100% { opacity: 0; transform: scale(.4); }
+}
+
+/* ---- ondulação tipo água, a partir do centro do radar ----
+   Sem cor nem preenchimento: só recorte em anéis + backdrop-filter.
+   Quanto maior a escala, mais longe a crista chega dentro do cartão. */
+.shockwave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--radar-size);
+  height: var(--radar-size);
+  margin: calc(var(--radar-size) / -2) 0 0 calc(var(--radar-size) / -2);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+  transform: scale(1);
+  opacity: 0;
+  -webkit-mask: radial-gradient(closest-side,
+    transparent 0 44%, #000 49%, #000 55%,
+    transparent 59%, #000 63%, #000 68%,
+    transparent 72%, #000 76%, #000 80%, transparent 86%);
+  mask: radial-gradient(closest-side,
+    transparent 0 44%, #000 49%, #000 55%,
+    transparent 59%, #000 63%, #000 68%,
+    transparent 72%, #000 76%, #000 80%, transparent 86%);
+  -webkit-backdrop-filter: blur(4px) saturate(1.8) contrast(1.08);
+  backdrop-filter: blur(4px) saturate(1.8) contrast(1.08);
+  animation: ripple 3s cubic-bezier(.2, .55, .3, 1) infinite;
+}
+.shockwave.w1 { animation-delay: 0s; }
+.shockwave.w2 { animation-delay: 1.5s; }
+
+/* fadeout: a crista desvanece de forma contínua até desaparecer */
+@keyframes ripple {
+  0%   { transform: scale(1);   opacity: 0; }
+  7%   { opacity: 1; }
+  45%  { opacity: .7; }
+  70%  { opacity: .35; }
+  100% { transform: scale(6);   opacity: 0; }
+}
+
+/* ---- texto (fica por baixo da ondulação para ser distorcido) ---- */
+.radar-text {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .45rem;
+}
+.radar-kicker {
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.radar-desc { color: var(--muted); font-size: .98rem; }
+.radar-cta { margin-top: .4rem; display: inline-block; }
+.radar-card:hover .radar-cta { filter: brightness(1.08); }
+
+/* ciclo das nove cores, por ordem, uma de cada vez (≈1 s cada) */
+@keyframes spectrum-cycle {
+  0%     { color: #e8674a; }
+  10%    { color: #e8674a; }
+  11.11% { color: #e8974a; }
+  21.11% { color: #e8974a; }
+  22.22% { color: #d9b64a; }
+  32.22% { color: #d9b64a; }
+  33.33% { color: #c9b94a; }
+  43.33% { color: #c9b94a; }
+  44.44% { color: #6fb88f; }
+  54.44% { color: #6fb88f; }
+  55.55% { color: #6f9fc0; }
+  65.55% { color: #6f9fc0; }
+  66.66% { color: #6f8ee0; }
+  76.66% { color: #6f8ee0; }
+  77.77% { color: #7b85ee; }
+  87.77% { color: #7b85ee; }
+  88.88% { color: #8b7bff; }
+  98.88% { color: #8b7bff; }
+  100%   { color: #e8674a; }
+}
+
+@media (max-width: 640px) {
+  .radar-card { justify-content: center; text-align: center; padding: 1.4rem 1.2rem; --radar-size: 9rem; }
+  .radar-text { align-items: center; }
+  .shockwave { animation-duration: 2.4s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-visual { animation: none; }
+  .radar-card::after { animation: none; opacity: .4; }
+  .radar-sweep, .radar-blip { animation: none; opacity: 0; }
+  .shockwave { animation: none; opacity: 0; }
+  .radar-card { transition: none; }
+  .radar-card:hover { transform: none; }
+}
+
+/* ===== privacy_spectrum.html ===== */
+.ps-root { padding-top: 2.5rem; }
+.ps-hero { padding: 1rem 0 2rem; max-width: 46rem; }
+.ps-hero h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.2; letter-spacing: -.02em; margin: .4rem 0 .6rem; }
+.ps-sub { color: var(--muted); }
+.ps-chips { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin-top: 1rem; }
+.ps-chip { font-size: .8rem; font-weight: 600; color: var(--accent);
+  border: 1px solid var(--border); border-radius: 999px; padding: .25rem .8rem; background: var(--surface); }
+
+.ps-sec { padding: 2.5rem 0 1rem; }
+.ps-toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin: .8rem 0 1rem; }
+.ps-btn { font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+  color: var(--accent); background: transparent; border: 1px solid var(--border);
+  border-radius: 999px; padding: .35rem .95rem; }
+.ps-btn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+/* árvore */
+.ps-tree-card { background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 1rem; overflow-x: auto; }
+.ps-tree-svg { display: block; width: 100%; height: auto; }
+.ps-root-disc { fill: var(--accent); }
+.ps-root-text { fill: var(--text); font-size: 13px; font-weight: 700; }
+.ps-node { cursor: pointer; outline: none; }
+.ps-node:focus-visible .ps-disc,
+.ps-node:focus-visible circle:first-child { stroke: var(--accent); stroke-width: 3; }
+.ps-disc, .ps-badge-disc { transition: fill .15s ease, stroke-width .15s ease; }
+.ps-badge-disc { fill: var(--bg); stroke: var(--border); }
+.ps-badge-text, .ps-glyph { fill: var(--muted); font-size: 11px; font-weight: 700; }
+.ps-num { font-size: 12px; font-weight: 800; }
+.ps-node-name { fill: var(--text); font-size: 13px; font-weight: 700; }
+.ps-node-tag { fill: var(--muted); font-size: 11px; }
+.ps-branch-label { fill: var(--text); font-size: 12.5px; }
+.ps-branch-label.dim { fill: var(--muted); }
+.ps-leaf-label { fill: var(--muted); font-size: 12px; }
+.ps-leaf-label.sel { fill: var(--text); font-weight: 600; }
+
+/* painel de detalhe */
+.ps-detail { margin-top: 1rem; background: var(--surface); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 1.1rem 1.4rem; }
+.ps-detail h3 { margin: .3rem 0 .5rem; font-size: 1.1rem; }
+.ps-detail p { color: var(--muted); font-size: .95rem; }
+.ps-eyebrow { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center;
+  font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.ps-dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; flex: 0 0 auto; }
+.ps-c1{background:#e8674a}.ps-c2{background:#e8974a}.ps-c3{background:#d9b64a}
+.ps-c4{background:#c9b94a}.ps-c5{background:#6fb88f}.ps-c6{background:#6f9fc0}
+.ps-c7{background:#6f8ee0}.ps-c8{background:#7b85ee}.ps-c9{background:#8b7bff}
+.ps-hint { font-size: .85rem !important; color: var(--muted); border-top: 1px solid var(--border);
+  padding-top: .6rem; margin-top: .6rem; }
+
+/* gráfico */
+.ps-chart-card { background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 1rem 1.2rem; }
+.ps-chart-scroll { overflow-x: auto; }
+.ps-chart-svg { display: block; width: 100%; height: auto; min-width: 32rem; }
+.ps-grid-line { stroke: var(--border); stroke-width: 1; }
+.ps-row-text { fill: var(--text); font-size: 12.5px; }
+.ps-val-text { fill: var(--text); font-size: 12px; font-weight: 600; }
+.ps-axis-text { fill: var(--muted); font-size: 11px; }
+.ps-cap { color: var(--muted); font-size: .82rem; margin-top: .7rem; }
+
+/* tabela — comparação rápida */
+.ps-table { width: 100%; border-collapse: collapse; font-size: .9rem; background: var(--surface); }
+.ps-table th, .ps-table td { text-align: left; padding: .65rem .9rem; vertical-align: middle;
+  border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+.ps-table th:last-child, .ps-table td:last-child { border-right: none; }
+.ps-table thead th { font-size: .7rem; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--muted); white-space: nowrap;
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.ps-table .ps-tlevel { font-weight: 700; color: var(--text); white-space: nowrap;
+  border-left: 3px solid transparent; }
+.ps-tlevel-text { vertical-align: middle; }
+.ps-table .ps-tlevel .ps-dot { vertical-align: middle; margin-right: .4rem; }
+.ps-table tbody tr:nth-child(even) th,
+.ps-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.ps-table tbody tr:hover th,
+.ps-table tbody tr:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.ps-table tbody tr:last-child th,
+.ps-table tbody tr:last-child td { border-bottom: none; }
+.ps-tuse { min-width: 14rem; }
+.ps-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* autoavaliação — lista corrida, não blocos */
+.ps-check-intro { display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.ps-checklist { display: block; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: .4rem 1.4rem; }
+.ps-group { background: none; border: none; border-radius: 0; box-shadow: none;
+  padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+.ps-group:last-child { border-bottom: none; }
+.ps-group-title { font-size: .95rem; margin-bottom: .5rem; color: var(--accent);
+  text-transform: uppercase; letter-spacing: .06em; }
+.ps-group-title span { color: var(--muted); font-weight: 400; }
+.ps-checks { display: flex; flex-direction: column; }
+.ps-check { display: flex; gap: .6rem; align-items: flex-start; padding: .4rem 0;
+  font-size: .92rem; cursor: pointer;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 70%, transparent); }
+.ps-check:first-child { border-top: none; }
+.ps-check input { margin-top: .3rem; flex: 0 0 auto; accent-color: var(--accent); }
+.ps-why { display: block; color: var(--muted); font-size: .8rem; }
+.ps-result { margin-top: 1.2rem; }
+.ps-meter-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .7rem; }
+.ps-meter { flex: 1; height: .55rem; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 999px; overflow: hidden; }
+.ps-meter-fill { height: 100%; background: var(--accent); transition: width .25s ease; }
+.ps-score { font-weight: 700; font-size: .9rem; }
+.ps-muted { display: block; color: var(--muted); font-size: .9rem; }
+.ps-next { display: block; margin-top: .5rem; font-size: .9rem; color: var(--muted); }
+/* O essencial — 2×2 */
+.ps-take {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ps-take > .card { height: 100%; }
+
+@media (max-width: 640px) {
+  .ps-take { grid-template-columns: 1fr; }
+}
+
+.ps-note { margin-top: 1.2rem; padding: .75rem 1rem; border-left: 3px solid var(--accent);
+  background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: .88rem; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .ps-checklist { padding: .2rem 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-disc, .ps-meter-fill { transition: none; }
+}

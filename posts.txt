@@ -7,3 +7,4 @@ desafio-30-dias	            2026-10-16	        05
 malabarismo-digital	        2026-11-10	        06
 nada-a-esconder	            2026-12-05	        07
 autonomia-digital	        2026-12-18	        08
+opsec-fundamentos           2026-12-28          09

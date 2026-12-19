@@ -26,8 +26,126 @@ function effectiveDark() {
   return t === "dark" || (t === "auto" && mqDark.matches);
 }
 
+/* ---- Questionário: janela de exemplos de respostas ---------------------- */
+(function () {
+  function openExamples(btn) {
+    const scope = btn.closest(".lang-pt, .lang-en") || document;
+    const tpl = scope.querySelector("template.tq-ex-tpl");
+    if (!tpl) return;
+
+    const lastFocus = document.activeElement;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const d = tpl.dataset;
+
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay service-overlay";
+
+    const box = document.createElement("div");
+    box.className = "modal-box service-box svc-modal";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", d.title || "");
+
+    const close = document.createElement("button");
+    close.className = "modal-close";
+    close.type = "button";
+    close.textContent = "✕";
+    close.setAttribute("aria-label", d.close || "Fechar");
+
+    const kicker = document.createElement("p");
+    kicker.className = "post-kicker";
+    kicker.textContent = d.kicker || "";
+
+    const h2 = document.createElement("h2");
+    h2.textContent = d.title || "";
+
+    const tag = document.createElement("p");
+    tag.className = "svc-tag";
+    tag.textContent = d.tag || "";
+
+    const content = document.createElement("div");
+    content.className = "svc-content";
+    content.appendChild(tpl.content.cloneNode(true));
+
+    const onKey = (e) => { if (e.key === "Escape") hide(); };
+    const done = () => {
+      overlay.remove();
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      lastFocus?.focus?.();
+    };
+    const hide = () => {
+      if (reduced) return done();
+      overlay.classList.add("closing");
+      setTimeout(done, 220);
+    };
+
+    overlay.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const f = box.querySelectorAll("button, a[href]");
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    close.addEventListener("click", hide);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) hide(); });
+    document.addEventListener("keydown", onKey);
+
+    box.append(close, kicker, h2, tag, content);
+    overlay.append(box);
+    document.body.append(overlay);
+    document.body.style.overflow = "hidden";
+    close.focus();
+  }
+
+  /* Delegado: funciona mesmo que o botão seja re-renderizado ou a página
+     seja carregada com o idioma já trocado. */
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tq-ex-btn");
+    if (btn) openExamples(btn);
+  });
+})();
+
+/* ---- Questionário: mostrar/esconder o exemplo de cada resposta ----------- */
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".tq-ex");
+  if (!btn) return;
+  const row = btn.closest(".tq-row");
+  const note = row ? row.nextElementSibling : btn.nextElementSibling;
+  if (!note || !note.classList.contains("tq-ex-note")) return;
+  const open = note.hidden;
+  note.hidden = !open;
+  btn.setAttribute("aria-expanded", String(open));
+});
+
+/* ---- Questionário: caixas de resposta que crescem com o texto ------------ */
+(function () {
+  function grow(ta) {
+    ta.style.height = "auto";
+    ta.style.height = Math.max(ta.scrollHeight + 2, 77) + "px";   /* ~3 linhas */
+  }
+  function growAll() {
+    document.querySelectorAll("textarea.tq").forEach(grow);
+  }
+  document.addEventListener("input", (e) => {
+    if (e.target.matches && e.target.matches("textarea.tq")) grow(e.target);
+  });
+  document.addEventListener("focusin", (e) => {
+    if (e.target.matches && e.target.matches("textarea.tq")) grow(e.target);
+  });
+  /* Ao trocar de idioma o bloco que estava oculto ganha altura ao aparecer */
+  document.addEventListener("click", (e) => {
+    if (e.target.closest && e.target.closest("#langBtn")) setTimeout(growAll, 60);
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", growAll);
+  else growAll();
+})();
+
 /* ---- Blogue -------------------------------------------------------------- */
 const POSTS = [
+  { key: "post9", date: "2026-12-28", url: "opsec-fundamentos.html" },
   { key: "post8", date: "2026-12-18", url: "autonomia-digital.html" },
   { key: "post7", date: "2026-12-05", url: "nada-a-esconder.html" },
   { key: "post6", date: "2026-11-10", url: "malabarismo-digital.html" },
@@ -150,6 +268,8 @@ const I18N = {
     post7Excerpt: "\u201CNão tenho nada a esconder\u201D não é um argumento - é uma renúncia. Os contrargumentos que uso quando alguém descarta a privacidade com estas cinco palavras.",
     post8Title: "Higiene digital: cinco ideias, um hábito",
     post8Excerpt: "Ética, segurança, privacidade, liberdade e autonomia não são cinco disciplinas - são camadas da mesma estrutura. E mantê-la tem nome: higiene digital.",
+    post9Title: "Fundamentos de OPSEC: o que revelas antes de agir",
+    post9Excerpt: "A segurança operacional não é uma ferramenta nem uma lista de definições - é o hábito de perguntar o que cada ação revela a quem observa. A disciplina por inteiro, explicada sem rodeios.",
     contactTitle: "Contacto",
     cmEmailTitle: "Email",
     cmEmailCta: "Contactar por email →",
@@ -190,6 +310,9 @@ const I18N = {
     toolNovaDesc: "Portáteis configuráveis na Holanda, com firmware Dasharo/coreboot, Qubes OS opcional e câmara/microfone removíveis.",
     playCta: "▶ Testa os teus conhecimentos",
     playHint: "20 perguntas sorteadas de cada vez.",
+    radarKicker: "Espectro da privacidade",
+    radarDesc: "Árvore interativa, gráfico e autoavaliação.",
+    radarCta: "▶ Descobre onde estás no espectro.",
     engagementNoteTitle: "Antes de avançarmos",
     engagementNoteBody: "A análise inicial dos seus requisitos tem um custo único de 80 €, pago antecipadamente, antes de qualquer prestação de serviço. Esta análise permite avaliar os seus riscos reais e definir o âmbito adequado. Após essa fase, o trabalho subsequente é dimensionado e proposto de acordo com o orçamento indicado e as necessidades identificadas - sem surpresas e com medidas proporcionais ao seu caso concreto.",
     moreLabel: "Detalhes →",
@@ -315,6 +438,8 @@ const I18N = {
     post7Excerpt: "\u201CI have nothing to hide\u201D isn't an argument - it's a surrender. The counter-arguments I use when someone dismisses privacy with those five words.",
     post8Title: "Digital hygiene: five ideas, one habit",
     post8Excerpt: "Ethics, security, privacy, freedom and autonomy aren't five separate disciplines - they're layers of the same structure. Maintaining it has a name: digital hygiene.",
+    post9Title: "OPSEC fundamentals: what you reveal before you act",
+    post9Excerpt: "Operational security isn't a tool or a checklist - it's the habit of asking what each action reveals to an observer. The whole discipline, explained plainly.",
     contactTitle: "Contact",
     cmEmailTitle: "Email",
     cmEmailCta: "Contact by email →",
@@ -355,6 +480,9 @@ const I18N = {
     toolNovaDesc: "Custom laptops built in the Netherlands - Dasharo/coreboot firmware, optional Qubes OS, removable camera and mic.",
     playCta: "▶ Test your knowledge",
     playHint: "20 questions, reshuffled every run.",
+    radarKicker: "The privacy spectrum",
+    radarDesc: "Interactive tree, chart and self-check.",
+    radarCta: "▶ Find where you sit on the spectrum.",
     engagementNoteTitle: "Before we proceed",
     engagementNoteBody: "The initial analysis of your requirements carries a one-off fee of €80, payable upfront and before any service engagement. This analysis assesses your actual risks and defines the appropriate scope. Following that phase, further work is scoped and proposed against your stated budget and identified needs - no surprises, with measures proportionate to your specific situation.",
     moreLabel: "Details →",
@@ -1315,4 +1443,1407 @@ window.addEventListener("load", centerSlider);
       setTimeout(() => { location.assign(fallback); }, 350);
     });
   });
+})();
+
+/* ================================================================
+   privacy_spectrum.html — conteúdo bilingue + árvore + gráfico +
+   autoavaliação. Carregado DEPOIS de app.js (usa currentLang,
+   documentElement.lang e os botões #langBtn / #themeBtn do site).
+   ================================================================ */
+
+(function () {
+
+  /* num / cor / valor do gráfico (valores ilustrativos) */
+  const LEVEL_META = [
+    { num: 1, color: "#e8674a", value: 3 },
+    { num: 2, color: "#e8974a", value: 12 },
+    { num: 3, color: "#d9b64a", value: 28 },
+    { num: 4, color: "#c9b94a", value: 42 },
+    { num: 5, color: "#6fb88f", value: 58 },
+    { num: 6, color: "#6f9fc0", value: 68 },
+    { num: 7, color: "#6f8ee0", value: 82 },
+    { num: 8, color: "#7b85ee", value: 60 },
+    { num: 9, color: "#8b7bff", value: 95 }
+  ];
+
+  /* ============================================================
+     TEXTOS
+     ============================================================ */
+  const TEXT = {
+
+    /* ------------------------- PT-PT ------------------------- */
+    "pt-PT": {
+      title: "O espectro da privacidade - ethics.click",
+
+      hero: {
+        kicker: "Explicador · Privacidade",
+        h1: "O espectro da privacidade",
+        lead: "A privacidade não está «ligada» nem «desligada». Entre estar sob os holofotes com o nome verdadeiro e o topo frágil chamado anonimato, há nove níveis distintos. Cada um tem os seus compromissos — e a sua própria forma de falhar.",
+        chips: ["9 níveis", "Árvore interativa com submenus", "Subpontos acionáveis", "Autoavaliação com 18 afirmações"]
+      },
+
+      tree: {
+        h2: "O espectro em árvore",
+        sub: "Clique num nível para o abrir. Cada nível tem ramos — o que é, o que os outros veem, onde ajuda, onde falha, o que fazer. Abra um ramo para ver os subpontos; clique em qualquer nó para o ler no painel abaixo. O número no nível mostra quantos ramos tem.",
+        openAll: "Abrir todos os ramos",
+        closeAll: "Fechar todos os ramos",
+        aria: "Árvore dos nove níveis de privacidade. À esquerda os níveis; abrir um nível revela os ramos, e abrir um ramo revela os subpontos.",
+        rootLabel: "Espectro da privacidade",
+        levelWord: "Nível",
+        branchWord: "Ramo",
+        branchesWord: "Ramos",
+        pointsWord: "subpontos",
+        expandHint: "primir para abrir",
+        collapseHint: "premir para fechar",
+        pointHint: "Abra um subponto para ver o detalhe",
+        branchHint: "Clique num ramo para abrir os subpontos."
+      },
+
+      chart: {
+        h2: "A distância real entre os níveis",
+        sub: "O salto entre «uso um pseudónimo» e «sou anónimo» é muito maior do que a maioria assume. A classificação abaixo é ilustrativa, escrita para esta página — não é uma medição.",
+        title: "Força ilustrativa de anonimato por nível",
+        desc: "Barras com uma classificação ilustrativa de 0 a 100: Autonomia 3, Onímia 12, Onímia parcial 28, Sinonímia 42, Pseudonímia 58, Polionímia 68, Criptonímia 82, Efémero 60, Anonimato 95.",
+        axis: "Força ilustrativa de anonimato (0–100)",
+        cap: "Leia-a como distância relativa, não como medição. O Efémero pontua mais baixo não por ser mais fraco, mas por ser de curta duração — troca durabilidade por separação, e é por isso que funciona como tática em qualquer nível, em vez de um degrau que se ultrapassa.",
+        labels: ["1 · Autonomia", "2 · Onímia", "3 · Onímia parcial", "4 · Sinonímia", "5 · Pseudonímia", "6 · Polionímia", "7 · Criptonímia", "8 · Efémero", "9 · Anonimato"]
+      },
+
+      table: {
+        h2: "Comparação rápida",
+        sub: "Os mesmos nove níveis numa forma que se lê de um olhar.",
+        cols: ["Nível", "O que os outros veem", "Durabilidade", "Onde é usado"],
+        rows: [
+          ["1 · Autonomia", "Nome real, cara e histórico", "Permanente", "Vida profissional pública"],
+          ["2 · Onímia", "Uma identidade reconhecível e verificável", "Longa", "Presença pública credível"],
+          ["3 · Onímia parcial", "Apenas um primeiro nome ou avatar", "Média", "Comunidades casuais, eventos"],
+          ["4 · Sinonímia", "Um papel — administrador, membro de equipa, um do grupo", "Dura enquanto o grupo", "Contas partilhadas, apoio ao cliente"],
+          ["5 · Pseudonímia", "Um pseudónimo pessoal estável", "Longa", "Fóruns, criadores, vendedores online"],
+          ["6 · Polionímia", "Nada consistente entre contextos", "Longa, por persona", "Atividade compartimentada"],
+          ["7 · Criptonímia", "Uma chave ou endereço", "Longa", "Redes criptográficas"],
+          ["8 · Efémero", "Um pseudónimo descartável", "Curta", "Tarefas pontuais, descartáveis"],
+          ["9 · Anonimato", "Nada ligável", "Só enquanto for impecável", "Denúncia, ativismo, investigação sob ameaça"]
+        ]
+      },
+
+      check: {
+        h2: "Onde está?",
+        intro: "Assinale tudo o que descreve como opera realmente — não como gostaria de operar. 18 afirmações em quatro áreas; cada uma tem um peso e o total corresponde a um nível do espectro. É uma autoavaliação aproximada, não uma medição.",
+        reset: "Reiniciar",
+        defaultName: "A sua posição aproximada",
+        defaultText: "Assinale o que se aplica acima para ver onde cai no espectro.",
+        nextLabel: "Próximo passo:",
+        groups: [
+          { title: "Identidade e nomes", items: [
+            { pts: 2, text: "Uso um pseudónimo em vez do meu nome legal na maioria das plataformas.", why: "Um nome escolhido é o primeiro passo fora dos holofotes." },
+            { pts: 1, text: "Nenhuma das minhas contas principais mostra publicamente a minha cara ou nome verdadeiro.", why: "Uma cara ou nome completo ancora uma conta a uma pessoa." },
+            { pts: 1, text: "Em comunidades casuais uso só um primeiro nome ou avatar.", why: "Sem apelido, empregador ou histórico associado." },
+            { pts: 1, text: "Em temas sensíveis publico apenas a partir de uma conta partilhada ou de grupo.", why: "É o grupo que absorve a visibilidade, não você." },
+            { pts: 2, text: "Tenho um pseudónimo com reputação própria, não ligado ao meu nome legal.", why: "Pseudonímia: continuidade sem exposição." }
+          ]},
+          { title: "Compartimentos", items: [
+            { pts: 2, text: "Mantenho contas separadas para diferentes partes da minha vida.", why: "Uma fuga numa área não deve chegar às outras." },
+            { pts: 2, text: "Essas contas usam endereços de email separados.", why: "Um endereço partilhado liga todas as contas que o usam." },
+            { pts: 2, text: "Nunca publico a mesma fotografia ou frase entre identidades.", why: "Um único detalhe repetido pode unir duas personas para sempre." },
+            { pts: 2, text: "Uso um perfil de browser ou dispositivo separado para identidades sensíveis.", why: "Cookies, sessões e impressão digital vivem no perfil, não no nome." }
+          ]},
+          { title: "Identidades efémeras e chaves", items: [
+            { pts: 1, text: "Uso contas que abandono ou apago ao fim de pouco tempo.", why: "Os descartáveis trocam durabilidade por separação." },
+            { pts: 1, text: "Uso um número ou email temporário para registos únicos.", why: "Um endereço reciclado liga os descartáveis entre si." },
+            { pts: 2, text: "Em algum lugar, a minha identidade é apenas uma chave ou endereço, não um nome.", why: "Criptonímia: verificado por uma assinatura, não por um nome." }
+          ]},
+          { title: "Hábitos e rede", items: [
+            { pts: 1, text: "Uso VPN ou Tor quando não quero a ligação rastreada.", why: "A camada de rede é uma das quatro que tem de estar de acordo." },
+            { pts: 1, text: "Vario horários e forma de escrever para as identidades não poderem ser associadas.", why: "O comportamento é a impressão digital, não o nome." },
+            { pts: 1, text: "Removo os metadados dos ficheiros antes de os publicar.", why: "EXIF e propriedades de documentos revelam local, dispositivo e autor." },
+            { pts: 1, text: "Verifico o que a minha ligação revela antes de confiar nela.", why: "Teste a ferramenta em vez de assumir que funciona." },
+            { pts: 1, text: "Sei qual é o adversário contra quem me protejo.", why: "Nem todos os níveis são precisos; é a ameaça que escolhe as ferramentas." },
+            { pts: 1, text: "Assumo que um único deslize pode revelar a minha identidade.", why: "O anonimato falha todo de uma vez, e normalmente por hábito." }
+          ]}
+        ]
+      },
+
+      zero: {
+        name: "Nível 1 · Autonomia",
+        text: "Nada do que acima está aplicável ainda — a sua identidade real faz todo o trabalho.",
+        next: "Comece com um hábito: escolha um pseudónimo para uma comunidade e mantenha o nome legal fora dela."
+      },
+
+      bands: [
+        { max: 1, name: "Nível 1 · Autonomia",
+          text: "A sua identidade real faz todo o trabalho. Pode ser uma escolha deliberada — mas saiba que a separação de contextos é quase nula.",
+          next: "Comece por decidir que partes da sua vida nunca devem partilhar uma identidade, e qual hábito único as separaria." },
+        { max: 3, name: "Nível 2 · Onímia",
+          text: "É reconhecível e responsável. O seu nome viaja consigo entre contextos, e tudo o que lhe está associado também.",
+          next: "Escolha uma plataforma e decida exatamente que detalhes o nome carrega lá; remova o resto." },
+        { max: 6, name: "Nível 3 · Onímia parcial",
+          text: "Dá o suficiente para ser conhecido — um primeiro nome ou avatar — mas não o suficiente para quem investigue. Serve para espaços casuais, é fraca onde é preciso confiança real.",
+          next: "Deixe de reutilizar o mesmo avatar e primeiro nome em todo o lado, ou passe a um pseudónimo dedicado antes de começar uma colaboração séria." },
+        { max: 9, name: "Nível 4 · Sinonímia",
+          text: "Esconde-se numa identidade de grupo: um papel ou conta partilhada, em vez de uma pessoa.",
+          next: "Combine com o grupo quem usa a conta e quando, e mantenha um registo interno — identidade partilhada significa exposição partilhada." },
+        { max: 13, name: "Nível 5 · Pseudonímia",
+          text: "Tem um pseudónimo persistente com reputação própria. Lembre-se: o comportamento e os metadados são o que normalmente liga um pseudónimo a uma pessoa.",
+          next: "Audite o pseudónimo à procura de fugas — o mesmo email, fotografia, estilo de escrita ou horários entre contas." },
+        { max: 17, name: "Nível 6 · Polionímia",
+          text: "Opera várias identidades separadas para que uma fuga não ligue às restantes. O ponto fraco é tudo o que é partilhado entre elas — hábitos, dispositivos, detalhes.",
+          next: "Encontre um elemento partilhado entre duas personas (perfil de browser, email, pagamento, dispositivo) e separe-o." },
+        { max: 21, name: "Nível 7 · Criptonímia",
+          text: "Identidade como chave ou endereço, verificada sem ser nomeada. O comportamento de rede e os pontos de conversão são as costuras que restam.",
+          next: "Verifique o que a sua ligação revela e como o valor ou os bens lhe chegam — é aí que uma chave encontra uma pessoa." },
+        { max: 25, name: "Nível 9 · Anonimato",
+          text: "Reivindica o topo do espetro. Só se mantém enquanto todas as camadas concordarem — um deslize ou a rede errada acaba com isso.",
+          next: "Escreva o seu adversário e o seu plano de falha: contra quem se protege e como abandona a identidade de forma limpa." }
+      ],
+
+      take: {
+        h2: "O essencial",
+        cards: [
+          { h: "É um espetro, não um interruptor", p: "«Privado» e «anónimo» são coisas diferentes, e a maior parte da vida acontece nos seis níveis entre eles." },
+          { h: "Escolha o nível para a tarefa", p: "Uma procura de emprego, um fórum de passatempo e um relatório que lhe pode custar o emprego não precisam da mesma identidade." },
+          { h: "O anonimato é frágil", p: "Todos os níveis abaixo dele se mantêm com hábitos. O anonimato falha com um único erro." },
+          { h: "Um pseudónimo não é anonimato", p: "Um apelido estável é pseudonímia ou criptonímia — continua a ser uma identidade que pode ser ligada a você." }
+        ]
+      },
+
+      note: {
+        heading: "Sobre os números.",
+        body: "As classificações de anonimato no gráfico e os pesos da autoavaliação são ilustrativos, escritos para esta página para mostrar distância relativa e não medição. Trate a árvore como um mapa para pensar, não como um certificado."
+      },
+
+      levels: [
+        { name: "Autonomia", tag: "os holofotes",
+          summary: "Exposição total: a identidade legal é a conta. Tudo o que publica é imputável a você de imediato, e a vida pública e a privada partilham um único registo pesquisável.",
+          branches: [
+            { label: "O que é", summary: "Uma identidade sem separação entre a pessoa e a conta.", points: [
+              ["Ideia central", "Publica, transaciona e comenta em nome próprio. Não há intervalo entre quem é e o que aparece online."],
+              ["Quem usa", "Profissionais com exposição pública, empresários, criadores — e quem simplesmente prefere não se esconder."]
+            ]},
+            { label: "O que os outros veem", summary: "O seu nome, a sua cara e histórico suficiente para construir um perfil.", points: [
+              ["Nome e cara", "Um nome verificável, muitas vezes uma fotografia, um empregador ou uma escola."],
+              ["Histórico", "Anos de publicações, etiquetas e menções que se acumulam numa cronologia."],
+              ["Grafo social", "Família, amigos e colegas ficam visíveis através de etiquetas, seguidores e comentários."]
+            ]},
+            { label: "Pontos fortes", summary: "A confiança é barata e as oportunidades encontram-no.", points: [
+              ["Confiança", "As pessoas podem verificar com quem tratam; negócios e apresentações andam mais depressa."],
+              ["Alcance", "Os motores de busca, empregadores e clientes encontram-no sem esforço."],
+              ["Continuidade", "Uma reputação compõe-se em todas as plataformas."]
+            ]},
+            { label: "Riscos", summary: "Tudo fica registado, e o registo segue-o.", points: [
+              ["Colapso de contexto", "Uma publicação para amigos é lida por empregadores, clientes ou estranhos."],
+              ["Registo permanente", "Publicações antigas, etiquetas e cópias em cache sobrevivem ao apagamento."],
+              ["Segmentação", "Os seus dados bastam para assédio, personificação ou engenharia social."]
+            ]},
+            { label: "Passos práticos", summary: "Mantenha os benefícios, limite o raio de dano.", points: [
+              ["Audite o passado", "Pesquise o seu nome e alcunhas antigas e limpe o que já não o representa."],
+              ["Publique com intenção", "Assuma que tudo o que publica pode ser captado, indexado e reenviado."],
+              ["Separe a conta", "Passe temas pessoais ou sensíveis para uma identidade separada antes de precisar."]
+            ]}
+          ]},
+
+        { name: "Onímia", tag: "identidade reconhecível",
+          summary: "Uma identidade reconhecível e verificável, com visibilidade moderada: o nome está associado, mas é você que escolhe quanto mais viaja com ele.",
+          branches: [
+            { label: "O que é", summary: "Uma presença com nome que as pessoas reconhecem e podem verificar.", points: [
+              ["Presença nominal", "Aparece com um nome — normalmente o verdadeiro — que os outros podem confirmar."],
+              ["Visibilidade moderada", "É localizável e responsável, mas não publica tudo sobre si."]
+            ]},
+            { label: "O que os outros veem", summary: "Um nome e aquilo que lhe decidiu associar.", points: [
+              ["Perfil", "Uma página pública com os dados que escolheu preencher."],
+              ["Dados verificáveis", "Empregador, escola ou ligações que confirmam que o nome é real."],
+              ["Um rasto solto", "Menções, comentários e etiquetas que não controla totalmente."]
+            ]},
+            { label: "Pontos fortes", summary: "Responsabilidade, credibilidade e uma linha direta consigo.", points: [
+              ["Responsabilidade", "As pessoas sabem com quem tratam."],
+              ["Credibilidade", "Um nome real por trás do trabalho ou das afirmações inspira confiança."],
+              ["Contactabilidade", "Oportunidades e perguntas chegam diretamente a você."]
+            ]},
+            { label: "Riscos", summary: "Um nome carrega todas as audiências ao mesmo tempo.", points: [
+              ["Audiências misturadas", "Trabalho, família e passatempos veem o mesmo nome."],
+              ["Pesquisabilidade", "O que já foi público fica a uma pesquisa de distância."],
+              ["Personificação", "Um nome reconhecível é mais fácil de copiar ou assediar."]
+            ]},
+            { label: "Passos práticos", summary: "Decida o que o nome carrega, depois aperte as margens.", points: [
+              ["Decida o que carrega", "Liste os dados que aceita ver públicos e deixe o resto fora do perfil."],
+              ["Aperte as definições", "Limite quem vê publicações, etiquetas e dados de contacto."],
+              ["Procure-se", "Pesquise o seu nome com regularidade para ver o que um estranho vê primeiro."]
+            ]}
+          ]},
+
+        { name: "Onímia parcial", tag: "à base do primeiro nome",
+          summary: "O suficiente para ser reconhecido no momento — um primeiro nome ou um avatar — mas não o suficiente para quem queira aprofundar.",
+          branches: [
+            { label: "O que é", summary: "Um sinal de chamada que as pessoas podem usar, sem dossiê por trás.", points: [
+              ["Só o primeiro nome", "Dá um nome; sem apelido, sem empregador, sem histórico."],
+              ["Avatar em vez de cara", "Uma imagem, alcunha ou apelido substitui a fotografia."],
+              ["Reconhecimento casual", "As pessoas podem chamá-lo pelo nome e reconhecê-lo quando o veem."]
+            ]},
+            { label: "O que os outros veem", summary: "Algo para o tratar, e pouco mais.", points: [
+              ["Um sinal de chamada", "Algo para o abordar e recordar."],
+              ["Pouco histórico", "Sem rasto de publicações ou registos associados."],
+              ["Um beco sem saída", "Os dados acabam onde a curiosidade teria de começar a escavar."]
+            ]},
+            { label: "Pontos fortes", summary: "Baixo atrito e separação suficiente para o dia a dia.", points: [
+              ["Baixo atrito", "Entra na conversa sem entregar a identidade."],
+              ["Protege o resto", "Separação suficiente para contacto casual e repetido."],
+              ["Fácil de manter", "Não exige configuração elaborada."]
+            ]},
+            { label: "Riscos", summary: "Aguenta na sala, não sob escrutínio.", points: [
+              ["Não resiste a escrutínio", "Perfis, fotografias e horários preenchem as peças em falta."],
+              ["Falha quando é preciso confiança", "Colaborações sérias ou contratos exigem mais dados."],
+              ["O uso repetido liga", "O mesmo primeiro nome e avatar em vários sítios constroem um perfil."]
+            ]},
+            { label: "Passos práticos", summary: "Mantenha-se leve, mas saiba quando mudar.", points: [
+              ["Use um avatar neutro", "Evite fotografias que apareçam noutro sítio com o seu nome."],
+              ["Mantenha o nome não pesquisável", "Um primeiro nome comum é mais difícil de rastrear do que um raro."],
+              ["Suba de nível quando ficar sério", "Passe a uma identidade de grupo ou a um pseudónimo dedicado antes que a confiança exija dados reais."]
+            ]}
+          ]},
+
+        { name: "Sinonímia", tag: "um nome para o grupo",
+          summary: "Identidade através de um grupo ou papel: é conhecido como administrador, membro de equipa ou uma das vozes por trás de uma conta partilhada.",
+          branches: [
+            { label: "O que é", summary: "A conta fala pelo grupo, não por uma pessoa.", points: [
+              ["Nome partilhado", "A conta representa o coletivo, não um indivíduo."],
+              ["Baseado num papel", "É reconhecido pela função — administrador, apoio, moderador."],
+              ["O coro, não um solista", "A sua contribuição dilui-se na voz do grupo."]
+            ]},
+            { label: "O que os outros veem", summary: "Um papel ou etiqueta partilhada, sem cara associada.", points: [
+              ["Um papel ou etiqueta de equipa", "Um crachá, um endereço partilhado, uma assinatura coletiva."],
+              ["Uma conta partilhada", "Uma caixa ou perfil com várias pessoas por trás."],
+              ["Nenhuma cara individual", "Nada que aponte a uma pessoa específica."]
+            ]},
+            { label: "Pontos fortes", summary: "O papel é público; as pessoas por trás não.", points: [
+              ["Responsabilidade sem exposição", "O papel é público; quem o exerce não."],
+              ["Confiança do grupo", "A reputação da equipa cobre cada membro."],
+              ["Transições limpas", "As pessoas entram e saem sem quebrar a identidade."]
+            ]},
+            { label: "Riscos", summary: "Identidade partilhada significa culpa e exposição partilhadas.", points: [
+              ["Responsabilidade difusa", "É mais difícil saber quem fez o quê."],
+              ["Comprometimento do grupo", "Um membro descuidado expõe a conta toda."],
+              ["Revelação obrigatória", "Uma conta partilhada pode ser obrigada a revelar os seus membros."]
+            ]},
+            { label: "Passos práticos", summary: "Gerir a identidade partilhada como uma chave partilhada.", points: [
+              ["Rode quem age", "Não seja sempre a mesma pessoa a falar pela conta."],
+              ["Registe ações", "Mantenha um registo interno de quem usou a conta e quando."],
+              ["Combine um plano de revelação", "Decida antecipadamente o que fazer se a conta for contestada."]
+            ]}
+          ]},
+
+        { name: "Pseudonímia", tag: "o seu próprio pseudónimo",
+          summary: "Um pseudónimo persistente com reputação própria: pode ser conhecido, merecer confiança e ser recordado, mantendo-se separado do nome legal.",
+          branches: [
+            { label: "O que é", summary: "Um nome escolhido que constrói o seu próprio histórico ao longo do tempo.", points: [
+              ["Um nome escolhido", "Um pseudónimo que escolhe, não o que está nos seus documentos."],
+              ["Reputação persistente", "Segue-o entre publicações e plataformas, e os outros aprendem a reconhecê-lo."],
+              ["Uma persona só sua", "O pseudónimo é exclusivamente seu, ao contrário de uma identidade de grupo."]
+            ]},
+            { label: "O que os outros veem", summary: "Um pseudónimo estável e a história que lhe associa.", points: [
+              ["O pseudónimo", "Um nome estável e reconhecível na sua comunidade."],
+              ["Um histórico de publicações", "Opiniões, estilo e interesses acumulados ao longo do tempo."],
+              ["Detalhes da persona", "Os pedaços de história que escolhe partilhar."]
+            ]},
+            { label: "Pontos fortes", summary: "Reputação sem o seu nome legal.", points: [
+              ["Continuidade sem exposição", "Pode construir confiança e histórico sem o nome legal."],
+              ["Posição na comunidade", "A reputação abre portas em fóruns e mercados."],
+              ["Uma fronteira limpa", "Trabalho e família ficam de fora por definição."]
+            ]},
+            { label: "Riscos", summary: "O que liga um pseudónimo de volta a uma pessoa:", points: [
+              ["Impressão comportamental", "Estilo de escrita, vocabulário, pontuação e as horas a que publica."],
+              ["Detalhes reutilizados", "Fotografias, nomes de animais, histórias da terra natal, descrições do trabalho."],
+              ["Rasto das contas", "O mesmo email, número de telefone ou método de pagamento."],
+              ["Metadados", "EXIF das fotografias, autores dos documentos, datas e horas."]
+            ]},
+            { label: "Passos práticos", summary: "Construa o pseudónimo de raiz e mantenha a parede intacta.", points: [
+              ["Comece limpo", "Um email dedicado, um pseudónimo único e um perfil construído do zero."],
+              ["Mantenha a persona consistente", "Voz, interesses e horário separados das suas contas do dia a dia."],
+              ["Limpe os metadados", "Remova EXIF e propriedades dos documentos antes de publicar."],
+              ["Nunca faça cross-post", "Uma fotografia ou frase partilhada pelas duas identidades pode uni-las para sempre."]
+            ]}
+          ]},
+
+        { name: "Polionímia", tag: "muitos nomes ao mesmo tempo",
+          summary: "Um portefólio de identidades, uma para cada parte da vida, para que expor uma não ligue às outras.",
+          branches: [
+            { label: "O que é", summary: "Compartimentação: identidades separadas, históricos separados.", points: [
+              ["Compartimentação", "Cada área da vida recebe a sua identidade e o seu histórico."],
+              ["Nomes por contexto", "Um pseudónimo diferente para trabalho, passatempos, ativismo, projetos paralelos."],
+              ["Contenção de danos", "Uma fuga num compartimento deve parar na parede."]
+            ]},
+            { label: "O que os outros veem", summary: "Fragmentos isolados, sem nada que os ligue.", points: [
+              ["Fragmentos isolados", "Cada persona parece uma pessoa diferente online."],
+              ["Nenhuma âncora única", "Nada que una os fragmentos entre si."]
+            ]},
+            { label: "Pontos fortes", summary: "Uma exposição não desfaz o resto.", points: [
+              ["Contenção", "Uma exposição não desfaz o resto."],
+              ["Flexibilidade", "Personas diferentes servem audiências diferentes."],
+              ["Privacidade por definição", "Partilha apenas a fatia que serve ao contexto."]
+            ]},
+            { label: "Riscos", summary: "Os compartimentos deixam escapar através de ferramentas e hábitos partilhados.", points: [
+              ["Contaminação cruzada", "Dispositivos, browsers e redes podem ligar compartimentos."],
+              ["Pistas de sobreposição", "Hábitos, horários e maneirismos de escrita partilhados."],
+              ["Fadiga operacional", "Mais identidades significam mais coisas a lembrar e a manter separadas."]
+            ]},
+            { label: "Passos práticos", summary: "Desenhe as paredes primeiro, depois viva dentro delas.", points: [
+              ["Mapeie os compartimentos", "Decida que partes da vida nunca devem tocar-se e escreva-o."],
+              ["Um contentor por persona", "Um perfil de browser, conta de utilizador ou máquina virtual separada."],
+              ["Emails e pagamentos separados", "Sem endereço, telefone ou cartão partilhados entre personas."],
+              ["Não faça cross-post", "Mantenha conteúdos, seguidores e conversas dentro do seu compartimento."]
+            ]}
+          ]},
+
+        { name: "Criptonímia", tag: "escondido numa estrutura segura",
+          summary: "A identidade como chave criptográfica ou endereço: a verificação vem de uma prova ou assinatura, não de um nome.",
+          branches: [
+            { label: "O que é", summary: "Quem tem a chave age como você.", points: [
+              ["Identidade baseada em chaves", "É representado por uma chave pública, um endereço ou uma carteira."],
+              ["Verificar sem nomear", "Uma assinatura prova o controlo; não revela quem é."],
+              ["A credencial é a identidade", "Quem tiver a chave age como você."]
+            ]},
+            { label: "O que os outros veem", summary: "Uma sequência de caracteres e um histórico assinado.", points: [
+              ["Um endereço ou chave pública", "Uma sequência, não uma pessoa."],
+              ["Histórico de transações ou mensagens", "Um registo público associado ao endereço."],
+              ["Assinaturas", "Prova de que a mesma chave autorizou cada ação."]
+            ]},
+            { label: "Pontos fortes", summary: "Participação sem nada de pessoal associado.", points: [
+              ["Nenhum nome a revelar", "Não é preciso nada pessoal para participar."],
+              ["Evidência à prova de alteração", "Um registo assinado é difícil de falsificar ou negar."],
+              ["Portátil", "A identidade viaja com a chave, não com uma conta."]
+            ]},
+            { label: "Riscos", summary: "A chave é privada; o contexto à sua volta pode não ser.", points: [
+              ["Metadados", "Horários, valores e contrapartes dizem muito."],
+              ["Entradas e saídas", "Converter em dinheiro ou bens cria uma ligação a uma identidade real."],
+              ["Perda e reutilização de chaves", "Perde a chave e a identidade desaparece; reutiliza o endereço e a atividade agrupa-se."],
+              ["Agrupamento comportamental", "Padrões repetidos permitem agrupar endereços."]
+            ]},
+            { label: "Passos práticos", summary: "Trate as chaves como descartáveis e as margens como risco.", points: [
+              ["Chaves novas por finalidade", "Não reutilize um endereço em atividades não relacionadas."],
+              ["Atenção à camada de rede", "A chave é tão privada como a ligação que a transmite."],
+              ["Planeie a conversão", "Decida cedo como o valor se torna utilizável sem o nomear."],
+              ["Guarde a chave", "Faça cópia offline; uma fuga acaba com a identidade."]
+            ]}
+          ]},
+
+        { name: "Efémero", tag: "aqui por uma coisa só",
+          summary: "Identidades descartáveis: criadas para uma tarefa, conversa ou sessão, e depois abandonadas. Trocam durabilidade por separação.",
+          branches: [
+            { label: "O que é", summary: "Fim único, curta duração e feito para ser largado.", points: [
+              ["Fim único", "A identidade existe para uma tarefa e mais nada."],
+              ["Curta duração", "Horas ou dias, não anos."],
+              ["Descartável", "Não carrega reputação e é feito para ser largado."]
+            ]},
+            { label: "Quando usar", summary: "Quando uma identidade persistente só acrescenta risco.", points: [
+              ["Registos únicos", "Serviços que pedem uma conta mas não precisam de o conhecer."],
+              ["Contacto temporário", "Um endereço ou número descartável para um negócio que termina."],
+              ["Mensagens sensíveis pontuais", "Um canal usado uma vez e depois descartado."]
+            ]},
+            { label: "Pontos fortes", summary: "Nada se acumula, e sair é gratuito.", points: [
+              ["Pouco a perfilhar", "Nenhum histórico se acumula."],
+              ["Fácil de descartar", "Sair não lhe custa nada."],
+              ["Baixo compromisso", "Nenhuma persona a manter."]
+            ]},
+            { label: "Riscos", summary: "O descartável continua a correr no seu telemóvel e na sua ligação.", points: [
+              ["Dispositivo e rede a ligar", "O descartável corre na mesma rede e no mesmo dispositivo."],
+              ["Barreiras de verificação", "Verificação por telefone, CAPTCHAs e pagamentos podem obrigar a dados reais."],
+              ["Falsa sensação de segurança", "Trata-se o «descartável» como garantia quando é apenas uma tática."]
+            ]},
+            { label: "Passos práticos", summary: "Descarte com limpeza e assuma que pode ser ligado.", points: [
+              ["Use um perfil dedicado", "Um perfil de browser ou dispositivo limpo, sem nada pessoal."],
+              ["Não reutilize números ou emails", "Um endereço reciclado liga os descartáveis entre si."],
+              ["Descarte de propósito", "Apague a conta e o seu conteúdo quando a tarefa terminar."],
+              ["Assuma que pode ser ligado", "Um descartável reduz a exposição; não a apaga."]
+            ]}
+          ]},
+
+        { name: "Anonimato", tag: "não ligável por desenho",
+          summary: "Não ligabilidade por desenho: nada liga a identidade a uma pessoa real, entre contextos e ao longo do tempo. Mantém-se, não se conquista uma vez.",
+          branches: [
+            { label: "O que é", summary: "Nenhuma ligação a uma pessoa — e isso tem de valer em todo o lado.", points: [
+              ["Nenhuma ligação a uma pessoa", "A identidade não pode ser ligada a um nome, cara ou endereço."],
+              ["Vale entre contextos", "Conhecer uma atividade não revela as outras."],
+              ["Mantém-se, não se compra", "É uma disciplina, não um produto que se instala uma vez."]
+            ]},
+            { label: "Requisitos", summary: "Quatro camadas que têm de estar de acordo.", points: [
+              ["Camada de rede", "O tráfego não pode revelar de onde se liga."],
+              ["Disciplina de dispositivo", "Um dispositivo pessoal pode desfazer qualquer proteção de rede."],
+              ["Comportamento consistente", "Estilo, horários e rotinas são o mais fácil de correlacionar."],
+              ["Separação financeira", "Pagamentos e entregas são onde a maioria das identidades encontra o mundo real."]
+            ]},
+            { label: "Pontos fortes", summary: "A atividade nunca se associa ao nome ou ao trabalho.", points: [
+              ["Sem consequências reputacionais", "A atividade não se associa ao seu nome ou trabalho."],
+              ["Protege a mensagem e o mensageiro", "Útil para denúncia, investigação e ativismo sob pressão."],
+              ["Difícil de visar", "Sem nome, não há alvo fácil para pressão ou retaliação."]
+            ]},
+            { label: "Fragilidade", summary: "Falha todo de uma vez, e normalmente por hábito.", points: [
+              ["Um deslize", "Um único login na rede errada, ou uma definição esquecida, pode desfazer anos de cuidado."],
+              ["Fugas de rotina", "Viagens, hábitos de compra e uso do telefone correlacionam-se com o tempo."],
+              ["Correlação entre sessões", "Duas sessões supostamente separadas que agem de forma parecida acabam unidas."]
+            ]},
+            { label: "Passos práticos", summary: "Modele o adversário, depois minimize.", points: [
+              ["Modele o seu adversário", "Saiba contra quem se protege antes de escolher ferramentas."],
+              ["Minimize e padronize", "Menos dispositivos, menos padrões, menos detalhes partilhados."],
+              ["Teste antes de confiar", "Verifique o que a ligação revela antes de confiar nela."],
+              ["Tenha um plano de recuperação", "Saiba como abandonar a identidade de forma limpa se for suspeita."]
+            ]}
+          ]}
+      ]
+    },
+
+    /* ------------------------- EN-US ------------------------- */
+    "en-US": {
+      title: "The privacy spectrum - ethics.click",
+
+      hero: {
+        kicker: "Explainer · Privacy",
+        h1: "The privacy spectrum",
+        lead: "Privacy isn't “on” or “off”. Between standing in the spotlight under your real name and the fragile top of the ladder called anonymity, there are nine distinct levels. Each one has its own trade-offs — and its own way of failing.",
+        chips: ["9 levels", "Interactive tree with sub-menus", "Actionable sub-points", "18-statement self-assessment"]
+      },
+
+      tree: {
+        h2: "The spectrum as a tree",
+        sub: "Click a level to open it. Each level has branches — what it is, what others see, where it helps, where it fails, what to do. Open a branch to see its sub-points; click any node to read it in the panel below. The number on the level shows how many branches it holds.",
+        openAll: "Open all branches",
+        closeAll: "Close all branches",
+        aria: "Tree of the nine privacy levels. Levels on the left; opening a level reveals branches, and opening a branch reveals sub-points.",
+        rootLabel: "SPECTRUM",
+        levelWord: "Level",
+        branchWord: "Branch",
+        branchesWord: "Branches",
+        pointsWord: "sub-points",
+        expandHint: "activate to expand",
+        collapseHint: "activate to collapse",
+        pointHint: "Click a sub-point for the detail",
+        branchHint: "Click a branch to open its sub-points."
+      },
+
+      chart: {
+        h2: "How far apart the levels really are",
+        sub: "The jump between “I use an alias” and “I am anonymous” is much bigger than most people assume. The rating below is illustrative, written for this page — not a measurement.",
+        title: "Illustrative anonymity strength by level",
+        desc: "Bars with an illustrative 0 to 100 anonymity rating: Autonomy 3, Onymity 12, Partial onymity 28, Synonymity 42, Pseudonymity 58, Polyonymy 68, Cryptonymity 82, Ephemeral 60, Anonymity 95.",
+        axis: "Illustrative anonymity strength (0–100)",
+        cap: "Read it as relative distance, not measurement. Ephemeral scores lower not because it is weaker but because it is short-lived — it swaps durability for separation, which is why it works as a tactic at any level rather than a rung you climb past.",
+        labels: ["1 · Autonomy", "2 · Onymity", "3 · Partial onymity", "4 · Synonymity", "5 · Pseudonymity", "6 · Polyonymy", "7 · Cryptonymity", "8 · Ephemeral", "9 · Anonymity"]
+      },
+
+      table: {
+        h2: "Quick comparison",
+        sub: "The same nine levels in a scannable form.",
+        cols: ["Level", "What others see", "Durability", "Where it's used"],
+        rows: [
+          ["1 · Autonomy", "Real name, face and history", "Permanent", "Public professional life"],
+          ["2 · Onymity", "A recognisable, verifiable identity", "Long", "Credible public presence"],
+          ["3 · Partial onymity", "A first name or avatar only", "Medium", "Casual communities, events"],
+          ["4 · Synonymity", "A role — admin, team member, one of the group", "As long as the group", "Shared accounts, support desks"],
+          ["5 · Pseudonymity", "A stable personal alias", "Long", "Forums, creators, online sellers"],
+          ["6 · Polyonymy", "Nothing consistent across contexts", "Long, per persona", "Compartmentalised activity"],
+          ["7 · Cryptonymity", "A key or address", "Long", "Cryptographic networks"],
+          ["8 · Ephemeral", "A throwaway handle", "Short", "One-off tasks, burners"],
+          ["9 · Anonymity", "Nothing linkable", "Only while flawless", "Whistleblowing, activism, research under threat"]
+        ]
+      },
+
+      check: {
+        h2: "Where do you sit?",
+        intro: "Tick everything that describes how you actually operate — not how you'd like to. 18 statements across four areas; each carries a weight and your total maps to a level on the spectrum. This is a rough self-assessment, not a measurement.",
+        reset: "Reset",
+        defaultName: "Your rough position",
+        defaultText: "Tick what applies above to see where you land on the spectrum.",
+        nextLabel: "Next step:",
+        groups: [
+          { title: "Identity & naming", items: [
+            { pts: 2, text: "I use a handle rather than my legal name on most platforms.", why: "A chosen name is the first step off the spotlight." },
+            { pts: 1, text: "None of my main accounts publicly show my face or real name.", why: "A face or full name anchors an account to a person." },
+            { pts: 1, text: "In casual communities I go by a first name or avatar only.", why: "No surname, employer or history attached." },
+            { pts: 1, text: "For sensitive topics I post only from a shared or group account.", why: "The group absorbs the visibility instead of you." },
+            { pts: 2, text: "I have an alias with its own reputation that isn't linked to my legal name.", why: "Pseudonymity: continuity without exposure." }
+          ]},
+          { title: "Compartments", items: [
+            { pts: 2, text: "I keep separate accounts for different parts of my life.", why: "A leak in one area should not reach the others." },
+            { pts: 2, text: "Those accounts use separate email addresses.", why: "One shared address links every account that uses it." },
+            { pts: 2, text: "I never cross-post the same photo or phrase between identities.", why: "A single repeated detail can join two personas permanently." },
+            { pts: 2, text: "I use a separate browser profile or device for sensitive identities.", why: "Cookies, sessions and fingerprints live in the profile, not the name." }
+          ]},
+          { title: "Ephemeral identities & keys", items: [
+            { pts: 1, text: "I use accounts I abandon or delete after a short time.", why: "Burners trade durability for separation." },
+            { pts: 1, text: "I use a burner number or email for one-off sign-ups.", why: "A recycled address links the burners to each other." },
+            { pts: 2, text: "Somewhere, my identity is just a key or address, not a name.", why: "Cryptonymity: verified by a signature, not a name." }
+          ]},
+          { title: "Habits & network", items: [
+            { pts: 1, text: "I use a VPN or Tor when I don't want my connection traced.", why: "The network layer is one of the four that must agree." },
+            { pts: 1, text: "I vary my posting times or writing style so identities can't be matched.", why: "Behaviour is the fingerprint, not the name." },
+            { pts: 1, text: "I strip metadata from files before uploading.", why: "EXIF and document properties leak location, device and author." },
+            { pts: 1, text: "I check what my connection reveals before trusting it.", why: "Test the tool instead of assuming it works." },
+            { pts: 1, text: "I know which adversary I'm protecting against.", why: "Not every level is needed; the threat decides the tools." },
+            { pts: 1, text: "I assume one slip-up could deanonymise me.", why: "Anonymity fails all at once, and usually by habit." }
+          ]}
+        ]
+      },
+
+      zero: {
+        name: "Level 1 · Autonomy",
+        text: "Nothing above applies yet — your real identity is doing all the work.",
+        next: "Start with one habit: choose a handle for one community and keep your legal name off it."
+      },
+
+      bands: [
+        { max: 1, name: "Level 1 · Autonomy",
+          text: "Your real identity is doing all the work. That can be a deliberate choice — just know that context separation is near zero.",
+          next: "Start by deciding which parts of your life should never share one identity, and which single habit would separate them." },
+        { max: 3, name: "Level 2 · Onymity",
+          text: "You are recognisable and accountable. Your name travels with you across contexts, and so does everything attached to it.",
+          next: "Pick one platform and decide exactly which details the name carries there; remove the rest." },
+        { max: 6, name: "Level 3 · Partial onymity",
+          text: "You give enough to be known — a first name or avatar — but not enough for anyone who digs deeper. Fine for casual spaces, weak where real trust is needed.",
+          next: "Stop reusing the same avatar and first name everywhere, or move to a dedicated alias before a serious collaboration starts." },
+        { max: 9, name: "Level 4 · Synonymity",
+          text: "You hide inside a group identity: a role or shared account rather than a person.",
+          next: "Agree with the group who uses the account and when, and keep an internal record — shared identity means shared exposure." },
+        { max: 13, name: "Level 5 · Pseudonymity",
+          text: "You have a persistent alias with its own reputation. Remember: behaviour and metadata are what usually link an alias back to a person.",
+          next: "Audit the alias for leaks — the same email, photo, writing style or posting hours across accounts." },
+        { max: 17, name: "Level 6 · Polyonymy",
+          text: "You run several separate identities so one leak does not connect to the rest. The weak point is anything shared between them — habits, devices, details.",
+          next: "Find one shared element between two personas (browser profile, email, payment, device) and split it." },
+        { max: 21, name: "Level 7 · Cryptonymity",
+          text: "Identity as a key or address, verified without being named. Network behaviour and cash-out points are the remaining seams.",
+          next: "Check what your connection reveals and how value or goods reach you — those are where a key meets a person." },
+        { max: 25, name: "Level 9 · Anonymity",
+          text: "You claim the top of the spectrum. It holds only while every layer agrees — one slip-up or the wrong network ends it.",
+          next: "Write down your adversary and your failure plan: who you are protecting against, and how you abandon the identity cleanly." }
+      ],
+
+      take: {
+        h2: "What to take away",
+        cards: [
+          { h: "It's a spectrum, not a switch", p: "“Private” and “anonymous” are different things, and most of life happens in the six levels between them." },
+          { h: "Pick the level for the job", p: "A job search, a hobby forum and a report that could cost you your job do not need the same identity." },
+          { h: "Anonymity is fragile", p: "Every level below it can be maintained with habits. Anonymity fails on a single mistake." },
+          { h: "An alias is not anonymity", p: "A stable nickname is pseudonymity or cryptonymity — still an identity that can be linked back to you." }
+        ]
+      },
+
+      note: {
+        heading: "About the numbers.",
+        body: "The anonymity ratings in the chart and the self-assessment weights are illustrative, written for this page to show relative distance rather than measurement. Treat the tree as a map for thinking, not a certificate."
+      },
+
+      levels: [
+        { name: "Autonomy", tag: "the spotlight",
+          summary: "Full exposure: your legal identity is the account. Everything you publish is attributable to you immediately, and your public and private lives share one searchable record.",
+          branches: [
+            { label: "What it is", summary: "One identity with no separation between the person and the account.", points: [
+              ["Core idea", "You post, transact and comment under your own name. There is no gap between who you are and what appears online."],
+              ["Who uses it", "Public-facing professionals, business owners, creators, and anyone who simply prefers not to hide."]
+            ]},
+            { label: "What others see", summary: "Your name, your face and enough history to build a profile.", points: [
+              ["Name and face", "A verifiable name, often a photo, an employer or a school."],
+              ["History", "Years of posts, tags and mentions that accumulate into a timeline."],
+              ["Social graph", "Family, friends and colleagues become visible through tags, follows and comments."]
+            ]},
+            { label: "Strengths", summary: "Trust is cheap and opportunities find you.", points: [
+              ["Trust", "People can check who they are dealing with, so deals and introductions move faster."],
+              ["Reach", "Search engines, employers and clients can find you without effort."],
+              ["Continuity", "One reputation compounds across every platform."]
+            ]},
+            { label: "Risks", summary: "Everything is on the record, and the record follows you.", points: [
+              ["Context collapse", "A post meant for friends is read by employers, clients or strangers."],
+              ["Permanent record", "Old posts, tags and cached copies survive deletion."],
+              ["Targeting", "Your details are enough for harassment, impersonation or social engineering."]
+            ]},
+            { label: "Practical moves", summary: "Keep the benefits, limit the blast radius.", points: [
+              ["Audit the past", "Search your name and old handles, and clean up what no longer represents you."],
+              ["Publish deliberately", "Assume anything posted can be screenshotted, indexed and forwarded."],
+              ["Split the account", "Move personal or sensitive topics to a separate identity before you need to."]
+            ]}
+          ]},
+
+        { name: "Onymity", tag: "recognisable identity",
+          summary: "A recognisable, verifiable identity at moderate visibility: your name is attached, but you choose how much else travels with it.",
+          branches: [
+            { label: "What it is", summary: "A named presence that people can recognise and check.", points: [
+              ["Named presence", "You appear under a name — usually your real one — that others can verify."],
+              ["Moderate visibility", "You are findable and accountable, but you are not publishing everything about yourself."]
+            ]},
+            { label: "What others see", summary: "A name plus whatever you have attached to it.", points: [
+              ["Profile", "A public page with the details you chose to fill in."],
+              ["Verifiable claims", "Employer, school or links that confirm the name is real."],
+              ["A loose trail", "Mentions, comments and tags you do not fully control."]
+            ]},
+            { label: "Strengths", summary: "Accountability, credibility and a direct line to you.", points: [
+              ["Accountability", "People know who they are dealing with."],
+              ["Credibility", "A real name behind work or claims is easier to trust."],
+              ["Contactability", "Opportunities and queries can reach you directly."]
+            ]},
+                        { label: "Risks", summary: "One name carries every audience at once.", points: [
+              ["Merging contexts", "Work, family and hobby audiences see the same name."],
+              ["Searchability", "Anything once public stays a query away."],
+              ["Impersonation", "A recognisable name is easier to copy or harass."]
+            ]},
+            { label: "Practical moves", summary: "Decide what the name carries, then tighten the edges.", points: [
+              ["Decide what it carries", "List the details you are comfortable being public, and keep the rest off the profile."],
+              ["Tighten platform settings", "Limit who can see posts, tags and contact details."],
+              ["Check yourself", "Search your name regularly to see what a stranger sees first."]
+            ]}
+          ]},
+
+        { name: "Partial onymity", tag: "first-name basis",
+          summary: "Enough to be recognised in the moment — a first name or an avatar — but not enough for anyone who digs deeper.",
+          branches: [
+            { label: "What it is", summary: "A call sign that people can use, with no file behind it.", points: [
+              ["First name only", "You give one name; no surname, no employer, no history."],
+              ["Avatar instead of a face", "An image, handle or nickname stands in for a photo."],
+              ["Casual recognition", "People can call you by name and recognise you when they see you."]
+            ]},
+            { label: "What others see", summary: "Something to address you by, and little else.", points: [
+              ["A call sign", "Something to address you by and remember you with."],
+              ["Little history", "No trail of posts or records attached to it."],
+              ["A dead end", "The details stop where curiosity would need to start digging."]
+            ]},
+            { label: "Strengths", summary: "Low friction and enough separation for everyday settings.", points: [
+              ["Low friction", "You can join in without handing over your identity."],
+              ["Protects most of your space", "Enough separation for casual, repeated contact."],
+              ["Easy to maintain", "No elaborate setup needed."]
+            ]},
+            { label: "Risks", summary: "It holds in the room, not under scrutiny.", points: [
+              ["Does not survive scrutiny", "Profiles, photos and timing can fill in the missing pieces."],
+              ["Fails when trust is needed", "Serious collaborations or contracts usually demand more information."],
+              ["Repeated use links", "Using the same first name and avatar across places builds a profile."]
+            ]},
+            { label: "Practical moves", summary: "Stay light, but know when to switch.", points: [
+              ["Use a neutral avatar", "Avoid photos that appear elsewhere under your name."],
+              ["Keep the name ungooglable", "A common first name is harder to trace than a rare one."],
+              ["Move up when it gets serious", "Switch to a group identity or a dedicated alias before trust demands real details."]
+            ]}
+          ]},
+
+        { name: "Synonymity", tag: "one name for the group",
+          summary: "Identity through a group or role: you are known as an admin, a team member or one of the voices behind a shared account.",
+          branches: [
+            { label: "What it is", summary: "The account speaks for the group, not for a person.", points: [
+              ["Shared name", "The account speaks for the group, not for a person."],
+              ["Role-based", "You are recognised by function — admin, support, moderator."],
+              ["The choir, not a soloist", "Your contribution blends into the group's voice."]
+            ]},
+            { label: "What others see", summary: "A role or a shared label with no face attached.", points: [
+              ["A role or team label", "A badge, a shared handle, a team byline."],
+              ["A shared account", "One inbox or profile with several people behind it."],
+              ["No individual face", "Nothing that points at a specific person."]
+            ]},
+            { label: "Strengths", summary: "The role is public; the people behind it are not.", points: [
+              ["Accountability without exposure", "The role is public; the people behind it are not."],
+              ["Group trust", "The team's reputation covers each member."],
+              ["Clean handovers", "People can step in and out without breaking the identity."]
+            ]},
+            { label: "Risks", summary: "Shared identity means shared blame and shared exposure.", points: [
+              ["Blurred accountability", "It is harder to tell who did what."],
+              ["Group compromise", "One careless member exposes the whole account."],
+              ["Compelled disclosure", "A shared account can be asked to reveal its members."]
+            ]},
+            { label: "Practical moves", summary: "Run the shared identity like a shared key.", points: [
+              ["Rotate who acts", "Not the same person every time the account speaks."],
+              ["Log actions", "Keep an internal record of who used the account and when."],
+              ["Agree a disclosure plan", "Decide in advance what happens if the account is challenged."]
+            ]}
+          ]},
+
+        { name: "Pseudonymity", tag: "your own alias",
+          summary: "A persistent alias with its own reputation: you can be known, trusted and remembered while staying separate from your legal name.",
+          branches: [
+            { label: "What it is", summary: "A chosen name that builds its own history over time.", points: [
+              ["A chosen name", "A handle you pick, not the one on your documents."],
+              ["Persistent reputation", "It follows you across posts and platforms, and others learn to recognise it."],
+              ["One persona, separate from you", "The alias is yours alone, unlike a group identity."]
+            ]},
+            { label: "What others see", summary: "A stable handle and the story you attach to it.", points: [
+              ["The handle", "A name that is stable and recognisable in its community."],
+              ["A posting history", "Opinions, style and interests built up over time."],
+              ["Persona details", "The bits of story you choose to share."]
+            ]},
+            { label: "Strengths", summary: "Reputation without your legal name.", points: [
+              ["Continuity without exposure", "You can build trust and history without your legal name."],
+              ["Community standing", "Reputation opens doors in forums and marketplaces."],
+              ["A clean boundary", "Work and family stay out of it by default."]
+            ]},
+            { label: "Risks", summary: "What links an alias back to a person:", points: [
+              ["Behavioural fingerprint", "Writing style, vocabulary, punctuation and the hours you post."],
+              ["Reused details", "Photos, pet names, hometown stories, job descriptions."],
+              ["Account trail", "The same email address, phone number or payment method."],
+              ["Metadata", "Photo EXIF data, document authors, timestamps."]
+            ]},
+            { label: "Practical moves", summary: "Build the alias from scratch and keep the wall intact.", points: [
+              ["Start clean", "A dedicated email alias, a unique handle, and a profile built from nothing."],
+              ["Keep the persona consistent", "Separate voice, interests and schedule from your everyday accounts."],
+              ["Strip metadata", "Remove EXIF and document properties before uploading anything."],
+              ["Never cross-post", "One photo or phrase shared from both identities can join them permanently."]
+            ]}
+          ]},
+
+        { name: "Polyonymy", tag: "many names at once",
+          summary: "A portfolio of identities, one for each part of your life, so that exposing one does not connect to the others.",
+          branches: [
+            { label: "What it is", summary: "Compartmentalisation: separate identities, separate histories.", points: [
+              ["Compartmentalisation", "Each area of life gets its own identity and its own history."],
+              ["Per-context names", "A different handle for work, hobbies, activism, side projects."],
+              ["Damage containment", "A leak in one compartment should stop at the wall."]
+            ]},
+            { label: "What others see", summary: "Isolated fragments with nothing tying them together.", points: [
+              ["Isolated fragments", "Each persona looks like a separate person online."],
+              ["No single anchor", "Nothing that ties the fragments together."]
+            ]},
+            { label: "Strengths", summary: "One exposure does not unravel the rest.", points: [
+              ["Containment", "One exposure does not unravel the rest."],
+              ["Flexibility", "Different personas can serve different audiences."],
+              ["Privacy by default", "You share only the slice that fits the context."]
+            ]},
+            { label: "Risks", summary: "Compartments leak through shared tools and habits.", points: [
+              ["Cross-contamination", "Devices, browsers and networks can bridge compartments."],
+              ["Overlap clues", "Shared habits, timings, writing quirks or reused details."],
+              ["Operational fatigue", "More identities mean more to remember and keep apart."]
+            ]},
+            { label: "Practical moves", summary: "Design the walls first, then live inside them.", points: [
+              ["Map the compartments", "Decide which parts of life must never touch, and write it down."],
+              ["One container per persona", "A separate browser profile, user account or virtual machine."],
+              ["Separate emails and payments", "No shared address, phone number or card between personas."],
+              ["Do not cross-post", "Keep content, follows and conversations inside their compartment."]
+            ]}
+          ]},
+
+        { name: "Cryptonymity", tag: "hidden in a secure framework",
+          summary: "Identity as a cryptographic key or address: verification comes from a proof or a signature, not from a name.",
+          branches: [
+            { label: "What it is", summary: "Whoever holds the key acts as you.", points: [
+              ["Key-based identity", "You are represented by a public key, an address or a wallet."],
+              ["Verify without naming", "A signature proves control; it does not reveal who you are."],
+              ["The credential is the identity", "Whoever holds the key acts as you."]
+            ]},
+            { label: "What others see", summary: "A string of characters and a signed history.", points: [
+              ["An address or public key", "A string, not a person."],
+              ["Transaction or message history", "A public record associated with the address."],
+              ["Signatures", "Proof that the same key authorised each action."]
+            ]},
+            { label: "Strengths", summary: "Participation with nothing personal attached.", points: [
+              ["No name to reveal", "Nothing personal is needed to take part."],
+              ["Tamper evidence", "A signed record is hard to forge or deny."],
+              ["Portable", "The identity moves with the key, not with an account."]
+            ]},
+            { label: "Risks", summary: "The key is private; the context around it may not be.", points: [
+              ["Metadata", "Timing, amounts and counterparties can say a lot."],
+              ["On- and off-ramps", "Converting to ordinary money or goods creates a link to a real identity."],
+              ["Key loss and reuse", "Lose the key and the identity is gone; reuse the address and activity clusters."],
+              ["Behavioural clustering", "Repeated patterns let observers group addresses together."]
+            ]},
+            { label: "Practical moves", summary: "Treat keys as disposable and the edges as the risk.", points: [
+              ["Fresh keys per purpose", "Do not reuse one address across unrelated activity."],
+              ["Mind the network layer", "The key is only as private as the connection that broadcasts it."],
+              ["Plan the cash-out", "Decide early how value becomes usable without naming you."],
+              ["Guard the key", "Back it up offline; one leak ends the identity."]
+            ]}
+          ]},
+
+        { name: "Ephemeral", tag: "here for one thing only",
+          summary: "Burner identities: created for one task, conversation or session, then abandoned. They trade durability for separation.",
+          branches: [
+            { label: "What it is", summary: "Single-purpose, short-lived and meant to be dropped.", points: [
+              ["Single-purpose", "The identity exists for one job and nothing else."],
+              ["Short-lived", "Hours or days, not years."],
+              ["Disposable", "It carries no reputation and is meant to be dropped."]
+            ]},
+            { label: "When to use", summary: "Where a persistent identity would only add risk.", points: [
+              ["One-off sign-ups", "Services that ask for an account but do not need to know you."],
+              ["Temporary contact", "A throwaway address or number for a transaction that ends."],
+              ["Sensitive one-time messages", "A channel used once and then discarded."]
+            ]},
+            { label: "Strengths", summary: "Nothing builds up, and walking away is free.", points: [
+              ["Little to profile", "No history builds up."],
+              ["Easy to discard", "Walking away costs you nothing."],
+              ["Low commitment", "No persona to maintain."]
+            ]},
+            { label: "Risks", summary: "The throwaway still runs on your phone and your connection.", points: [
+              ["Device and network linking", "The throwaway still runs on your phone or home connection."],
+              ["Verification hurdles", "Phone checks, CAPTCHAs and payment checks can force real details."],
+              ["False sense of safety", "People treat “burner” as a guarantee when it is only a tactic."]
+            ]},
+            { label: "Practical moves", summary: "Dispose cleanly, and assume it can be linked.", points: [
+              ["Use a dedicated profile", "A clean browser profile or device with nothing personal on it."],
+              ["Do not reuse numbers or emails", "A recycled address links the burners to each other."],
+              ["Dispose deliberately", "Delete the account and its contents when the task is done."],
+              ["Assume it can be linked", "A burner reduces exposure; it does not erase it."]
+            ]}
+          ]},
+
+        { name: "Anonymity", tag: "unlinkable by design",
+          summary: "Unlinkability by design: nothing ties the identity to a real person, across contexts and over time. It is maintained, not achieved once.",
+          branches: [
+            { label: "What it is", summary: "No link to a person, and that has to hold everywhere.", points: [
+              ["No link to a person", "The identity cannot be tied to a name, face or address."],
+              ["Holds across contexts", "Knowing one activity does not reveal the others."],
+              ["Maintained, not bought", "It is a discipline, not a product you install once."]
+            ]},
+            { label: "Requirements", summary: "Four layers that all have to agree.", points: [
+              ["Network layer", "Traffic must not reveal where you connect from."],
+              ["Device discipline", "One personal device can undo any network protection."],
+              ["Consistent behaviour", "Style, timing and routines are the easiest things to correlate."],
+              ["Financial separation", "Payments and deliveries are where most identities meet the real world."]
+            ]},
+            { label: "Strengths", summary: "The activity never attaches to your name or job.", points: [
+              ["No reputational fallout", "The activity does not attach to your name or job."],
+              ["Protects the message and the messenger", "Useful for reporting, research and activism under pressure."],
+              ["Hard to target", "No name means no easy subject for pressure or retaliation."]
+            ]},
+            { label: "Fragility", summary: "It fails all at once, and usually by habit.", points: [
+              ["One slip", "A single login on the wrong network, or one forgotten setting, can undo years of care."],
+              ["Routine leaks", "Travel, shopping habits and phone usage correlate over time."],
+              ["Correlation across sessions", "Two supposedly separate sessions that act alike get joined."]
+            ]},
+            { label: "Practical moves", summary: "Model the adversary, then minimise.", points: [
+              ["Model your adversary", "Know who you are protecting against before choosing tools."],
+              ["Minimise and standardise", "Use fewer devices, fewer patterns, fewer shared details."],
+              ["Test before you trust", "Verify what the connection actually reveals before relying on it."],
+              ["Have a recovery plan", "Know how to abandon the identity cleanly if it is suspected."]
+            ]}
+          ]}
+      ]
+    }
+  };
+
+  /* ============================================================
+     RENDERER
+     ============================================================ */
+  const NS = "http://www.w3.org/2000/svg";
+  const X  = [58, 200, 430, 660];
+  const R  = { root: 9, level: 11, branch: 8, leaf: 4.5 };
+
+  let T, svg, detailEl, rootNode, levels, sel, H = 140, cursorY = 40;
+
+  function getLang() {
+    const l = (document.documentElement.lang || "pt-PT").toLowerCase();
+    return l.indexOf("en") === 0 ? "en-US" : "pt-PT";
+  }
+
+  function el(name, attrs) {
+    const e = document.createElementNS(NS, name);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  function link(x1, y1, x2, y2, color, op) {
+    const mx = (x1 + x2) / 2;
+    return el("path", {
+      d: `M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`,
+      fill: "none", stroke: color, "stroke-width": 1.4,
+      "stroke-opacity": op, "stroke-linecap": "round"
+    });
+  }
+
+  /* ---------- tree model ---------- */
+  function buildTree() {
+    levels = T.levels.map(function (lv, i) {
+      const meta = LEVEL_META[i];
+      const node = {
+        num: meta.num, color: meta.color, name: lv.name, tag: lv.tag,
+        summary: lv.summary, _open: false, branches: []
+      };
+      node.branches = lv.branches.map(function (b) {
+        const bn = { label: b.label, summary: b.summary, _open: false, points: [], _level: node };
+        bn.points = b.points.map(function (p) { return { label: p[0], body: p[1], _branch: bn }; });
+        return bn;
+      });
+      return node;
+    });
+    rootNode = { label: T.tree.rootLabel, children: levels };
+  }
+
+  function kidsOf(n) {
+    if (n === rootNode) return n.children;
+    if (n.branches) return n._open ? n.branches : [];
+    return n._open ? n.points : [];
+  }
+
+  function layout() {
+    cursorY = 40;
+    (function place(n, depth) {
+      n._depth = depth;
+      n._x = X[depth];
+      const kids = kidsOf(n);
+      if (kids.length === 0) {
+        if (depth === 3) { n._y = cursorY; cursorY += 30; }
+        else if (depth === 2) { n._y = cursorY + 10; cursorY += 46; }
+        else { n._y = cursorY + 40; cursorY += 82; }
+        return;
+      }
+      kids.forEach(function (k) { place(k, depth + 1); });
+      n._y = (kids[0]._y + kids[kids.length - 1]._y) / 2;
+    })(rootNode, 0);
+    H = Math.max(cursorY + 20, 140);
+  }
+
+  function clickable(g, fn, label) {
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    if (label) g.setAttribute("aria-label", label);
+    g.addEventListener("click", fn);
+    g.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); }
+    });
+  }
+
+  /* ---------- tree render ---------- */
+  function renderTree() {
+    layout();
+    svg.setAttribute("viewBox", "0 0 1000 " + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    /* links first, so nodes sit on top */
+    levels.forEach(function (lv) {
+      svg.appendChild(link(rootNode._x + R.root + 4, rootNode._y, lv._x - R.level - 12, lv._y, lv.color, 0.3));
+      if (!lv._open) return;
+      lv.branches.forEach(function (b) {
+        svg.appendChild(link(lv._x + 34, lv._y, b._x - 16, b._y, lv.color, 0.45));
+        if (!b._open) return;
+        b.points.forEach(function (p) {
+          svg.appendChild(link(b._x + 14, b._y, p._x - 10, p._y, lv.color, 0.5));
+        });
+      });
+    });
+
+    /* root */
+    const rg = el("g");
+    rg.appendChild(el("circle", { class: "ps-root-disc", cx: rootNode._x, cy: rootNode._y, r: R.root }));
+
+    /* etiqueta em duas linhas, centrada e dentro do viewBox */
+    const words = String(rootNode.label).trim().split(/\s+/);
+    const lines = words.length > 2
+      ? [words.slice(0, Math.ceil(words.length / 2)).join(" "),
+         words.slice(Math.ceil(words.length / 2)).join(" ")]
+      : words;
+
+    const rt = el("text", {
+      class: "ps-root-text", x: rootNode._x, "text-anchor": "middle"
+    });
+    lines.forEach(function (ln, i) {
+      const ts = el("tspan", {
+        x: rootNode._x,
+        y: rootNode._y - 22 - (lines.length - 1 - i) * 13
+      });
+      ts.textContent = ln;
+      rt.appendChild(ts);
+    });
+    rg.appendChild(rt);
+    svg.appendChild(rg);
+
+    /* levels */
+    levels.forEach(function (lv) {
+      const isSel = sel && sel.level === lv && !sel.branch && !sel.point;
+      const g = el("g", { class: "ps-node" });
+
+      const disc = el("circle", {
+        class: "ps-disc", cx: lv._x, cy: lv._y, r: R.level,
+        stroke: lv.color, "stroke-width": isSel ? 2 : 3
+      });
+      disc.style.fill = isSel ? lv.color : "var(--surface)";
+      g.appendChild(disc);
+
+      const num = el("text", {
+        class: "ps-num" + (isSel ? " on" : ""),
+        x: lv._x, y: lv._y + 4, "text-anchor": "middle",
+        fill: isSel ? "var(--surface)" : lv.color
+      });
+      num.textContent = lv.num;
+      g.appendChild(num);
+
+      g.appendChild(el("circle", {
+        class: "ps-badge-disc", cx: lv._x + 24, cy: lv._y, r: 8.5
+      }));
+      const badge = el("text", {
+        class: "ps-badge-text", x: lv._x + 24, y: lv._y + 3.5, "text-anchor": "middle"
+      });
+      badge.textContent = lv._open ? "–" : String(lv.branches.length);
+      g.appendChild(badge);
+
+      const name = el("text", {
+        class: "ps-node-name", x: lv._x, y: lv._y - 26, "text-anchor": "middle"
+      });
+      name.textContent = lv.name;
+      const tag = el("text", {
+        class: "ps-node-tag", x: lv._x, y: lv._y - 13, "text-anchor": "middle"
+      });
+      tag.textContent = lv.tag;
+      g.appendChild(name);
+      g.appendChild(tag);
+
+      clickable(g, function () {
+        if (lv._open) {
+          lv._open = false;
+          lv.branches.forEach(function (b) { b._open = false; });
+          sel = { level: lv, branch: null, point: null };
+        } else {
+          levels.forEach(function (o) {
+            if (o !== lv) { o._open = false; o.branches.forEach(function (b) { b._open = false; }); }
+          });
+          lv._open = true;
+          sel = { level: lv, branch: null, point: null };
+        }
+        renderTree();
+        updateDetail();
+      }, T.tree.levelWord + " " + lv.num + " " + lv.name + ", " +
+         (lv._open ? "expanded" : "collapsed with " + lv.branches.length + " branches"));
+
+      svg.appendChild(g);
+
+      if (!lv._open) return;
+
+      /* branches */
+      lv.branches.forEach(function (b) {
+        const bSel = sel && sel.branch === b && !sel.point;
+        const bg = el("g", { class: "ps-node" });
+
+        const bc = el("circle", {
+          class: "ps-disc", cx: b._x, cy: b._y, r: R.branch,
+          stroke: lv.color, "stroke-width": bSel ? 2.4 : 1.5
+        });
+        bc.style.fill = "var(--surface)";
+        bg.appendChild(bc);
+
+        const gl = el("text", {
+          class: "ps-glyph", x: b._x, y: b._y + 4.5, "text-anchor": "middle", fill: lv.color
+        });
+        gl.textContent = b._open ? "–" : "+";
+        bg.appendChild(gl);
+
+        const bl = el("text", {
+          class: "ps-branch-label" + (bSel ? "" : " dim"),
+          x: b._x + 18, y: b._y + 4.5
+        });
+        bl.textContent = b.label;
+        bg.appendChild(bl);
+
+        clickable(bg, function () {
+          b._open = !b._open;
+          if (!b._open) sel = { level: lv, branch: b, point: null };
+          else sel = { level: lv, branch: b, point: null };
+          renderTree();
+          updateDetail();
+        }, T.tree.branchWord + " " + b.label + ", " +
+           (b._open ? "expanded" : "collapsed with " + b.points.length + " " + T.tree.pointsWord));
+
+        svg.appendChild(bg);
+
+        if (!b._open) return;
+
+        /* sub-points */
+        b.points.forEach(function (p) {
+          const pSel = sel && sel.point === p;
+          const pg = el("g", { class: "ps-node" });
+
+          pg.appendChild(el("circle", {
+            cx: p._x, cy: p._y, r: R.leaf,
+            fill: lv.color, "fill-opacity": pSel ? 1 : 0.65
+          }));
+          if (pSel) {
+            pg.appendChild(el("circle", {
+              cx: p._x, cy: p._y, r: 8.5, fill: "none",
+              stroke: lv.color, "stroke-width": 1.5, "stroke-opacity": 0.7
+            }));
+          }
+
+          const pl = el("text", {
+            class: "ps-leaf-label" + (pSel ? " sel" : ""),
+            x: p._x + 14, y: p._y + 4
+          });
+          pl.textContent = p.label;
+          pg.appendChild(pl);
+
+          clickable(pg, function () {
+            sel = { level: lv, branch: b, point: p };
+            renderTree();
+            updateDetail();
+          }, p.label);
+
+          svg.appendChild(pg);
+        });
+      });
+    });
+  }
+
+  /* ---------- detail panel ---------- */
+  function updateDetail() {
+    const lv = sel.level, b = sel.branch, p = sel.point;
+
+    const head =
+      '<div class="ps-eyebrow">' +
+        '<span class="ps-dot ps-c' + lv.num + '"></span>' +
+        '<span>' + T.tree.levelWord + " " + lv.num + " · " + lv.name + '</span>' +
+        (b ? '<span>› ' + b.label + '</span>' : '') +
+        (p ? '<span>› ' + p.label + '</span>' : '') +
+      '</div>';
+
+    let body;
+    if (p) {
+      body = '<h3>' + p.label + '</h3><p>' + p.body + '</p>' +
+             '<p class="ps-hint">' + b.label + ' — ' + b.summary + '</p>';
+    } else if (b) {
+      body = '<h3>' + b.label + '</h3>' +
+             '<p class="ps-split"><span>' + b.points.length + ' ' + T.tree.pointsWord + '</span></p>' +
+             '<p>' + b.summary + '</p>' +
+             b.points.map(function (pt) {
+               return '<p><strong>' + pt.label + '.</strong> ' + pt.body + '</p>';
+             }).join("");
+    } else {
+      body = '<h3>' + lv.name + ' — ' + lv.tag + '</h3>' +
+             '<p>' + lv.summary + '</p>' +
+             '<p class="ps-hint">' + T.tree.branchHint + '</p>';
+    }
+
+    detailEl.style.borderLeftColor = lv.color;
+    detailEl.innerHTML = head + body;
+  }
+
+  /* ---------- chart ---------- */
+  function chartInner() {
+    const rows = LEVEL_META.map(function (m, i) {
+      const y = 30 + i * 38;
+      const w = m.value * 5.4;
+      const fill = m.num === 8
+        ? 'fill="' + m.color + '" fill-opacity=".45" stroke="' + m.color + '" stroke-dasharray="5 4"'
+        : 'fill="' + m.color + '"';
+      return '<text class="ps-row-text" x="158" y="' + (y + 16) + '" text-anchor="end">' +
+               T.chart.labels[i] + '</text>' +
+             '<rect x="170" y="' + y + '" width="' + w + '" height="22" rx="4" ' + fill + '/>' +
+             '<text class="ps-val-text" x="' + (170 + w + 12) + '" y="' + (y + 16) + '">' +
+               m.value + '</text>';
+    }).join("");
+
+    let grid = "";
+    [170, 305, 440, 575, 710].forEach(function (x) {
+      grid += '<line class="ps-grid-line" x1="' + x + '" y1="16" x2="' + x + '" y2="364"/>';
+    });
+    const ticks = [[170, "0"], [305, "25"], [440, "50"], [575, "75"], [710, "100"]]
+      .map(function (t) {
+        return '<text class="ps-axis-text" x="' + t[0] + '" y="382" text-anchor="middle">' + t[1] + '</text>';
+      }).join("");
+
+    return '<title id="psBarTitle">' + T.chart.title + '</title>' +
+           '<desc id="psBarDesc">' + T.chart.desc + '</desc>' +
+           grid + ticks +
+           '<text class="ps-axis-text" x="440" y="398" text-anchor="middle">' + T.chart.axis + '</text>' +
+           rows +
+           '<line class="ps-grid-line" x1="170" y1="364" x2="710" y2="364"/>';
+  }
+
+  /* ---------- table ---------- */
+  function tableInner() {
+    const head = T.table.cols.map(function (c) {
+      return '<th scope="col">' + c + "</th>";
+    }).join("");
+
+    const body = T.table.rows.map(function (r, i) {
+      return '<tr class="ps-trow">' +
+        '<th scope="row" class="ps-tlevel">' +
+          '<span class="ps-dot ps-c' + (i + 1) + '" aria-hidden="true"></span>' +
+          '<span class="ps-tlevel-text">' + r[0] + "</span>" +
+        "</th>" +
+        '<td class="ps-tsee">' + r[2 - 1] + "</td>" +
+        '<td class="ps-tdur">' + r[2] + "</td>" +
+        '<td class="ps-tuse">' + r[3] + "</td>" +
+      "</tr>";
+    }).join("");
+
+    return '<table class="ps-table">' +
+      '<caption class="ps-sr-only">' + T.table.h2 + "</caption>" +
+      "<thead><tr>" + head + "</tr></thead>" +
+      "<tbody>" + body + "</tbody>" +
+    "</table>";
+  }
+
+  /* ---------- self-check ---------- */
+  function checkInner() {
+    return T.check.groups.map(function (g) {
+      const items = g.items.map(function (it) {
+        return '<label class="ps-check">' +
+          '<input type="checkbox" data-pts="' + it.pts + '">' +
+          '<span>' + it.text + '<span class="ps-why">' + it.why + '</span></span>' +
+        '</label>';
+      }).join("");
+      return '<div class="ps-group">' +
+        '<h3 class="ps-group-title">' + g.title + ' <span>· ' + g.items.length + '</span></h3>' +
+        '<div class="ps-checks">' + items + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function wireChecks(host) {
+    const boxes = Array.prototype.slice.call(host.querySelectorAll(".ps-check input"));
+    const out = host.querySelector(".ps-result");
+    const reset = host.querySelector('[data-act="reset"]');
+
+    const max = boxes.reduce(function (s, b) { return s + Number(b.getAttribute("data-pts")); }, 0);
+
+    function bandFor(score) {
+      for (let i = 0; i < T.bands.length; i++) if (score <= T.bands[i].max) return T.bands[i];
+      return T.bands[T.bands.length - 1];
+    }
+
+    function render() {
+      let score = 0;
+      boxes.forEach(function (b) { if (b.checked) score += Number(b.getAttribute("data-pts")); });
+
+      let name, text, next;
+      if (score === 0) {
+        name = T.zero.name; text = T.zero.text; next = T.zero.next;
+      } else {
+        const band = bandFor(score);
+        name = band.name; text = band.text; next = band.next;
+      }
+
+      out.innerHTML =
+        '<div class="ps-meter-row">' +
+          '<div class="ps-meter"><div class="ps-meter-fill"></div></div>' +
+          '<span class="ps-score">' + score + " / " + max + '</span>' +
+        '</div>' +
+        "<strong>" + name + '</strong>' +
+        '<span class="ps-muted">' + text + '</span>' +
+        '<span class="ps-next"><b>' + T.check.nextLabel + '</b> ' + next + '</span>';
+
+      const fill = out.querySelector(".ps-meter-fill");
+      if (fill) fill.style.width = (score / max * 100) + "%";
+    }
+
+    boxes.forEach(function (b) { b.addEventListener("change", render); });
+    if (reset) reset.addEventListener("click", function () {
+      boxes.forEach(function (b) { b.checked = false; });
+      render();
+    });
+
+    render();
+  }
+
+  /* ---------- page ---------- */
+  function pageHTML() {
+    return (
+      '<header class="ps-hero">' +
+        '<p class="post-kicker">' + T.hero.kicker + '</p>' +
+        '<h1>' + T.hero.h1 + '</h1>' +
+        '<p class="ps-sub">' + T.hero.lead + '</p>' +
+        '<ul class="ps-chips">' +
+          T.hero.chips.map(function (c) { return '<li class="ps-chip">' + c + '</li>'; }).join("") +
+        '</ul>' +
+      '</header>' +
+
+      '<section class="ps-sec">' +
+        '<h2>' + T.tree.h2 + '</h2>' +
+        '<p class="ps-sub">' + T.tree.sub + '</p>' +
+        '<div class="ps-toolbar">' +
+          '<button class="ps-btn" type="button" data-act="open">' + T.tree.openAll + '</button>' +
+          '<button class="ps-btn" type="button" data-act="close">' + T.tree.closeAll + '</button>' +
+        '</div>' +
+        '<div class="ps-tree-card">' +
+          '<svg class="ps-tree-svg" role="group" aria-label="' + T.tree.aria + '"></svg>' +
+        '</div>' +
+        '<div class="ps-detail" aria-live="polite"></div>' +
+      '</section>' +
+
+      '<section class="ps-sec">' +
+        '<h2>' + T.chart.h2 + '</h2>' +
+        '<p class="ps-sub">' + T.chart.sub + '</p>' +
+        '<div class="ps-chart-card">' +
+          '<div class="ps-chart-scroll">' +
+            '<svg class="ps-chart-svg" viewBox="0 0 780 400" role="img" aria-labelledby="psBarTitle psBarDesc">' +
+              chartInner() +
+            '</svg>' +
+          '</div>' +
+          '<p class="ps-cap">' + T.chart.cap + '</p>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="ps-sec">' +
+        '<h2>' + T.table.h2 + '</h2>' +
+        '<p class="ps-sub">' + T.table.sub + '</p>' +
+        '<div class="ps-chart-card ps-table-card">' +
+          '<div class="ps-chart-scroll">' + tableInner() + '</div>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="ps-sec">' +
+        '<h2>' + T.check.h2 + '</h2>' +
+        '<div class="ps-check-intro">' +
+          '<p>' + T.check.intro + '</p>' +
+          '<button class="ps-btn" type="button" data-act="reset">' + T.check.reset + '</button>' +
+        '</div>' +
+        '<div class="ps-checklist">' + checkInner() + '</div>' +
+        '<div class="card ps-result"></div>' +
+      '</section>' +
+
+      '<section class="ps-sec">' +
+        '<h2>' + T.take.h2 + '</h2>' +
+        '<div class="ps-take">' +
+          T.take.cards.map(function (c) {
+            return '<div class="card"><h3>' + c.h + '</h3><p>' + c.p + '</p></div>';
+          }).join("") +
+        '</div>' +
+        '<div class="ps-note"><strong>' + T.note.heading + '</strong> ' + T.note.body + '</div>' +
+      '</section>'
+    );
+  }
+
+  function build(lang) {
+    T = TEXT[lang];
+    document.title = T.title;
+    if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
+
+    const host = document.getElementById("psRoot");
+    if (!host) return;
+    host.innerHTML = pageHTML();
+
+    svg = host.querySelector(".ps-tree-svg");
+    detailEl = host.querySelector(".ps-detail");
+
+    buildTree();
+
+    /* open on Level 5 with its "Risks" branch expanded */
+    levels[4]._open = true;
+    levels[4].branches[3]._open = true;
+    sel = { level: levels[4], branch: null, point: null };
+
+    host.querySelector('[data-act="open"]').addEventListener("click", function () {
+      levels.forEach(function (lv) {
+        lv._open = true;
+        lv.branches.forEach(function (b) { b._open = true; });
+      });
+      renderTree();
+      updateDetail();
+    });
+
+    host.querySelector('[data-act="close"]').addEventListener("click", function () {
+      levels.forEach(function (lv) {
+        lv._open = false;
+        lv.branches.forEach(function (b) { b._open = false; });
+      });
+      sel = { level: sel.level, branch: null, point: null };
+      renderTree();
+      updateDetail();
+    });
+
+    renderTree();
+    updateDetail();
+    wireChecks(host);
+  }
+
+  /* ---------- boot + language switch ---------- */
+  let last = null;
+
+  function boot() {
+    const lang = getLang();
+    if (lang === last) return;
+    last = lang;
+    build(lang);
+  }
+
+  boot();
+
+  new MutationObserver(function () {
+    const lang = getLang();
+    if (lang !== last) { last = lang; build(lang); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();
