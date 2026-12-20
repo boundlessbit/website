@@ -189,6 +189,8 @@ const POST_NUM = Object.fromEntries(
 /* ---- i18n --------------------------------------------------------------- */
 const I18N = {
   "pt-PT": {
+    audioPlay: "▶ Ouvir",
+    audioPause: "⏸ Pausar",
     packTitle: "Pacote inicial — Segurança digital, de ponta a ponta",
     packIntro: "Acompanho-o, de forma personalizada, na configuração da sua segurança digital — de ponta a ponta. Este pacote inicial foi pensado para a sua vida pessoal, profissional ou para ambas. Começamos por analisar o seu modelo de ameaças: o que pretende proteger e de quem. A partir daí, definimos cada solução em função das suas necessidades:",
     packT1: "Equipamento",
@@ -359,6 +361,8 @@ const I18N = {
     platLegal: "Testa apenas em sistemas que são teus ou para os quais tens permissão explícita - essa é a linha entre investigação de segurança legal e crime."
   },
   "en-US": {
+    audioPlay: "▶ Listen",
+    audioPause: "⏸ Pause",
     packTitle: "Starter package - Digital security, top to bottom",
     packIntro: "I guide you one-on-one in building your digital security from top to bottom. This is the starter package - for your personal life, professional life, or both. I first analyze your threat model - what you protect and against whom - and from there we make every decision:",
     packT1: "Hardware",
@@ -532,6 +536,68 @@ const I18N = {
 
 const $ = (sel) => document.querySelector(sel);
 let currentLang = "pt-PT";
+
+/* ---- Áudio de introdução (hero) ----------------------------------------- */
+(function () {
+  const btn = document.querySelector("#heroAudioBtn");
+  const audio = document.querySelector("#heroAudio");
+  if (!btn || !audio) return;
+
+  const SOURCES = { "pt-PT": "audio/01_pt.mp3", "en-US": "audio/01_en.mp3" };
+  const speaker = btn.querySelector(".audio-label") || btn;
+  const isPlaying = () => !audio.paused && !audio.ended;
+
+  function applyLabels(state) {
+    const dict = I18N[currentLang] || I18N["en-US"];
+    let text;
+    if (state === "error") {
+      text = currentLang === "pt-PT" ? "Áudio indisponível" : "Audio unavailable";
+    } else {
+      const key = isPlaying() ? "audioPause" : "audioPlay";
+      text = dict[key] || speaker.textContent;
+    }
+    speaker.textContent = text;
+    btn.setAttribute("aria-pressed", String(isPlaying()));
+  }
+
+  function syncSource() {
+    const wanted = SOURCES[currentLang] || SOURCES["pt-PT"];
+    if (audio.getAttribute("src") !== wanted) {
+      const wasPlaying = isPlaying();
+      audio.src = wanted;
+      audio.load();
+      if (wasPlaying) audio.play().catch(() => {});
+    }
+    applyLabels();
+  }
+
+  btn.addEventListener("click", () => {
+    if (isPlaying()) { audio.pause(); return; }
+    if (audio.ended) audio.currentTime = 0;
+    const p = audio.play();
+    if (p && p.catch) {
+      p.catch((err) => {
+        console.warn("[audio] play() rejeitado:", err.name, err.message);
+        applyLabels("error");
+      });
+    }
+  });
+
+  audio.addEventListener("play", () => applyLabels());
+  audio.addEventListener("pause", () => applyLabels());
+  audio.addEventListener("ended", () => { audio.currentTime = 0; applyLabels(); });
+  audio.addEventListener("error", () => {
+    console.warn("[audio] erro de carregamento, código:", audio.error && audio.error.code, audio.src);
+    applyLabels("error");
+  });
+
+  new MutationObserver(syncSource).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["lang"]
+  });
+
+  syncSource();
+})();
 
 /* ---- Blogue: renderização do slider (DOM seguro, sem innerHTML) ---------- */
 function centerSlider() {

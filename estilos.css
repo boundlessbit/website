@@ -151,6 +151,52 @@ h2 { font-size: 1.4rem; margin-bottom: 1.5rem; letter-spacing: -.01em; }
   color: var(--accent); font-size: .8rem; font-weight: 600;
 }
 
+/* ---- Áudio de introdução (hero) ----------------------------------------- */
+.hero-audio {
+  display: flex;
+  justify-content: flex-start;   /* right side; use flex-start to go left */
+  margin: 1.2rem 0 0;
+}
+
+.hero-audio .audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .3rem .8rem;
+  font: inherit;
+  font-size: .8rem;
+  letter-spacing: .03em;
+  line-height: 1.4;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  opacity: .55;
+  cursor: pointer;
+  transition: opacity .18s ease, background-color .18s ease;
+}
+
+.hero-audio .audio-btn:hover,
+.hero-audio .audio-btn:focus-visible {
+  opacity: 1;
+  background: rgba(127, 127, 127, .14);
+}
+
+.hero-audio .audio-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.hero-audio .audio-btn[aria-pressed="true"] {
+  opacity: .9;
+}
+
+@media (max-width: 600px) {
+  .hero-audio { justify-content: center; }
+  .hero-audio .audio-btn { font-size: .75rem; padding: .28rem .65rem; }
+}
+
 /* ---- Trovoada elétrica entre cartões ------------------------------------ */
 .slider-mask { position: relative; }
 

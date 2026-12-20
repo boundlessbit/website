@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="index, follow">
@@ -67,6 +67,13 @@
     <!-- Herói -->
     <section id="home" class="hero">
       <h1 data-i18n="heroTitle">Segurança e privacidade, ensinadas e aplicadas na prática.</h1>
+      <div class="hero-audio">
+        <button class="audio-btn" id="heroAudioBtn" type="button"
+                aria-pressed="false" aria-label="Ouvir a introdução">
+          <span class="audio-label" data-i18n="audioPlay">▶ Ouvir a introdução</span>
+        </button>
+        <audio id="heroAudio" preload="none" src="audio/01_pt.mp3"></audio>
+      </div>
       <p data-i18n="heroSub">A comodidade da vida digital tem um custo que raramente vemos: os nossos dados. Cada pesquisa, compra e mensagem gera informação sobre nós — e quem dispõe de informação sobre as pessoas ganha poder sobre elas. A questão não é se esse poder existe, mas quem o detém.</p>
       <p data-i18n="heroSub1">Privacidade e segurança são distintas, mas complementares. A segurança protege os seus dados contra o acesso de terceiros não autorizados; a privacidade garante que só as pessoas certas têm acesso a eles. E nenhuma delas exige que tenha algo a esconder: fechamos a porta da casa de banho por privacidade, não por estarmos a esconder algo de errado. «Não tenho nada a esconder» não é um argumento — é uma renúncia.</p>
       <p data-i18n="heroSub2">Na ethics.click, partimos de um princípio simples: primeiro, avaliamos os riscos reais; depois, escolhemos as medidas adequadas. Isso pode incluir testes de intrusão, planos de segurança operacional (OPSEC) à medida, sistemas reforçados e software livre e de código aberto. Soluções práticas para pessoas e organizações, sem mitos nem promessas vazias.</p>
