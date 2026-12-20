@@ -1701,6 +1701,64 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
     inset 0 1px 0 color-mix(in srgb, #000 10%, transparent);
 }
 
+/* ===== Questionário: nota lateral (janela fixa) ===== */
+.tq-article.tq-with-note {
+  max-width: none;                 /* anula os 46rem de .post-article */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.tq-main { min-width: 0; }
+
+.tq-note {
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  box-shadow: var(--shadow-sm);
+
+  /* slim but tall */
+  padding: 3rem .95rem;          /* mais vertical, menos horizontal */
+  font-size: .7rem;               /* mais pequeno para caber em 13rem */
+  line-height: 1.8;                /* entrelinha solta => mais altura */
+  letter-spacing: .005em;
+  color: var(--muted);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;         /* texto centrado na altura da caixa */
+  min-height: calc(100vh - 65.5rem); /* topo a fundo da página visível */
+}
+.tq-note p { margin: 0 0 1.1rem; }
+.tq-note p:last-child { margin-bottom: 0; }
+.tq-note-lead {
+  color: var(--text);
+  font-weight: 700;
+  font-size: .95rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 60rem) {
+  .tq-article.tq-with-note {
+    grid-template-columns: minmax(0, 1fr) 13rem;   /* era 17rem */
+    column-gap: 2.5rem;
+  }
+  .tq-note {
+    position: sticky;
+    top: 8rem;                    /* igual ao .certs-side */
+    max-height: calc(100vh - 5.5rem); /* nunca passa do fundo do ecrã */
+    overflow-y: auto;               /* se o texto não couber, faz scroll */
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .tq-note { min-height: 0; }       /* telemóvel: caixa normal, sem altura forçada */
+}
+
+@media print {
+  .tq-note { position: static; min-height: 0; }
+}
+
 /* ================================================================
    index.html — cartão do Espectro da Privacidade
    · radar com as 9 cores do espectro, uma de cada vez, por ordem
@@ -1886,7 +1944,7 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: .45rem;
 }
 .radar-kicker {
