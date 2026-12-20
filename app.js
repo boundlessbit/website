@@ -1445,17 +1445,26 @@ window.addEventListener("load", centerSlider);
 
     const pt = () => currentLang === "pt-PT";
 
-    const build = () => {
+      const build = () => {
+      const bar = "----------------------------------------";
+      const qLabel = pt() ? "PERGUNTA" : "QUESTION";
+      const aLabel = pt() ? "RESPOSTA" : "ANSWER";
+      const advLabel = pt() ? "ADVERSÁRIOS MARCADOS:" : "ADVERSARIES TICKED:";
       const lines = [];
+
       const adv = [...block.querySelectorAll(".tq-adv:checked")]
-        .map((c) => "- " + c.value);
+        .map((c) => "  - " + c.value);
       if (adv.length) {
-        lines.push(pt() ? "Adversários:" : "Adversaries:", ...adv, "");
+        lines.push(advLabel, ...adv, "", bar, "");
       }
+
       block.querySelectorAll("textarea.tq").forEach((t) => {
         if (!t.value.trim()) return;
-        lines.push(t.dataset.q, t.value.trim(), "");
+        lines.push(qLabel + ": " + t.dataset.q);
+        lines.push(aLabel + ": " + t.value.trim());
+        lines.push(bar, "");
       });
+
       return lines.join("\n").trim();
     };
 
