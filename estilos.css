@@ -2129,3 +2129,72 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .ps-disc, .ps-meter-fill { transition: none; }
 }
+
+/* ===== privacy_spectrum.html — mobile-friendly ===== */
+
+/* touch scrolling + slim scrollbar on the horizontal scroll areas */
+.ps-tree-card,
+.ps-chart-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Tree (viewBox 1000) and chart (viewBox 780) were being shrunk until the
+   text was unreadable. Give them a readable minimum width instead: the
+   card scrolls sideways, the labels stay legible. */
+.ps-tree-svg  { min-width: 54rem; }
+.ps-chart-svg { min-width: 42rem; }   /* overrides the earlier 32rem */
+
+/* optional swipe hint (element added in app.js below) */
+.ps-swipe { display: none; }
+
+@media (max-width: 900px) {
+  .ps-swipe { display: block; margin: .5rem 0 0; font-size: .78rem; color: var(--muted); }
+  .ps-swipe::before { content: "↔ Deslize para ver tudo "; }
+  html[lang="en-US"] .ps-swipe::before { content: "↔ Swipe to see it all "; }
+}
+
+@media (max-width: 640px) {
+  .ps-root { padding-top: 1.25rem; }
+
+  .ps-hero { padding: .5rem 0 1.5rem; }
+  .ps-hero h1 { font-size: clamp(1.7rem, 7.5vw, 2.2rem); }
+  .ps-sub { font-size: .95rem; }
+  .ps-chips { gap: .4rem; }
+  .ps-chip { font-size: .75rem; }
+
+  .ps-sec { padding: 1.75rem 0 .5rem; }
+  .ps-sec h2 { font-size: 1.25rem; line-height: 1.25; }
+
+  /* 44px touch targets for the toolbar / reset buttons */
+  .ps-btn { min-height: 2.75rem; padding: .55rem 1.05rem; }
+  .ps-toolbar { gap: .5rem; margin: .6rem 0 .8rem; }
+
+  .ps-tree-card { padding: .5rem; }
+  .ps-tree-svg  { min-width: 52rem; }
+
+  .ps-detail { padding: .9rem 1rem; }
+  .ps-detail h3 { font-size: 1.02rem; }
+  .ps-detail p { font-size: .93rem; }
+  .ps-eyebrow { font-size: .72rem; }
+
+  .ps-chart-card { padding: .8rem .9rem; }
+  .ps-chart-svg  { min-width: 40rem; }
+  .ps-cap { font-size: .8rem; }
+
+  .ps-table { font-size: .85rem; }
+  .ps-table th, .ps-table td { padding: .55rem .65rem; }
+  .ps-tuse { min-width: 11rem; }
+
+  .ps-check-intro { align-items: flex-start; margin-bottom: .8rem; }
+  .ps-checklist { padding: .2rem .85rem; }
+  .ps-group { padding: .9rem 0; }
+  .ps-group-title { font-size: .9rem; }
+  .ps-check { padding: .65rem 0; font-size: .95rem; gap: .55rem; }
+  .ps-check input { width: 1.2rem; height: 1.2rem; margin-top: .12rem; }
+  .ps-why { font-size: .82rem; }
+
+  .ps-meter-row { gap: .5rem; }
+  .ps-take { gap: .75rem; }
+  .ps-note { padding: .7rem .9rem; }
+}

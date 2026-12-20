@@ -2389,6 +2389,20 @@ window.addEventListener("load", centerSlider);
     });
   }
 
+  /* mobile: the tree card scrolls sideways — bring the selected column into view */
+  function keepColumnInView() {
+    const card = svg && svg.parentElement;
+    if (!card || card.scrollWidth <= card.clientWidth + 4) return;
+    const target = sel && (sel.point || sel.branch || sel.level);
+    if (!target) return;
+    const scale = svg.getBoundingClientRect().width / 1000;   /* viewBox width is 1000 */
+    const x = target._x * scale;
+    const left = card.scrollLeft, right = left + card.clientWidth;
+    if (x < left + 48 || x > right - 48) {
+      card.scrollLeft = Math.max(0, x - card.clientWidth * 0.3);
+    }
+  }
+
   /* ---------- tree render ---------- */
   function renderTree() {
     layout();
@@ -2437,6 +2451,11 @@ window.addEventListener("load", centerSlider);
     levels.forEach(function (lv) {
       const isSel = sel && sel.level === lv && !sel.branch && !sel.point;
       const g = el("g", { class: "ps-node" });
+
+      /* invisible hit shape — bigger tap target on touch screens */
+      g.appendChild(el("circle", {
+        cx: lv._x, cy: lv._y, r: 22, fill: "transparent"
+      }));
 
       const disc = el("circle", {
         class: "ps-disc", cx: lv._x, cy: lv._y, r: R.level,
@@ -2488,7 +2507,9 @@ window.addEventListener("load", centerSlider);
         renderTree();
         updateDetail();
       }, T.tree.levelWord + " " + lv.num + " " + lv.name + ", " +
-         (lv._open ? "expanded" : "collapsed with " + lv.branches.length + " branches"));
+         (lv._open
+            ? T.tree.collapseHint
+            : T.tree.expandHint + ", " + lv.branches.length + " " + T.tree.branchesWord));
 
       svg.appendChild(g);
 
@@ -2498,6 +2519,11 @@ window.addEventListener("load", centerSlider);
       lv.branches.forEach(function (b) {
         const bSel = sel && sel.branch === b && !sel.point;
         const bg = el("g", { class: "ps-node" });
+
+        /* invisible hit shape */
+        bg.appendChild(el("circle", {
+          cx: b._x, cy: b._y, r: 20, fill: "transparent"
+        }));
 
         const bc = el("circle", {
           class: "ps-disc", cx: b._x, cy: b._y, r: R.branch,
@@ -2521,12 +2547,13 @@ window.addEventListener("load", centerSlider);
 
         clickable(bg, function () {
           b._open = !b._open;
-          if (!b._open) sel = { level: lv, branch: b, point: null };
-          else sel = { level: lv, branch: b, point: null };
+          sel = { level: lv, branch: b, point: null };
           renderTree();
           updateDetail();
         }, T.tree.branchWord + " " + b.label + ", " +
-           (b._open ? "expanded" : "collapsed with " + b.points.length + " " + T.tree.pointsWord));
+           (b._open
+            ? T.tree.collapseHint
+            : T.tree.expandHint + ", " + b.points.length + " " + T.tree.pointsWord));
 
         svg.appendChild(bg);
 
@@ -2536,6 +2563,13 @@ window.addEventListener("load", centerSlider);
         b.points.forEach(function (p) {
           const pSel = sel && sel.point === p;
           const pg = el("g", { class: "ps-node" });
+
+          /* invisible hit shape — the row is much taller than the 4.5px dot */
+          const hitW = Math.max(64, p.label.length * 7.5);
+          pg.appendChild(el("rect", {
+            x: p._x - 16, y: p._y - 14,
+            width: hitW + 28, height: 28, rx: 6, fill: "transparent"
+          }));
 
           pg.appendChild(el("circle", {
             cx: p._x, cy: p._y, r: R.leaf,
@@ -2565,6 +2599,8 @@ window.addEventListener("load", centerSlider);
         });
       });
     });
+
+    keepColumnInView();
   }
 
   /* ---------- detail panel ---------- */
@@ -2644,7 +2680,7 @@ window.addEventListener("load", centerSlider);
           '<span class="ps-dot ps-c' + (i + 1) + '" aria-hidden="true"></span>' +
           '<span class="ps-tlevel-text">' + r[0] + "</span>" +
         "</th>" +
-        '<td class="ps-tsee">' + r[2 - 1] + "</td>" +
+        '<td class="ps-tsee">' + r[1] + "</td>" +
         '<td class="ps-tdur">' + r[2] + "</td>" +
         '<td class="ps-tuse">' + r[3] + "</td>" +
       "</tr>";
@@ -2741,6 +2777,7 @@ window.addEventListener("load", centerSlider);
         '<div class="ps-tree-card">' +
           '<svg class="ps-tree-svg" role="group" aria-label="' + T.tree.aria + '"></svg>' +
         '</div>' +
+        '<p class="ps-swipe" aria-hidden="true"></p>' +
         '<div class="ps-detail" aria-live="polite"></div>' +
       '</section>' +
 
@@ -2754,6 +2791,7 @@ window.addEventListener("load", centerSlider);
             '</svg>' +
           '</div>' +
           '<p class="ps-cap">' + T.chart.cap + '</p>' +
+          '<p class="ps-swipe" aria-hidden="true"></p>' +
         '</div>' +
       '</section>' +
 
@@ -2762,6 +2800,7 @@ window.addEventListener("load", centerSlider);
         '<p class="ps-sub">' + T.table.sub + '</p>' +
         '<div class="ps-chart-card ps-table-card">' +
           '<div class="ps-chart-scroll">' + tableInner() + '</div>' +
+          '<p class="ps-swipe" aria-hidden="true"></p>' +
         '</div>' +
       '</section>' +
 
