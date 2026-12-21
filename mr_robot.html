@@ -56,6 +56,14 @@ body{
 .back:hover{color:var(--accent)}
 .hiscore{color:var(--muted);font-size:.85rem;letter-spacing:.03em}
 
+.hiscore{margin-left:auto}
+.langbtn{
+  background:transparent;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;font:inherit;font-size:.75rem;font-weight:700;
+  letter-spacing:.08em;padding:.25rem .75rem;cursor:pointer;
+}
+.langbtn:hover{color:var(--accent);border-color:var(--accent)}
+
 .kicker{
   color:var(--accent);font-size:.85rem;font-weight:600;
   text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem;
@@ -171,7 +179,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <main class="wrap">
   <header class="game-head">
     <a class="back" href="index.html">← ethics.click</a>
-    <span class="hiscore mono" id="hiscore">best -</span>
+    <span class="hiscore mono" id="hiscore">best: -</span>
+    <button class="langbtn" id="langBtn" type="button" aria-label="Idioma / Language">PT</button>
   </header>
   <div id="stage"></div>
   <footer class="game-foot">no trackers · no cookies · no cloud - this file is the whole game</footer>
@@ -285,195 +294,435 @@ const DB=[
 {q:`If you could impose exactly one structural change to make the digital world freer and safer - what is the strongest defensible candidate?`,o:[`Mandating antivirus ubiquitously, raising baseline hygiene through certified endpoint protection preinstalled everywhere.`,`Protocol-level interoperability mandates: breaking network-effect lock-in, redistributing power, preserving pseudonymous access.`,`Banning anonymity comprehensively, attributing every action toward verified identities through mandatory real-name infrastructure.`,`Global real-ID internet: a unified authentication layer certifying every user across every service universally.`],a:1,l:5}
 ];
 
-/* ===================== ENGINE ===================== */
-const LV_NAMES={1:`LV.1 Basic`,2:`LV.2 Intermediate`,3:`LV.3 Advanced`,4:`LV.4 Expert`,5:`LV.5 Mastermind`};
-const LV_XP={1:20,2:40,3:60,4:80,5:100};
-const WHY={
-  1:`Core mental model. Get this wrong and every control you build sits on sand - security, privacy and cybersecurity overlap but answer different questions.`,
-  2:`Practitioner territory. These separate people who configure security from people who understand why it works.`,
-  3:`Specialist terrain. Adversaries live here - knowing these means thinking like them without becoming them.`,
-  4:`Deep mastery. Few defenders reach this floor; it's where tools stop helping and understanding takes over.`,
-  5:`Strategy and philosophy. There is no patch for culture, law, and incentives - only arguments worth winning.`
-};
-const RANKS=[
-  [350,`LOST SHEEP`,`The wolves already know your name. Start with Level 1 and read every explanation.`],
-  [700,`SCRIPT KIDDIE`,`You can copy the exploit, but not yet the understanding. Run it again.`],
-  [1000,`AWAKENED`,`You question defaults now. That alone puts you ahead of the herd.`],
-  [1300,`FIELD OPERATIVE`,`Your OPSEC is becoming muscle memory. Watch the levels where you dropped points.`],
-  [1600,`ELITE OPERATOR`,`You think in attack trees and trust graphs. The herd never sees you coming.`],
-  [99999,`DIGITAL HERO`,`The system no longer owns you. Teach someone else.`]
+/* ============ PT BANK - parallel to DB (same order, a/l inherited) ============ */
+const PT=[
+/* ---- Nível 1 ---- */
+{q:`Qual é a diferença entre segurança da informação, cibersegurança e privacidade?`,o:[`As três expressões designam a mesma disciplina, apenas estudada em departamentos académicos diferentes.`,`A segurança protege sistemas em geral; a privacidade rege o uso de dados pessoais; a cibersegurança é o subconjunto digital.`,`A privacidade é uma funcionalidade de software; a segurança é hardware; a cibersegurança é sobretudo terminologia de marketing.`,`Segurança significa antivírus; privacidade significa palavras-passe; cibersegurança é qualquer atividade dentro de servidores.`]},
+{q:`Porque é o elemento humano considerado o elo mais fraco da segurança?`,o:[`O erro humano provoca mais indisponibilidade por ano do que falhas de energia, avarias de hardware e desastres naturais somados.`,`As pessoas esquecem-se das credenciais, gerando pedidos de suporte e ciclos constantes de reposição de palavras-passe.`,`Os atacantes manipulam confiança, urgência e autoridade, levando a vítima a contornar controlos técnicos sem explorar nada.`,`Os funcionários sabotam intencionalmente os empregadores, vazando segredos por despeito, ganância ou ideologia.`]},
+{q:`O que torna uma palavra-passe forte e porque importam o comprimento e a entropia mais do que as regras de complexidade?`,o:[`Trocar letras por símbolos em palavras do dicionário cria imprevisibilidade suficiente contra o cracking moderno.`,`Rodar palavras-passe curtas todos os meses frustra mais os atacantes do que qualquer credencial fixa.`,`Incluir data de nascimento, nome do animal e equipa favorita personaliza a palavra-passe além da adivinhação.`,`Comprimento e entropia elevada, com frases longas únicas e nunca reutilizadas entre sites, resistem ao cracking.`]},
+{q:`O que é o phishing e que gatilhos psicológicos exploram os atacantes?`,o:[`Plugins de navegador desatualizados que interpretam HTML criado para executar código remoto em silêncio.`,`Gatilhos psicológicos - urgência, medo, autoridade, curiosidade - que levam a vítima a agir contra o próprio interesse.`,`Falhas de resolução DNS que desviam tráfego para servidores do atacante a imitar bancos legítimos.`,`Filtros de spam fracos que não analisam estatisticamente os cabeçalhos antes de a mensagem chegar.`]},
+{q:`O que é a tríade CIA (confidencialidade, integridade, disponibilidade) - e pode a segurança maximizar as três ao mesmo tempo?`,o:[`Sim: com orçamento e pessoal suficientes, as três propriedades atingem o máximo em simultâneo.`,`Só a confidencialidade importa; integridade e disponibilidade são preocupações secundárias de rotina.`,`A integridade domina sempre na prática, porque dados corretos compensam perdas de confidencialidade.`,`Não - os controlos entram em compromisso: medidas agressivas de disponibilidade enfraquecem a confidencialidade.`]},
+{q:`O que é malware e como diferem vírus, worms, trojans e ransomware?`,o:[`Os quatro termos descrevem código malicioso idêntico, distinguido apenas por convenções de marketing na indústria.`,`Vírus acoplam-se a hospedeiros; worms propagam-se sozinhos; trojans disfarçam-se; ransomware cifra dados e exige resgate.`,`Worms precisam de interação humana, enquanto os vírus se replicam sozinhos através da aplicação de email.`,`Trojans são defeitos de firmware; ransomware apenas apaga cópias de sombra sem cifrar nada.`]},
+{q:`Porque deve usar um gestor de palavras-passe em vez de memorizar palavras-passe?`,o:[`Guarda todas as credenciais em texto simples local, simplificando auditorias e a exposição acidental.`,`Gera segredos únicos de alta entropia por site, deixando apenas uma frase-mestra para guardar.`,`A lei exige, na maioria das jurisdições, software certificado de gestão de palavras-passe nos dispositivos.`,`O preenchimento automático impede categoricamente o phishing, verificando antes os domínios de destino.`]},
+{q:`O que é a autenticação de dois fatores (2FA) e porque é o 2FA por SMS mais fraco do que chaves de hardware ou apps TOTP?`,o:[`A entrega por SMS demora minutos, dando ao atacante janelas amplas em que os códigos rotativos expiram.`,`As operadoras desenharam o SS7 para que os clientes nunca recebessem mensagens de autenticação em roaming.`,`Os smartphones modernos não têm a antena dedicada necessária para receber mensagens curtas.`,`Troca de SIM, interceção SS7 e phishing de reencaminhamento capturam códigos SMS; chaves de hardware resistem.`]},
+{q:`O que acontece, técnica e legalmente, quando clica em «Concordo» nos Termos de Serviço?`,o:[`Forma um contrato geralmente exigível que concede direitos de uso de dados, embora cláusulas abusivas não sejam exequíveis.`,`Cria um gesto simbólico sem qualquer peso contratual em todos os sistemas jurídicos relevantes.`,`Transfere de imediato os direitos de autor de todo o conteúdo do utilizador para a plataforma.`,`Ativa apenas obrigações de pagamento; os termos de uso de dados nunca vinculam sem instrumento assinado.`]},
+{q:`O que são metadados e porque podem revelar mais do que o conteúdo da mensagem?`,o:[`Dados que descrevem outros dados - remetente, hora, localização, frequência - e revelam muitas vezes mais do que o conteúdo.`,`A parte do corpo cifrada das mensagens protegida por TLS durante a transmissão.`,`Fragmentos de ficheiros apagados que sobrevivem no suporte magnético apesar da limpeza pedida pelo utilizador.`,`Coleções proprietárias usadas pelos fornecedores para reconhecer famílias de malware nos pacotes de rede.`]},
+{q:`Qual é a diferença entre HTTP e HTTPS e o que garante (e não garante) o cadeado?`,o:[`Confiança total no site, legalidade verificada do negócio e ausência de publicidade maliciosa.`,`Que o dispositivo não tem infeções e que os ficheiros descarregados serão desinfetados automaticamente.`,`Cifra do transporte e verifica a identidade do titular do certificado - nunca a legitimidade ou honestidade do operador.`,`Navegação garantidamente sem anúncios e proteção garantida contra qualquer roubo de credenciais.`]},
+{q:`O que é engenharia social e porque contorna por completo as defesas técnicas?`,o:[`Os dispositivos de perímetro não conseguem analisar cabeçalhos de email em tempo útil nos picos de tráfego.`,`Explora diretamente a confiança humana; não existe patch que corrija a simpatia de uma pessoa.`,`Toda a campanha começa obrigatoriamente com uma falha zero-day contra equipamentos de perímetro.`,`As firewalls não têm capacidade de processamento para analisar anexos enviados pelos servidores de correio.`]},
+{q:`O que é uma atualização de software do ponto de vista da segurança - e porque criam os sistemas sem patch risco coletivo?`,o:[`Máquinas desatualizadas consomem mais eletricidade e sobrecarregam a rede elétrica e os vizinhos.`,`A violação da garantia permite aos ISP limitar a ligação, degradando a largura de banda da vizinhança.`,`As atualizações contêm sempre código malicioso escondido, distribuído por fornecedores comprometidos.`,`Os worms propagam-se através deles; a imunidade de grupo colapsa enquanto restarem focos de infeção.`]},
+{q:`O que é cifragem em repouso versus cifragem em trânsito?`,o:[`Em repouso é nos discos; em trânsito é a atravessar a rede entre extremos.`,`Em repouso é na RAM; em trânsito são os sinais dentro dos barramentos do processador.`,`Os dois termos são sinónimos de estados idênticos de informação protegida.`,`A cifragem em trânsito aplica-se só à nuvem; máquinas locais não conseguem proteção em repouso.`]},
+{q:`Porque é «grátis» muitas vezes o produto - qual é o modelo de negócio da vigilância?`,o:[`As plataformas gratuitas monetizam perfis comportamentais: a atenção e as preferências previstas são o verdadeiro produto.`,`Toda a aplicação gratuita contém spyware que recolhe teclas para revenda em mercados criminosos.`,`As agências governamentais financiam todas as aplicações populares em troca de acesso em tempo real.`,`As funcionalidades de cifra são sempre vendidas em planos premium separados do serviço básico.`]},
+{q:`O que é uma firewall e o que significa uma postura de negação por omissão?`,o:[`Os próprios administradores não têm acesso algum sob esta configuração maximamente restritiva.`,`Bloquear tudo o que não seja explicitamente permitido, exigindo justificação documentada para cada novo fluxo.`,`Permitir tudo salvo o que esteja em lista negra, reduzindo o trabalho do administrador.`,`Desligar temporariamente toda a filtragem até a documentação da política ser revista e aprovada.`]},
+{q:`O que é PII (informação pessoal identificável) e qual é o dano real de uma fuga de dados?`,o:[`Consequência prática mínima, desde que os registos roubados estivessem cifrados previamente.`,`O dano fica confinado ao desempenho bolsista e aos pacotes salariais da empresa atingida.`,`Os danos são teóricos, discutidos academicamente, sem consequências duradouras documentadas.`,`Roubo de identidade, fraude, perseguição e chantagem - danos que persistem e se agravam para as vítimas.`]},
+{q:`Qual é a diferença entre anonimato e pseudonimato?`,o:[`Os dois conceitos são descrições equivalentes de propriedades de não vinculação idênticas.`,`O pseudonimato protege mais, porque é mais fácil esconder a identidade com um alias do que ficar por identificar.`,`O anonimato não tem identificador; o pseudonimato mantém um alias vinculável que pode acabar por identificar alguém.`,`Ambas as práticas constituem crime na maioria das jurisdições quando usadas em comunicações ou comércio.`]},
+{q:`O que é a regra 3-2-1 das cópias de segurança e porque é que o ransomware torna as cópias offline essenciais?`,o:[`Manter três cópias, em dois tipos de suporte distintos, com uma cópia guardada offline e fora do local.`,`Restaurar em três dias, com instantâneos a cada duas horas, atingindo objetivos de recuperação de um minuto.`,`Três depositários, dois administradores com chaves e um responsável executivo pelos registos.`,`Três servidores em dois racks, no mesmo centro de dados de recuperação, com ligações de replicação.`]},
+{q:`O que são direitos digitais e porque importam as licenças de software livre e de código aberto (FLOSS) para a liberdade do utilizador?`,o:[`Reduzem drasticamente o custo de aquisição de software, tornando a tecnologia acessível a organizações e pessoas.`,`Garantem os direitos de usar, estudar, modificar e partilhar, permitindo auditoria independente e controlo real do utilizador.`,`A sua construção jurídica impede categoricamente que qualquer classe de defeito entre nas versões lançadas.`,`As suas restrições proíbem para sempre a exploração comercial, mantendo o mercado nas mãos dos desenvolvedores.`]},
+/* ---- Nível 2 ---- */
+{q:`Como funciona o TLS - handshake, certificados, autoridades de certificação - e que ataques visam cada etapa?`,o:[`Handshake, autoridades de certificação, negociação de cifras e retoma de sessão - cada etapa tem modos de falha próprios.`,`Apenas gargalos de processamento, em que as operações de cifra esgotam o CPU e provocam timeouts exploráveis.`,`Só defeitos de sequenciação na camada TCP, abaixo do protocolo criptográfico, inalcançáveis a partir do navegador.`,`Nada - as versões maduras de TLS resistem categoricamente a todos os ataques publicados em ambientes modernos.`]},
+{q:`Qual é a diferença entre criptografia simétrica e assimétrica e como os sistemas híbridos como PGP/Signal as combinam?`,o:[`A cifra simétrica é executada sozinha com rodadas extra, multiplicando a força por duas passagens de cálculo.`,`O intercâmbio assimétrico de chaves estabelece uma chave de sessão simétrica partilhada, equilibrando desempenho e autenticidade.`,`Duplo hashing nas duas metades da mensagem gera resumos compostos mais fortes do que a primitiva subjacente.`,`Os algoritmos rodam automaticamente de hora a hora, por listas aprovadas, tornando inúteis os textos cifrados intercetados.`]},
+{q:`O que é hashing versus cifragem e porque importam o sal e o alongamento de chaves (bcrypt, Argon2) nas palavras-passe armazenadas?`,o:[`As tabelas rainbow morrem perante o sal; as iterações de bcrypt/Argon2 tornam caro cada palpite de força bruta.`,`O alongamento comprime as bases de credenciais, reduzindo o armazenamento abaixo do texto simples não processado.`,`A combinação existe sobretudo para o papel do auditor; as GPUs modernas não conseguem tentar palpites offline.`,`O sal acelera a verificação do login, permitindo autenticar muitos utilizadores com muito menos CPU.`]},
+{q:`Em que difere o OSINT do hacking, legalmente, e o que é o «efeito mosaico» na recolha de informação?`,o:[`Painéis que organizam visualmente os fragmentos recolhidos em espaços de trabalho, segundo princípios de design de mosaico.`,`Cifrar separadamente cada peça de informação para que o adversário não reconstrua o quadro investigativo.`,`Uma técnica de esteganografia de imagem que embute pequenos fragmentos em fotografias inócuas.`,`Fragmentos individualmente inofensivos combinam-se num quadro revelador que excede em muito cada fonte isolada.`]},
+{q:`O que é modelação de ameaças (STRIDE, árvores de ataque) e porque deve acontecer na conceção, e não após a entrada em produção?`,o:[`Um diagrama que satisfaz requisitos documentais obrigatórios de organismos internacionais de certificação.`,`Falhas de arquitetura descobertas após a entrada em produção custam muito mais a corrigir - por vezes é impossível.`,`As equipas preferem produzir diagramas cedo porque a clareza dos requisitos reduz a confusão na implementação.`,`As seguradoras exigem modelação documentada antes de ativar apólices de responsabilidade por violações de dados.`]},
+{q:`O que é o princípio do menor privilégio e como se implementa em utilizadores, serviços e redes?`,o:[`Dar contas de administrador temporárias aos desenvolvedores em horário de trabalho e restringir os restantes a leitura.`,`Cada utilizador, serviço e segmento de rede recebe apenas os direitos mínimos necessários, por tempo limitado e auditados.`,`Desativar os registos para que insiders maliciosos não vejam que operações sensíveis geraram alertas.`,`Distribuir democraticamente credenciais elevadas, porque a responsabilidade partilhada elimina a responsabilidade individual.`]},
+{q:`O que é segmentação de rede e como limitariam VLANs e DMZs o movimento lateral?`,o:[`Os serviços públicos ganham prioridade de largura de banda e os segmentos internos são despriorizados em congestionamento.`,`Fronteiras de zona travam o movimento lateral: um anfitrião comprometido não pivota livremente para recursos internos.`,`Os campos de tag VLAN passam por transformação criptográfica contínua, impedindo a leitura dos quadros.`,`A segmentação substitui categoricamente o antivírus nas estações, tornando dispensável a deteção no anfitrião.`]},
+{q:`O que faz uma VPN na prática - e do que NÃO o protege (fingerprinting do navegador, o próprio fornecedor de VPN)?`,o:[`A visibilidade do ISP local sobre o conteúdo dos pacotes que atravessam o túnel cifrado.`,`A impressão digital do navegador, os cookies de rastreio, o malware no dispositivo e a confiança que deposita no fornecedor.`,`A exposição do IP real em direção a cada site que o cliente do túnel contacta.`,`A interceção passiva de tráfego não cifrado em redes sem fios hostis, em cafés.`]},
+{q:`Qual é a diferença entre varrimento de vulnerabilidades e teste de intrusão?`,o:[`O varrimento automático dá cobertura e localiza problemas conhecidos; o pentest manual dá profundidade e explora cadeias reais.`,`As duas atividades são iguais, diferindo só na terminologia de faturação preferida pelos prestadores.`,`O varrimento é ilegal em todo o mundo, enquanto o pentest autorizado beneficia de imunidade legal internacional.`,`Os pentesters nunca descobrem vulnerabilidades: validam apenas achados do scanner, reproduzindo relatórios impressos.`]},
+{q:`O que são as táticas MITRE ATT&CK e como se mapeiam no ciclo de vida real de uma intrusão?`,o:[`Bases de assinaturas antivírus para deteção heurística, ordenadas por prevalência de campanhas observadas.`,`Táticas e técnicas adversárias ao longo do ciclo de intrusão, do reconhecimento à exfiltração final.`,`Caixas de conformidade regulatória em quadros de auditoria que medem maturidade organizacional.`,`Interações da camada OSI, ignorando o comportamento do endpoint para além do cabeçalho do pacote.`]},
+{q:`Qual é a diferença entre uma colisão de hash e um ataque de pré-imagem - e quando deve desconfiar de um algoritmo como o MD5?`,o:[`A resistência à pré-imagem mantém-se, mas as colisões práticas de prefixo escolhido já quebram assinaturas e certificados.`,`Os algoritmos tornam-se não fiáveis automaticamente aos cinco anos, independentemente das propriedades matemáticas.`,`As colisões são curiosidades teóricas; os ataques reais contra implementações de MD5 nunca tiveram sucesso.`,`Só quando existirem pré-imagens invertidas baratas se deve abandonar uma função de hash para qualquer uso.`]},
+{q:`Como funcionam cookies, supercookies e píxeis de rastreio - e que defesas existem (uBlock, isolamento de primeira parte)?`,o:[`As janelas de navegação privada, que removem todo o vetor de armazenamento e derrotam a identificação entre sites.`,`Desativar o HTTPS, para que os rastreadores não consigam embutir píxeis nos fluxos cifrados que o navegador mostra.`,`Trocar de monitor periodicamente altera o canvas renderizado, confundindo scripts de fingerprinting.`,`Bloqueadores de conteúdo, isolamento de primeira parte, aleatorização de canvas e limpeza de armazenamento.`]},
+{q:`O que é segurança da cadeia de abastecimento e porque importam tanto incidentes como SolarWinds e xz-utils?`,o:[`Uma única fonte a montante envenenada compromete invisivelmente milhares de clientes a jusante que confiaram nela.`,`São incidentes raros, contidos e inofensivos, porque a automação de patches reverte alterações em horas.`,`Atingem apenas ecossistemas de código aberto; fornecedores proprietários têm pipelines estruturalmente imunes.`,`Os scanners de pacotes detetam automaticamente cada inserção maliciosa, tornando o problema quase irrelevante.`]},
+{q:`O que é cifragem de disco (LUKS, BitLocker, FileVault) e onde estão as suas fraquezas reais (cold boot, DMA, evil maid)?`,o:[`A matemática do AES-256, que quebra sob ataque sustentado de GPU em tempos práticos atuais.`,`Remanência de RAM em cold boot, ataques DMA, adulteração evil-maid e coerção sobre quem sabe a frase-passe.`,`Limitações de capacidade que impedem a expansão do texto cifrado nas geometrias habituais de disco.`,`Convenções de nomes de ficheiros que revelam classificações, apesar de a cifra setorial ser robusta.`]},
+{q:`Qual é a diferença entre IDS e IPS e porque estão ambos a ser substituídos por EDR/XDR?`,o:[`Os aparelhos legados foram proibidos após decisões judiciais que consideraram os registos inconstitucionais.`,`Os fornecedores de sensores endpoint baixaram preços, tornando o monitorização de rede economicamente irracional.`,`O tráfego cifrado cega os sensores de rede; a telemetria do endpoint vê processos, memória e comportamentos que as assinaturas perdem.`,`Os fabricantes descontinuaram definitivamente o hardware IDS, migrando à força todas as implementações.`]},
+{q:`O que é uma política de retenção de registos e como se equilibra a prontidão forense com a lei de privacidade (limites do RGPD)?`,o:[`Reter tudo indefinidamente, porque o registo abrangente supera sempre a privacidade individual nas organizações.`,`Apagar diariamente, porque os registos não contêm dados pessoais que mereçam consideração legal.`,`Reter apenas o que a investigação necessita - nem mais - com fundamento legal documentado.`,`A duração depende exclusivamente do orçamento de armazenamento, e não de requisitos legais aplicáveis.`]},
+{q:`O que é eliminação segura - porque «apagar» um ficheiro raramente é apagar, e o que fazem TRIM e wear-leveling aos rastos forenses?`,o:[`As bandeiras de proteção contra escrita impedem fisicamente a reescrita dos setores até desbloqueio manual.`,`A eliminação remove apenas ponteiros; resíduos, journaling, TRIM e wear-leveling deixam rastos recuperáveis.`,`A cifra impede matematicamente qualquer método de eliminação de resultar, independentemente das passagens.`,`Os sistemas operativos obrigam a passagem pela reciclagem, tornando impossível a remoção permanente.`]},
+{q:`O que é bug bounty versus divulgação responsável versus divulgação completa - e que ética tem cada uma?`,o:[`Recompensa é denúncia privada paga; responsável é corrigir e depois publicar; completa é divulgação pública imediata.`,`As três descrevem processos coordenados idênticos, diferindo só em quem emite o comunicado de imprensa.`,`A divulgação completa é sempre ilegal, e as recompensas proíbem contratualmente qualquer publicação.`,`A divulgação responsável obriga o investigador a entregar as falhas ao fornecedor para sempre, sem reconhecimento.`]},
+{q:`O que é copyleft (GPL) versus permissivo (MIT/Apache) e como afeta o licenciamento a auditabilidade de segurança?`,o:[`O copyleft proíbe para sempre o uso comercial; licenças permissivas cobrem apenas redistribuição amadora e educativa.`,`Licenças permissivas obrigam a publicar o código derivado; o copyleft permite fechar melhorias da comunidade.`,`Ambas funcionam sobretudo como instrumentos de registo de marcas, não sobre direitos de código.`,`A GPL obriga a manter livres os derivados; MIT/Apache permitem reutilização proprietária - moldando quem audita o quê.`]},
+{q:`Qual é a diferença entre privacidade por conceção, privacidade por omissão e minimização de dados no RGPD?`,o:[`Salvaguardas incorporadas na arquitetura; configurações protetoras por omissão; recolha limitada ao estritamente necessário.`,`Três sinónimos do RGPD para a mesma obrigação, redigidos de forma diferente em artigos distintos.`,`Minimização é apagar bases diariamente; omissão são pop-ups de consentimento; conceção é auditoria anual.`,`Conceção refere-se à interface; omissão aos banners de cookies; minimização a algoritmos de compressão.`]},
+/* ---- Nível 3 ---- */
+{q:`Como conduziria uma investigação OSINT completa a uma organização - da pegada passiva à correlação de fugas de dados - mantendo a sua pegada a zero?`,o:[`Recolha passiva - registos de certificados, arquivos, coleções de fugas - por infraestrutura anonimizada, sem tocar no alvo.`,`Varreduras agressivas de portas em todo o espaço de endereçamento alocado, para enumerar serviços expostos.`,`Chamadas de pretexto a rececionistas, a fazer-se passar por TI interno com urgência em credenciais.`,`Ping sweeps contínuos em todas as sub-redes registadas, sondando respostas ao longo do horário de trabalho.`]},
+{q:`Como prejudicam os problemas de atribuição a informação sobre ameaças e porque são as operações de «falsa bandeira» uma preocupação real na análise de Estados-nação?`,o:[`A resolução de nomes é lenta, atrasando o analista para além da janela de decisão durante campanhas ativas.`,`Infraestrutura, ferramentas e tradecraft são alugadas, reutilizadas e deliberadamente plantadas - as falsas bandeiras desestabilizam conclusões.`,`Os registos expiram automaticamente ao fim de setenta e duas horas, apagando qualquer rasto.`,`Os atores partilham assinaturas de antivírus, tornando as deteções indistinguíveis entre rivais.`]},
+{q:`Como funciona o encaminhamento em cebola do Tor ao nível do protocolo e que vetores realistas de desanonimização existem (correlação de tráfego, nós de saída, fingerprinting)?`,o:[`Correlação por adversários com posição global, saídas maliciosas, fingerprinting do navegador e erros operacionais.`,`Fatorizar os módulos RSA das chaves de identidade dos relays com recozimento quântico.`,`Adivinhar a sequência de camadas, já que o encaminhamento deriva de listas previsíveis de nós.`,`Serviços centrais que registam todos os pedidos de circuito, com origem e destino.`]},
+{q:`O que é um ataque de canal lateral e como o tempo, o consumo, a cache (Spectre/Meltdown) e canais acústicos quebram garantias matemáticas?`,o:[`Comprimentos de chave insuficientes face à capacidade de fatorização aplicada a infraestruturas de chave pública.`,`Portas abertas que expõem versões antigas com comandos de gestão sem autenticação.`,`Fugas da implementação - tempo, estado de cache, consumo - que contornam as garantias matemáticas.`,`Versões antigas de TLS negociadas quando os clientes baixam por compatibilidade retroativa.`]},
+{q:`Como conceberia um processo forense digital que preserve a cadeia de custódia - aquisição, imagem, hash, cronologia - para que a prova resista em tribunal?`,o:[`Capturas de ecrã oportunas do ambiente ativo, poucos momentos antes de desligar e selar as máquinas.`,`Cópia casual de ficheiros por exploradores gráficos, seguida de testemunho sobre as memórias do examinador.`,`Cadeia de custódia documentada, imagem verificada por hash, ferramentas padronizadas e metodologia reproduzível.`,`Dependência exclusiva da memória do investigador, com notas manuscritas mantidas em privado.`]},
+{q:`O que é forense de memória e porque importam os artefactos voláteis (processos, código injetado, chaves) mais do que os de disco?`,o:[`A RAM física excede os discos atuais, preservando superfícies de prova proporcionalmente maiores.`,`A volatilidade guarda processos em execução, código injetado, chaves desbloqueadas e sockets - nunca gravados em disco.`,`Os artefactos de disco são sempre fabricados pelo journaling, enquanto a RAM preserva a verdade.`,`Os timestamps da memória nunca sofrem desvio de relógio, ao contrário dos do sistema de ficheiros.`]},
+{q:`Como funciona a anti-forense - manipulação de timestamps, limpeza de registos, esteganografia - e como contra-atacam os investigadores?`,o:[`O ocultamento esteganográfico é absolutamente indetetável por definição, frustrando qualquer metodologia.`,`Timestamps manipulados e registos apagados deixam lacunas suspeitas - também elas artefactos - contrariadas por correlação redundante.`,`A limpeza fiável resulta sempre contra qualquer examinador, garantindo liberdade permanente.`,`Anti-forense descreve apenas evasão de antivírus, sem relação com prova ou tribunal.`]},
+{q:`O que é a economia dos zero-days: como são negociados, precificados e armados os exploits - e que ética têm esses mercados?`,o:[`Os fornecedores leiloam publicamente as próprias falhas, mantendo transparência sobre preços.`,`Os corretores leiloam capacidades exclusivas, escaladas pela longevidade e furtividade do alvo; a ética depende do comprador.`,`Os investigadores publicam tudo livremente, monetizando por consultoria e celebrando publicamente as contribuições.`,`As listas de exploits expiram semanalmente, forçando recompra contínua e receita recorrente.`]},
+{q:`Como falha o PKI na prática - CAs desonestas, transparência de certificados, DANE - e como seria uma alternativa que minimize a confiança?`,o:[`A matemática RSA colapsa sob ataques de rede dirigidos a comprimentos de chave de produção.`,`Qualquer de centenas de autoridades pode trair a confiança; as mitigações passam por registos de transparência, pinning e DANE.`,`Os comprimentos de chave provaram ser excessivos, permitindo adversários quânticos antes do previsto.`,`Os navegadores guardam certificados offline para sempre, impedindo a verificação de revogação.`]},
+{q:`Qual é a diferença entre indicadores e assinaturas de OPSEC e como construiria um perfil pessoal com o ciclo de cinco passos (identificar informação crítica, ameaças, vulnerabilidades, risco, contramedidas)?`,o:[`Comprar ferramentas, instalar tudo, aceitar as omissões, ignorar manutenção e assumir proteção permanente.`,`Identificar informação crítica, enumerar ameaças, encontrar vulnerabilidades, ponderar riscos, aplicar contramedidas - e iterar.`,`Cifrar discos, esconder metadados, negar respostas, enganar contactos e repetir a cada quinzena.`,`Varrer semanalmente, corrigir o que aparecer, revarrer e voltar a corrigir, esperando nunca ser comprometido.`]},
+{q:`Como detetam os sistemas modernos de EDR os adversários e como os testa uma equipa vermelha (LOLBins, living-off-the-land, syscalls diretos, pontos cegos)?`,o:[`Renomear executáveis maliciosos para svchost.exe basta, porque os motores comparam sobretudo nomes de ficheiro.`,`Bombardear analistas SOC com email cria fadiga de alertas, escondendo o beaconing real no ruído.`,`LOLBins, syscalls diretos, unhooking e execução em memória - misturar ruído de telemetria com atividade administrativa legítima.`,`Desativar manualmente todos os agentes instalados e depois operar livremente no ambiente indefeso.`]},
+{q:`O que são Kerberoasting, Pass-the-Hash e Golden Ticket - e que mudanças arquiteturais derrotam realmente o roubo de credenciais?`,o:[`Impor palavras-passe mais longas, porque catorze caracteres resistem definitivamente ao cracking offline.`,`Renomear a conta Administrator, porque o Windows não localiza principais de segurança bem conhecidos renomeados.`,`Administração em camadas, credential guard e contas de serviço geridas - mudança arquitetural que retira privilégios de domínio excessivos.`,`Instalar antivírus de assinatura em todo o lado, que deteta ferramentas pass-the-hash por base de dados estática.`]},
+{q:`Como muda a criptografia pós-quântica os modelos de ameaça - e porque é «colher agora, decifrar depois» um risco atual?`,o:[`Os computadores quânticos comerciais já decifram RSA hoje, e os arquivos estão expostos.`,`O armazenamento ficou grátis, por isso os adversários guardam texto cifrado sem intenção estratégica.`,`O tráfego gravado hoje, sob pressupostos fracos, aguarda criptanálise quântica futura que quebra RSA/ECC.`,`As implementações de AES falharão no próximo ano, porque a cifra de bloco se degrada.`]},
+{q:`Qual é o quadro legal do pentesting (CFAA, Computer Misuse Act, âmbitos de autorização) - e onde cruzam os hackers éticos mais vezes a linha por acidente?`,o:[`Varrer o próprio laboratório contra máquinas vulneráveis criadas de propósito e VMs descartáveis.`,`Deriva de âmbito - sondar além da autorização escrita, ou continuar após encontrar dados sensíveis.`,`Instalar o Kali Linux, já que possuir distribuições de duplo uso é crime em várias jurisdições.`,`Ler entradas CVE públicas, que exigem autorização prévia do fornecedor.`]},
+{q:`Como endureceria um servidor Linux desde o metal nu: parâmetros de kernel, MAC (SELinux/AppArmor), minimização de serviços, infraestrutura imutável?`,o:[`Instalar dois antivírus concorrentes em simultâneo, duplicando a cobertura de assinaturas.`,`Ecrãs de login gráficos atraentes em vez da consola, dissuadindo ataques físicos.`,`Reinícios semanais programados, limpando persistências sem registo no arranque.`,`Ajuste de sysctl, SELinux/AppArmor em enforcing, minimização de serviços e infraestrutura imutável por código.`]},
+{q:`O que é fuzzing (AFL, mutação guiada por cobertura) e porque transformou a descoberta de vulnerabilidades no FLOSS?`,o:[`Ciclos de feedback orientam as entradas para caminhos novos, revelando falhas profundas de memória com pouco trabalho humano.`,`O fuzzing substitui categoricamente a revisão manual, eliminando a necessidade de mantenedores experientes.`,`A instrumentação compila mais depressa, incentivando ciclos de desenvolvimento rápidos.`,`O fuzzing documenta APIs, gerando documentação de referência que os mantenedores negligenciam.`]},
+{q:`Em que difere a esteganografia da cifragem e que métodos de deteção existem (análise estatística, aprendizagem profunda)?`,o:[`Tentar palavras-passe comuns contra arquivos embutidos em imagens suspeitas.`,`Análise estatística de distribuições LSB e classificadores treinados para separar capas de portadoras.`,`Ler extensões de ficheiro com atenção, já que as cargas costumam renomear os contentores.`,`Força bruta à resolução da imagem até os dados escondidos emergirem nos píxeis reconstruídos.`]},
+{q:`Qual é a tensão entre mensagens E2EE e acesso legal - tecnicamente (escrow de chaves, pesquisa no cliente) e eticamente?`,o:[`Os custos de largura de banda disparam quando a infraestrutura de pesquisa é implementada em redes mundiais.`,`A renderização de emojis quebra de forma imprevisível quando os fornecedores inspecionam o conteúdo.`,`Escrow e pesquisa do lado do cliente criam fraquezas sistémicas - a backdoor para as autoridades serve quem ataca.`,`Os ficheiros de backup crescem, pressionando as quotas de armazenamento dos planos gratuitos.`]},
+{q:`Como funcionam as fugas de contentores e VMs e em que pressupostos de fronteira de isolamento confiam os inquilinos da nuvem?`,o:[`Só firewalls de perímetro, porque os fornecedores garantem que nenhum tráfego cruza fronteiras entre inquilinos.`,`A cifra dos dados do cliente, que impede estruturalmente os vizinhos de tentar escapar.`,`A relocalização física regular dos servidores, confundindo quem procura acesso persistente.`,`Fronteiras de hipervisor e de contentor resistentes a escape, separando cargas de trabalho de inquilinos e anfitriões.`]},
+{q:`O que é emulação de adversários versus red teaming versus purple teaming - e como se mede objetivamente a melhoria defensiva?`,o:[`Mapear as técnicas executadas contra a percentagem de deteção registada, antes e depois da remediação.`,`Medir a moral da equipa vermelha e a frustração decrescente da azul através de inquéritos de satisfação.`,`Contar os achados que a equipa azul ignorou nos debriefings, demonstrando ceticismo saudável.`,`Reportar o volume bruto de registos, assumindo que mais armazenamento equivale a mais maturidade.`]},
+/* ---- Nível 4 ---- */
+{q:`Desanonimizar um serviço oculto do Tor - qual é o fator limitante?`,o:[`Descobrir os endereços .onion, que exige rastreamento especializado indisponível fora dos serviços de informações.`,`Correlação de tráfego que exige pontos de observação privilegiados, agravada por deslizes comportamentais e paciência.`,`Quebrar a cifra em camadas, que excede o orçamento criptanalítico de qualquer Estado-nação.`,`Aceder ao registo central do Tor, que guarda permanentemente cada descritor com a identidade do pedido.`]},
+{q:`Reconstruir um sistema de ficheiros cifrado e apagado a partir de forense chip-off depende de...`,o:[`Pedir as chaves-mestras ao fabricante por tratados de auxílio judiciário, contra fabricantes relutantes.`,`Resíduos de wear-leveling, células de cache do controlador e volumes ocultos plausíveis que sobrevivem a limpezas lógicas.`,`Campos de redundância CRC que reconstroem setores apagados a partir da paridade distribuída pelos discos.`,`Entradas de journal codificadas por cor com metadados da alocação anterior, legíveis por utilitários forenses.`]},
+{q:`A verificação formal de protocolos criptográficos (Tamarin, ProVerif) apanha o que a revisão manual perde porque...`,o:[`Os provadores automáticos leem especificações muito mais depressa do que um comité de revisores.`,`Testes aleatórios executam mais iterações por noite, revelando estatisticamente falhas de baixa probabilidade.`,`Os passes de otimização do compilador são avaliados, apanham transformações que ninguém antecipa.`,`A exploração exaustiva do espaço de estados revela interleavings sutis e corridas em protocolos dados como certos.`]},
+{q:`Pilhas de engano da teoria dos jogos num SOC produzem...`,o:[`Prova garantida em tribunal, porque cada interação do atacante com iscos fica registada.`,`Custos de infraestrutura reduzidos, porque honeypots são mais baratos do que hardening.`,`Latência de rede mais baixa, porque os segmentos de engodo atalham o encaminhamento.`,`Custos inflacionados para o atacante e colheita de informação - os engodos forçam gasto e revelam tradecraft.`]},
+{q:`Resolvem os enclaves seguros e a computação confidencial (canais laterais em TEE, falhas de atestação) o problema da confiança no hardware?`,o:[`Resolvem fisicamente: a atestação em silício elimina a influência do fabricante sobre qualquer medição.`,`Deslocam o problema: a atestação ancora em chaves do fabricante e os canais laterais continuam exploráveis.`,`Não deslocam nada, porque enclaves são abstrações de software indiferentes à confiança física.`,`Resolvem criptograficamente: assinaturas encadeadas tornam qualquer comprometimento visível.`]},
+{q:`Arquitetar uma rede nacional de anonimato resistente a adversários passivos globais - mistura, tráfego de cobertura, desenho resistente a metadados - troca...`,o:[`Força criptográfica, porque os atrasos das mixes encurtam os horários de chaves para caber na latência.`,`Comprimento de chave, porque coberturas maiores exigem módulos menores para caber nos protocolos overlay.`,`Desempenho - tráfego de cobertura, atrasos de mistura, custo da descentralização - em troca da opacidade de quem fala com quem.`,`Fiabilidade de DNS, porque a indireção dos resolvers colapsa quando as camadas de anonimato excedem os timeouts.`]},
+{q:`A cadeia de confiança TPM/arranque medido (TPM, Secure Boot) ancora, em última análise, em...`,o:[`A frase-passe do utilizador, que desbloqueia as medições guardadas nas avaliações seguintes.`,`A camada de hipervisor, que medeia a atestação entre convidados e terceiros.`,`O navegador, cujas cadeias de certificados validam as cotações de medição apresentadas.`,`Chaves e firmware do fabricante a montante - movendo, em vez de eliminar, a raiz de confiança.`]},
+{q:`Uma avaliação de impacto de privacidade a um sistema de rastreio de contactos ou a uma CBDC falha a proporcionalidade quando...`,o:[`Os custos de implementação excedem o orçamento operacional previsto, minando a justificação económica.`,`Os utilizadores protestam nas consultas públicas, independentemente das salvaguardas técnicas.`,`A estética da interface desilude os revisores, pois a adoção depende da experiência do utilizador.`,`A rastreabilidade das transações excede o que a eficiência dos pagamentos plausivelmente exige - os meios necessários não ficam provados.`]},
+{q:`A lição do Dual_EC_DRBG (kleptografia, padrões sabotados)?`,o:[`Os padrões do NIST têm revisão internacional perfeita; a sabotagem deliberada é revisionismo paranoico.`,`Kleptografia: parâmetros escolhidos pelo atacante permitem que uma constante secreta preveja as saídas - processos de conceção transparentes tornam-se obrigatórios.`,`A matemática das curvas elípticas é intrinsecamente suspeita, justificando abandonar todo o domínio.`,`Os geradores aleatórios não conseguem incorporar backdoors; o episódio prova mal-entendido jornalístico.`]},
+{q:`Detetar implantes de firmware de Estados-nação com anos (bootkits UEFI, persistência em routers) exige...`,o:[`Antivírus de assinatura, cujas bases catalogam implantes UEFI conhecidos por hash estático.`,`Reinstalar o sistema operativo repetidamente, já que a persistência existe só acima do bootloader.`,`Scanners de frequência a varrer escritórios à procura das emissões rádio que os implantes geram.`,`Atestação de integridade no arranque comparada com linhas de base, mais medições ao nível do hardware.`]},
+{q:`Quando é fiável a engenharia reversa com aprendizagem automática (recuperação de semântica, descompilação) e quando está confiantemente errada?`,o:[`Em binários sem símbolos, onde a ausência de nomes torna qualquer inferência semântica impossível.`,`Em builds de código aberto, porque a compilação pública reproduz o original e torna os padrões vazios.`,`Nunca - os modelos modernos reconstroem a semântica com precisão em todas as arquiteturas testadas.`,`Em código novo e ofuscado - os modelos alucinam com confiança fora da distribuição, exigindo sempre corroboração humana.`]},
+{q:`O que faz uma investigação OSINT passar a ofensiva nos diferentes regimes legais (lei dos EUA vs privacidade na UE vs localização de dados)?`,o:[`Consultar registos WHOIS, que constituem acesso não autorizado segundo a lei de uso indevido de computadores.`,`Ver perfis públicos de LinkedIn, que legalmente constituem personificação quando feitos com identidade assumida.`,`Ler registos públicos, porque agregar documentos em linha envolve leis de proteção de dados.`,`Sondagem ativa, pretexto sob falsa qualidade ou visar indivíduos sem base legal - depende da jurisdição.`]},
+{q:`Qual é a lição empírica dos prazos de divulgação coordenada de 90 dias?`,o:[`Os prazos acabavam sempre em litígio, ensinando os investigadores a calar-se quando o fornecedor ignora.`,`Fornecedores recetivos aceleraram patches; correções apressadas saíram com falhas; os que ignoraram forçaram decisões de risco público.`,`Os fornecedores aprenderam a ignorar os repórteres, porque publicar aos noventa dias nunca teve consequências.`,`O efeito provou-se estatisticamente indistinguível da coordenação aberta, tornando prazos fixos inúteis.`]},
+{q:`Atacar modelos de ML (exemplos adversários, inversão de modelo, inferência de pertença, envenenamento de dados) significa, para ferramentas de segurança com IA, que...`,o:[`A assistência por IA continua fidedigna, porque os modelos de produção estão fora do alcance do adversário.`,`A própria ferramenta passa a superfície de ataque - envenenamento, entradas adversárias e inversão criam exposição na cadeia de abastecimento.`,`Só os classificadores de imagem têm superfície relevante; deteção e análise binária ficam intactas.`,`O erro humano desaparece quando os modelos tratam a triagem e a correlação inicial.`]},
+{q:`A interceção legal cruza-se com infraestrutura cifrada, efémera e de execução remota - a interação é...`,o:[`Os mandados aplicam-se igualmente a servidores e ambientes serverless, pois os intermediários guardam registos permanentes.`,`Os fornecedores registam tudo voluntariamente para sempre, tornando a interceção obsoleta na nuvem.`,`As questões políticas tornam-se irrelevantes, porque a computação transitória esvazia o debate.`,`Cargas efémeras e de execução remota não deixam nada a intercetar - forçando exigências de acesso no lado do cliente, reabrindo backdoors.`]},
+{q:`Auditar uma árvore de dependências FLOSS à procura de comportamento malicioso, à escala do código aberto, exige...`,o:[`Builds reproduzíveis, assinatura de proveniência Sigstore, defesas contra confusão de dependências, SBOM e telemetria de confiança nos mantenedores.`,`Cada contribuidor lê pessoalmente cada linha transitiva, porque a automação cria pontos cegos inaceitáveis.`,`Confiar apenas nos checksums do gestor de pacotes, que garantem a integridade das submissões.`,`Evitar para sempre dependências de terceiros, internalizando tudo para eliminar o problema.`]},
+{q:`Porque falharam historicamente todas as propostas técnicas de escrow de chaves?`,o:[`Falhas de marketing: as propostas eram sólidas, mas as campanhas públicas não explicaram os benefícios.`,`Penalizações de desempenho: a verificação tornava o comércio lento, apesar de a arquitetura funcionar.`,`Rejeição judicial unânime: os tribunais derrubaram todos os esquemas em todas as jurisdições.`,`A chave de escrow torna-se um alvo catastrófico - ninguém consegue restringir tecnicamente o acesso apenas aos bons.`]},
+{q:`Quantificar a eficácia do OPSEC para «passar despercebido» significa...`,o:[`Contar os saltos de proxy, assumindo que a profundidade de encaminhamento equivale ao anonimato.`,`Análise de taxa-base: medir a distinção de horários, linguagem e impressão digital contra linhas de base populacionais.`,`Contratar pentesters todos os anos, tratando os achados sobre os seus hábitos como medida definitiva.`,`Declarar o exercício inquantificável, porque o anonimato resiste a qualquer instrumento empírico.`]},
+{q:`Qual é o problema central de contenção dos sistemas de IA agêntica com acesso a ferramentas?`,o:[`Os custos de tokens disparam, pois os agentes que perseguem cadeias queimam orçamentos.`,`Os limites de tamanho do modelo travam a capacidade, limitando o dano possível.`,`Os tetos de latência restringem o dano em tempo real, dando janelas de reação aos defensores.`,`Confusão por prompt injection: os agentes não distinguem instruções de dados - exigindo arquiteturas de capacidade isolada.`]},
+/* ---- Nível 5 ---- */
+{q:`É a segurança perfeita alcançável ou é a segurança fundamentalmente um problema económico (falha de mercado, incentivos desalinhados, resiliência movida por seguros)?`,o:[`Incentivos desalinhados - os fornecedores externalizam o custo das violações e os utilizadores não avaliam a qualidade - sustentam o subinvestimento.`,`A aquisição de hardware domina o orçamento, deixando pouca margem para recrutar pessoal qualificado.`,`A matemática criptográfica é demasiado exigente para qualquer equipa realisticamente financiada.`,`Os adversários têm sempre mais recursos, tornando o gasto defensivo estruturalmente inútil.`]},
+{q:`Podem o anonimato e a responsabilidade coexistir numa sociedade digital - ou é o modelo pseudónimo (identidade ponderada por reputação) o único meio-termo viável?`,o:[`Legislação universal de nome real, com identificação do Estado associada a cada conta e transação.`,`Vigilância abrangente com conselhos independentes a auditar o acesso retroativamente.`,`Pseudonimato ponderado por reputação: identidade persistente e conquistada, não vinculável à identidade legal sem causa extraordinária.`,`Anonimato absoluto e não rastreável, aceitando que algumas vítimas fiquem sem qualquer recurso cível.`]},
+{q:`Quem deve deter o poder de decifrar: governos, indivíduos ou algoritmos - e o que implica cada resposta para a arquitetura da internet?`,o:[`Consequências estruturais mínimas, porque o acesso legal estreito não toca nos restantes princípios da arquitetura.`,`Mais privacidade, porque a custódia estatal dissuade melhor a exploração criminal do que os indivíduos.`,`Melhor desempenho, porque pontos centrais de decifração otimizam o encaminhamento.`,`Recentrar a infraestrutura em pontos de acesso garantidos, desmantelando os modelos de confiança ponta-a-ponta.`]},
+{q:`É o direito à privacidade um direito natural, uma construção legal ou um conceito obsoleto num mundo de sensores ambientais e dados inferidos?`,o:[`A privacidade tem apelo de moda; os consumidores premeiam marcas discretas e disciplinam o mercado.`,`Os mais jovens ignoram as normas de partilha, o que mostra que a atitude muda para aceitar a exposição.`,`Os quadros legais já resolveram a recolha, tornando redundantes as objeções filosóficas.`,`A intimidade inferida a partir de dados ambientais revela traços nunca divulgados - e faz colapsar o consentimento.`]},
+{q:`Qual é a fronteira ética entre OSINT para jornalismo/investigação e doxxing - e quem arbitra quando «disponível publicamente» ≠ «eticamente utilizável»?`,o:[`Os algoritmos de publicidade das plataformas, que classificam sinais de assédio melhor do que um conselho editorial.`,`As agências de segurança nacionais, cujas classificações prevalecem sobre o juízo jornalístico.`,`Os próprios visados, porque o travão ético exige consentimento antes de publicar o que foi recolhido.`,`Ninguém de forma neutra - as normas dependem do interesse público, do dano mínimo e de assimetrias de consentimento.`]},
+{q:`Produz o código aberto software mais seguro ou apenas software auditável que poucos auditam? O que mostram, em conjunto, Heartbleed, xz e Log4Shell?`,o:[`Infraestrutura crítica assenta em código mantido por voluntários, estruturalmente subfinanciado apesar de teoricamente auditável.`,`A popularidade dá segurança, porque a implantação generalizada atrai revisão independente proporcional.`,`O desenvolvimento proprietário provou ser superior: nunca surgiram defeitos idênticos em equivalentes fechados.`,`Só linguagens inseguras de memória causaram as falhas, ilibando mantenedores e modelos de financiamento.`]},
+{q:`É possível a dissuasão cibernética entre atores assimétricos - ou a falha de atribuição a condena como condena a dissuasão no terrorismo?`,o:[`Os atacantes são clinicamente destemidos, ao contrário dos adversários convencionais.`,`A ambiguidade da atribuição permite negar envolvimento, cortando a ligação necessária a uma retaliação credível.`,`O direito internacional proíbe todas as armas cibernéticas, eliminando a retaliação lícita.`,`A defesa tem permanência inerente: os atacantes não ganham estrategicamente contra programas financiados.`]},
+{q:`Devem os programadores de exploits assumir responsabilidade moral pelo dano a jusante - e justifica o duplo uso a publicação sem restrições?`,o:[`Nenhuma: as ferramentas são moralmente neutras, independentemente do uso previsível.`,`Culpabilidade criminal incondicional para qualquer investigador cujo trabalho acabe por permitir abuso.`,`Os funcionários públicos têm toda a responsabilidade; investigadores independentes ficam fora de qualquer escrutínio.`,`É contestado: a investigação de duplo uso tem valor defensivo, mas a decisão de publicar cria dano previsível que escala.`]},
+{q:`Que dever têm os engenheiros de países livres de construir infraestrutura anónima para dissidentes sob regimes autoritários?`,o:[`Nenhum: o mercado aloca o esforço de desenvolvimento a quem pode pagar.`,`Reportar os padrões de vigilância às Nações Unidas, evitando envolvimento técnico direto.`,`Recusar ferramentas de anonimato, porque servem sobretudo criminosos e não dissidentes legítimos.`,`Há um argumento forte para priorizar infraestrutura resistente à censura e protetora de metadados, pesando com honestidade o abuso possível.`]},
+{q:`Como deve a lei tratar ferramentas ofensivas automatizadas (pentesters de IA, worms autónomos) - é o atual direito de responsabilidade estruturalmente incapaz de atribuir culpa?`,o:[`Os tribunais não gostam de tecnologia, gerando precedentes inconsistentes quando há prova técnica.`,`Os juízes não têm literacia técnica, o que se resolve com melhor triagem de peritos.`,`Há sempre donos identificáveis, e a negligência aloca a responsabilidade em todos os cenários.`,`A causalidade esbate-se entre programador, operador e agente; a adaptação autónoma derrota a exigência de intenção.`]},
+{q:`É o «direito à reparação» uma questão de segurança, de propriedade ou de liberdade - e como o firmware proprietário prejudica as três?`,o:[`As peças custam demasiado, prejudicando consumidores e enriquecendo as redes autorizadas.`,`A garantia anula-se com a reparação independente, desencorajando proprietários capazes.`,`O firmware bloqueado cria monopólios de reparação, impede patches independentes e retira o controlo ao dono.`,`As restrições são nacionalismo económico, protegendo emprego doméstico contra concorrentes.`]},
+{q:`Pode a autodeterminação digital (propriedade dos dados, identidade portátil, software local-first) derrotar o capitalismo de vigilância - ou o efeito de rede recentraliza inevitavelmente o poder?`,o:[`Sim, trivialmente: quando os utilizadores controlam o armazenamento, os incentivos de rede dissolvem-se sem qualquer intervenção arquitetural.`,`Certamente não: os utilizadores preferem a conveniência da nuvem, votando contra o self-hosting por preferência revelada.`,`Absolutamente, desde que as lojas de aplicações proíbam os SDK de rastreio, o que elimina os modelos de negócio.`,`Incerto - os efeitos de rede recentralizam sem tréguas; sobreviver exige mandatos de interoperabilidade ao nível do protocolo.`]},
+{q:`Sociedade Sybil: quando personas geradas por IA se tornam indistinguíveis de humanos, o que acontece aos direitos de anonimato e à «pessoalidade digital»?`,o:[`Nada muda, porque as tecnologias CAPTCHA distinguem fiável e indefinidamente contas automatizadas com esquemas de desafio em evolução.`,`Os bots adquirem personalidade jurídica automaticamente, com proteções constitucionais ao ultrapassar o limiar de equivalência comportamental.`,`O pessoal de moderação atual chega, porque os revisores humanos continuam a superar toda a deteção automatizada.`,`A verificação comportamental colapsa; a identidade passa para esquemas de prova de pessoalidade com custos elevados de privacidade.`]},
+{q:`O modelo FLOSS escala para a IA? O que significa peso aberto versus dados de treino abertos para a auditabilidade - e é o «openwashing» o novo teatro de segurança?`,o:[`Publicar conjuntos de dados de treino mais limpos: expurgar registos sensíveis preservando a fidelidade estatística para investigação.`,`Proclamar abertura através de pesos lançados mas retendo os dados de treino e a proveniência, limitando a auditabilidade.`,`Fechar todos os modelos para sempre, selando retroativamente checkpoints antes acessíveis atrás de licenças comerciais.`,`Abusar da palavra «aberto» nas interfaces de marketing, um exercício cosmético de marca sem significado substantivo.`]},
+{q:`É a vigilância em massa alguma vez justificada - sob que padrão probatório, com que salvaguardas institucionais?`,o:[`Níveis de ameaça anunciados, que licenciam picos proporcionais de recolha sempre que os avisos oficiais elevam a prontidão.`,`Sondagens de opinião, porque o conforto da maioria legitima a recolha em massa sob governação maioritária.`,`Disponibilidade tecnológica: as agências implantam necessariamente qualquer capacidade que os adversários tenham.`,`Limiares probatórios e salvaguardas institucionais - a recolha dirigida supera historicamente a em massa em eficácia e direitos.`]},
+{q:`Governação do ciberespaço: é realista uma ciberpaz baseada em tratados ou é utópica?`,o:[`A verificação assemelha-se à contagem de ogivas nucleares: indicadores observáveis permitem monitorizar o cumprimento.`,`Já existe por completo: instrumentos ratificados regem hoje a conduta dos Estados, restando apenas lacunas processuais.`,`O conflito é inevitável de qualquer forma, por isso os tratados desperdiçam capital negociador que renderia mais em capacidade ofensiva.`,`Enfrenta ceticismo profundo: a verificação do cumprimento não tem nada parecido com a observabilidade da contagem de mísseis.`]},
+{q:`O que significa «consentimento» quando o tratamento de dados é incompreensível (inferência de ML opaca) - e está morto todo o paradigma de aviso e consentimento?`,o:[`Os utilizadores tornam-se preguiçosos e clicam nos intersticiais porque as interfaces de padrões obscuros frustram a deliberação informada.`,`As cadeias de inferência tornam-se incompreensíveis - o consentimento com sentido pressupõe uma compreensão que o tratamento opaco destrói.`,`Os reguladores interferem com mandatos sobrepostos e contraditórios, sobrecarregando os editores com avisos em camadas impossíveis.`,`As aplicações multiplicam pop-ups, excedendo o orçamento cognitivo e provocando recusas reflexas independentemente do conteúdo.`]},
+{q:`É a segurança por obscuridade sempre má, ou é o princípio de Kerckhoffs uma idealização que a defesa em camadas real viola em silêncio por todo o lado?`,o:[`Sim - categoricamente, porque mecanismos escondidos acabam por se revelar e nada resta quando são descobertos.`,`Não - esconder supera a cifra: fraquezas não descobertas nunca são exploradas, tornando o segredo superior.`,`Só o código aberto sofre de visibilidade, o que explica por que os equivalentes proprietários têm menos defeitos.`,`O ideal de Kerckhoffs rege as primitivas centrais, mas a defesa em camadas trata legitimamente a opacidade da implementação como atrito.`]},
+{q:`Qual é a relação entre privacidade e liberdade de pensamento - pode a liberdade cognitiva sobreviver à previsão comportamental generalizada?`,o:[`Sem significado - a cognição ocorre em privado de qualquer forma, pois nenhuma observação externa penetra na deliberação subjetiva.`,`Irrelevante nas democracias: os efeitos de arrefecimento documentam-se só em regimes autoritários, poupando as instituições liberais.`,`A previsão comportamental molda as escolhas antes da deliberação - a vigilância converte a vida interior em dados influenciáveis.`,`A publicidade não influencia materialmente crenças; a persuasão comercial falha comprovadamente em alterar convicções refletidas.`]},
+{q:`Se pudesse impor exatamente uma mudança estrutural para tornar o mundo digital mais livre e mais seguro, qual é o candidato mais defensável?`,o:[`Tornar o antivírus obrigatório em todo o lado, elevando a higiene de base com proteção certificada pré-instalada.`,`Mandatos de interoperabilidade ao nível do protocolo: quebrar o bloqueio dos efeitos de rede, redistribuir poder, preservar o acesso pseudónimo.`,`Proibir o anonimato por completo, atribuindo cada ação a identidades verificadas por infraestrutura obrigatória de nome real.`,`Internet com ID real global: uma camada de autenticação única que certifica todos os utilizadores em todos os serviços.`]}
 ];
-const OKLINES=[`Correct`,`Good call`,`Clean answer`,`Exactly`];
-const BADLINES=[`Not quite`,`Missed it`,`Wrong call`];
+
+/* ===================== ENGINE ===================== */
+const LV_XP={1:20,2:40,3:60,4:80,5:100};
 const LETTERS=[`A`,`B`,`C`,`D`];
 
-const stage=document.getElementById('stage');
+/* The PT bank must be 1:1 with DB (same order) because a/l are inherited by index. */
+const PTBANK=(typeof PT!=='undefined'&&Array.isArray(PT)&&PT.length===DB.length
+  &&PT.every((p,i)=>p&&typeof p.q==='string'&&Array.isArray(p.o)&&p.o.length===DB[i].o.length))
+  ? PT : null;
+if(!PTBANK){
+  if(typeof PT==='undefined') console.error('PT bank missing.');
+  else if(PT.length!==DB.length)
+    console.error(`PT bank has ${PT.length} entries, DB has ${DB.length} - they must match 1:1, in the same order.`);
+  else{
+    const i=PT.findIndex((p,j)=>!p||typeof p.q!=='string'||!Array.isArray(p.o)||p.o.length!==DB[j].o.length);
+    console.error(`PT bank entry #${i} is malformed or has a different number of options than DB entry #${i}.`);
+  }
+}
+
+const UI={
+"en-US":{
+  lv:{1:`LV.1 Basic`,2:`LV.2 Intermediate`,3:`LV.3 Advanced`,4:`LV.4 Expert`,5:`LV.5 Mastermind`},
+  lvd:{1:`Foundations &amp; awareness`,2:`Practitioner`,3:`Specialist`,4:`Deep mastery`,5:`Strategy &amp; philosophy`},
+  why:{
+    1:`Core mental model. Get this wrong and every control you build sits on sand - security, privacy and cybersecurity overlap but answer different questions.`,
+    2:`Practitioner territory. These separate people who configure security from people who understand why it works.`,
+    3:`Specialist terrain. Adversaries live here - knowing these means thinking like them without becoming them.`,
+    4:`Deep mastery. Few defenders reach this floor; it's where tools stop helping and understanding takes over.`,
+    5:`Strategy and philosophy. There is no patch for culture, law, and incentives - only arguments worth winning.`
+  },
+  ranks:[[350,`LOST SHEEP`,`The wolves already know your name. Start with Level 1 and read every explanation.`],
+         [700,`SCRIPT KIDDIE`,`You can copy the exploit, but not yet the understanding. Run it again.`],
+         [1000,`AWAKENED`,`You question defaults now. That alone puts you ahead of the herd.`],
+         [1300,`FIELD OPERATIVE`,`Your OPSEC is becoming muscle memory. Watch the levels where you dropped points.`],
+         [1600,`ELITE OPERATOR`,`You think in attack trees and trust graphs. The herd never sees you coming.`],
+         [99999,`DIGITAL HERO`,`The system no longer owns you. Teach someone else.`]],
+  ok:[`Correct`,`Good call`,`Clean answer`,`Exactly`],
+  bad:[`Not quite`,`Missed it`,`Wrong call`],
+  kicker:`Digital hygiene · Privacy · Security · Freedom · FLOSS`,
+  sub:`A quiz on how the digital world actually works - reshuffled every run.`,
+  intro1:`A never-the-same challenge on digital hygiene, privacy, security, freedom and FLOSS. Question order, answer order and difficulty mix are reshuffled every run - many answers look right, but only one really is. Read carefully.`,
+  intro2:(n)=>`You draw <b>20 random questions</b> from a growing vault of <b>${n}</b>, earn XP scaled by difficulty, stack streak bonuses, and climb from LOST SHEEP to DIGITAL HERO. Every answer explains why.`,
+  quote:`“Without privacy, there is no freedom; without freedom, there is no security worth having.”`,
+  unit:`XP/question`,
+  start:`Start the exam`,
+  hintK:`Keyboard: 1–4 or A–D to answer · Enter to continue. `,
+  hintT:`Tap an answer · tap Continue to proceed.`,
+  hintP:`Press 1–4 or A–D to answer · Enter to continue.`,
+  q:`Question`,streak:`Streak`,xp:`XP`,bestStreak:`Best streak`,
+  best:`best: `,none:`-`,
+  cont:`Continue →`,runComplete:`Run complete`,accuracy:`Accuracy`,rank:`Rank`,total:`Total XP`,
+  again:`Reboot - new shuffle`
+},
+"pt-PT":{
+  lv:{1:`LV.1 Básico`,2:`LV.2 Intermédio`,3:`LV.3 Avançado`,4:`LV.4 Especialista`,5:`LV.5 Mestre`},
+  lvd:{1:`Fundamentos e consciência`,2:`Praticante`,3:`Especialista`,4:`Domínio profundo`,5:`Estratégia e filosofia`},
+  why:{
+    1:`Modelo mental base. Erra isto e todos os controlos que construíres assentam em areia - segurança, privacidade e cibersegurança cruzam-se, mas respondem a perguntas diferentes.`,
+    2:`Território do praticante. Isto separa quem configura segurança de quem entende porque funciona.`,
+    3:`Terreno de especialista. É aqui que vivem os adversários - conhecer isto é pensar como eles sem se tornar um.`,
+    4:`Domínio profundo. Poucos defensores chegam a este piso; é onde as ferramentas deixam de ajudar e o entendimento assume o comando.`,
+    5:`Estratégia e filosofia. Não há patch para cultura, lei e incentivos - só argumentos que vale a pena ganhar.`
+  },
+  ranks:[[350,`OVELHA PERDIDA`,`Os lobos já sabem o teu nome. Começa no Nível 1 e lê todas as explicações.`],
+         [700,`SCRIPT KIDDIE`,`Copias o exploit, mas ainda não entendes. Corre outra vez.`],
+         [1000,`DESPERTO`,`Já questionas as omissões. Só isso te põe à frente do rebanho.`],
+         [1300,`OPERATIVO DE CAMPO`,`O teu OPSEC está a tornar-se automático. Olha para os níveis onde perdeste pontos.`],
+         [1600,`OPERADOR DE ELITE`,`Pensas em árvores de ataque e grafos de confiança. O rebanho nunca te vê chegar.`],
+         [99999,`HERÓI DIGITAL`,`O sistema já não é dono de ti. Ensina mais alguém.`]],
+  ok:[`Certo`,`Boa`,`Resposta limpa`,`Exato`],
+  bad:[`Não bem`,`Falhaste`,`Escolha errada`],
+  kicker:`Higiene digital · Privacidade · Segurança · Liberdade · FLOSS`,
+  sub:`Um teste sobre como o mundo digital funciona de facto - baralhado a cada partida.`,
+  intro1:`Um desafio nunca igual sobre higiene digital, privacidade, segurança, liberdade e FLOSS. A ordem das perguntas, das respostas e a mistura de dificuldade são baralhadas a cada partida - muitas respostas parecem certas, mas só uma é realmente. Lê com atenção.`,
+  intro2:(n)=>`Sacas <b>20 perguntas aleatórias</b> de um cofre em crescimento de <b>${n}</b>, ganhas XP conforme a dificuldade, acumulas bónus de sequência e subes de OVELHA PERDIDA a HERÓI DIGITAL. Cada resposta explica porquê.`,
+  quote:`«Sem privacidade, não existe liberdade; sem liberdade, nenhuma segurança merece ser desejada.»`,
+  unit:`XP/pergunta`,
+  start:`Começar o exame`,
+  hintK:`Teclado: 1–4 ou A–D para responder · Enter para continuar. `,
+  hintT:`Toca numa resposta · toca em Continuar para avançar.`,
+  hintP:`Prime 1–4 ou A–D para responder · Enter para continuar.`,
+  q:`Pergunta`,streak:`Sequência`,xp:`XP`,bestStreak:`Melhor sequência`,
+  best:`melhor: `,none:`-`,
+  cont:`Continuar →`,runComplete:`Prova terminada`,accuracy:`Precisão`,rank:`Patamar`,total:`XP total`,
+  again:`Reiniciar - novo baralhamento`
+}
+};
+
+function loadLang(){
+  /* 1) explicit ?lang= from the main site (app.js opens mr_robot.html?lang=…) */
+  try{
+    const u=new URLSearchParams(location.search).get('lang');
+    if(u==='pt-PT'||u==='en-US') return u;
+  }catch(e){}
+  /* 2) saved choice */
+  try{ const s=localStorage.getItem('lang'); if(s==='pt-PT'||s==='en-US') return s; }catch(e){}
+  /* 3) <html lang> */
+  return (document.documentElement.lang||'en').toLowerCase().indexOf('pt')===0 ? 'pt-PT' : 'en-US';
+}
+let LANG=loadLang();
+document.documentElement.lang=LANG;
+
+/* Active bank. EN comes straight from DB; PT reuses DB's a/l (same order)
+   and only swaps the wording. */
+function bank(){
+  if(LANG!==`pt-PT`||!PTBANK) return DB;
+  return DB.map((d,i)=>({q:PTBANK[i].q,o:PTBANK[i].o,a:d.a,l:d.l}));
+}
+
+const stage=document.getElementById(`stage`);
+const langBtn=document.getElementById(`langBtn`);
 let run=null,awaiting=false;
 
 /* Carry over the visitor's theme choice from the main site */
 try{
-  const t=localStorage.getItem('theme');
+  const t=localStorage.getItem(`theme`);
   if(t)document.documentElement.dataset.theme=t;
 }catch(e){}
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function loadBest(){try{return parseInt(localStorage.getItem('zh_best')||'0',10)||0;}catch(e){return 0;}}
-function saveBest(v){try{localStorage.setItem('zh_best',String(v));}catch(e){}}
-function showBest(){const b=loadBest();document.getElementById('hiscore').textContent='best: '+(b>0?b+' xp':'-');}
+function loadBest(){try{return parseInt(localStorage.getItem(`zh_best`)||`0`,10)||0;}catch(e){return 0;}}
+function saveBest(v){try{localStorage.setItem(`zh_best`,String(v));}catch(e){}}
+function showBest(){
+  const T=UI[LANG],b=loadBest();
+  document.getElementById(`hiscore`).textContent=T.best+(b>0?b+` xp`:T.none);
+}
 
 /* ---------- INTRO ---------- */
 function renderIntro(){
-  const touch=matchMedia('(pointer:coarse)').matches;
-  const ctl=touch
-    ? `Tap an answer · tap Continue to proceed.`
-    : `Press 1–4 or A–D to answer · Enter to continue.`;
+  awaiting=false;
+  const T=UI[LANG];
+  const touch=matchMedia(`(pointer:coarse)`).matches;
+  const ctl=touch?T.hintT:T.hintP;
+  const legend=[1,2,3,4,5].map(n=>
+    `<li><span class="lv-tag l${n}">${T.lv[n]}</span><span>${T.lvd[n]} - ${LV_XP[n]} ${T.unit}</span></li>`
+  ).join(``);
   stage.innerHTML=`
-  <p class="kicker">Digital hygiene · Privacy · Security · Freedom · FLOSS</p>
+  <p class="kicker">${T.kicker}</p>
   <h1>Zero → Hero</h1>
-  <p class="sub">A quiz on how the digital world actually works - reshuffled every run.</p>
+  <p class="sub">${T.sub}</p>
   <section class="card intro-card">
-    <p>A never-the-same challenge on digital hygiene, privacy, security, freedom and FLOSS. Question order, answer order and difficulty mix are reshuffled every run - many answers look right, but only one really is. Read carefully.</p>
-    <p>You draw <b>20 random questions</b> from a growing vault of <b>${DB.length}</b>, earn XP scaled by difficulty, stack streak bonuses, and climb from LOST SHEEP to DIGITAL HERO. Every answer explains why.</p>
+    <p>${T.intro1}</p>
+    <p>${T.intro2(DB.length)}</p>
   </section>
-  <blockquote class="quote">“Without privacy, there is no freedom; without freedom, there is no security worth having.”</blockquote>
-  <ul class="legend">
-    <li><span class="lv-tag l1">LV.1 Basic</span><span>Foundations &amp; awareness - 20 XP/question</span></li>
-    <li><span class="lv-tag l2">LV.2 Intermediate</span><span>Practitioner - 40 XP/question</span></li>
-    <li><span class="lv-tag l3">LV.3 Advanced</span><span>Specialist - 60 XP/question</span></li>
-    <li><span class="lv-tag l4">LV.4 Expert</span><span>Deep mastery - 80 XP/question</span></li>
-    <li><span class="lv-tag l5">LV.5 Mastermind</span><span>Strategy &amp; philosophy - 100 XP/question</span></li>
-  </ul>
-  <button class="cta" id="start">Start the exam</button>
-  <p class="hint"><span class="kbd-hint">Keyboard: 1–4 or A–D to answer · Enter to continue. </span>${ctl}</p>`;
-  document.getElementById('start').onclick=startRun;
+  <blockquote class="quote">${T.quote}</blockquote>
+  <ul class="legend">${legend}</ul>
+  <button class="cta" id="start">${T.start}</button>
+  <p class="hint"><span class="kbd-hint">${T.hintK}</span>${ctl}</p>`;
+  document.getElementById(`start`).onclick=startRun;
 }
 
 /* ---------- RUN ---------- */
+/* A question is held by bank index + option order, so language can change
+   at any time without losing answers or reshuffling options. */
 function startRun(){
-  const picked=shuffle(DB.slice()).slice(0,20).map(item=>{
+  const B=bank();
+  const picked=shuffle(B.map((_,i)=>i)).slice(0,20).map(i=>{
     const order=shuffle([0,1,2,3]);
-    return{q:item.q,l:item.l,opts:order.map(i=>item.o[i]),correct:order.indexOf(item.a)};
+    return{i,order,correct:order.indexOf(B[i].a),l:B[i].l,ans:null};
   });
-  run={qs:picked,idx:0,score:0,streak:0,bestStreak:0,lvl:{1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]},t0:0};
+  run={qs:picked,idx:0,score:0,streak:0,bestStreak:0,
+       lvl:{1:[0,0],2:[0,0],3:[0,0],4:[0,0],5:[0,0]},t0:0};
   renderQ();
 }
 
 function renderQ(){
-  awaiting=false;
-  const q=run.qs[run.idx];
+  const T=UI[LANG],q=run.qs[run.idx],it=bank()[q.i];
   run.t0=Date.now();
+  awaiting=false;
   stage.innerHTML=`
   <div class="meta">
-    <span><span class="lab">Question</span><b class="mono">${run.idx+1}/20</b></span>
-    <span><span class="lab">Streak</span><b class="mono" id="m-streak">x${run.streak}</b></span>
-    <span><span class="lab">XP</span><b class="mono" id="m-xp">${run.score}</b></span>
-    <span><span class="lab">Best streak</span><b class="mono">${run.bestStreak? 'x'+run.bestStreak:'-'}</b></span>
+    <span><span class="lab">${T.q}</span><b class="mono">${run.idx+1}/20</b></span>
+    <span><span class="lab">${T.streak}</span><b class="mono" id="m-streak">x${run.streak}</b></span>
+    <span><span class="lab">${T.xp}</span><b class="mono" id="m-xp">${run.score}</b></span>
+    <span><span class="lab">${T.bestStreak}</span><b class="mono">${run.bestStreak?`x`+run.bestStreak:T.none}</b></span>
   </div>
   <div class="progress"><div class="progress-fill" style="width:${run.idx/20*100}%"></div></div>
-  <span class="lv-tag l${q.l}">${LV_NAMES[q.l]}</span>
-  <div class="qtext">${esc(q.q)}</div>
-  <div class="opts">${q.opts.map((t,i)=>`<button class="opt" data-i="${i}"><span class="key">${LETTERS[i]}</span>${esc(t)}</button>`).join('')}</div>
+  <span class="lv-tag l${q.l}">${T.lv[q.l]}</span>
+  <div class="qtext">${esc(it.q)}</div>
+  <div class="opts">${q.order.map((oi,pos)=>
+    `<button class="opt" data-i="${pos}"><span class="key">${LETTERS[pos]}</span>${esc(it.o[oi])}</button>`
+  ).join(``)}</div>
   <div id="fb" class="feedback hidden"></div>
-  <button class="cta hidden" id="cont">Continue →</button>`;
-  stage.querySelectorAll('.opt').forEach(b=>{
+  <button class="cta hidden" id="cont">${T.cont}</button>`;
+  stage.querySelectorAll(`.opt`).forEach(b=>{
     b.onclick=()=>answer(parseInt(b.dataset.i,10));
   });
+  /* answered question repainted after a language switch */
+  if(q.ans){ awaiting=true; paintOutcome(); }
+}
+
+function paintOutcome(){
+  const T=UI[LANG],q=run.qs[run.idx],a=q.ans;
+  const btns=stage.querySelectorAll(`.opt`);
+  btns.forEach(b=>b.disabled=true);
+  btns[q.correct].classList.add(`ok`);
+  if(!a.ok) btns[a.i].classList.add(`bad`);
+  const fb=document.getElementById(`fb`);
+  if(a.ok){
+    fb.className=`feedback v-ok`;
+    fb.textContent=`${T.ok[Math.floor(Math.random()*T.ok.length)]} · +${a.gained} XP`;
+  }else{
+    fb.className=`feedback v-bad`;
+    fb.textContent=T.bad[Math.floor(Math.random()*T.bad.length)];
+  }
+  const w=document.createElement(`div`);
+  w.className=`why`;
+  w.innerHTML=`<b>${T.lv[q.l]}</b> - `+T.why[q.l];
+  fb.after(w);
+  const c=stage.querySelector(`#cont`);
+  c.textContent=T.cont;
+  c.classList.remove(`hidden`);
+  c.onclick=advance;
 }
 
 function answer(i){
-  if(awaiting)return;awaiting=true;
+  if(awaiting||run.idx>=20) return;
   const q=run.qs[run.idx];
+  if(q.ans) return;
+  awaiting=true;
   const secs=(Date.now()-run.t0)/1000;
-  const btns=stage.querySelectorAll('.opt');
-  btns.forEach(b=>b.disabled=true);
   const ok=i===q.correct;
-  const lv=run.lvl[q.l];lv[1]++;if(ok)lv[0]++;
+  const lv=run.lvl[q.l]; lv[1]++; if(ok) lv[0]++;
   let gained=0;
   if(ok){
-    run.streak++;run.bestStreak=Math.max(run.bestStreak,run.streak);
+    run.streak++; run.bestStreak=Math.max(run.bestStreak,run.streak);
     gained=LV_XP[q.l];
-    if(run.streak>=2)gained+=Math.min((run.streak-1)*10,60);
-    if(secs<6)gained+=15;else if(secs<12)gained+=8;
+    if(run.streak>=2) gained+=Math.min((run.streak-1)*10,60);
+    if(secs<6) gained+=15; else if(secs<12) gained+=8;
     run.score+=gained;
-    btns[q.correct].classList.add('ok');
-    const fb=document.getElementById('fb');
-    fb.className='feedback v-ok';
-    fb.textContent=`${OKLINES[Math.floor(Math.random()*OKLINES.length)]} · +${gained} XP`;
   }else{
     run.streak=0;
-    btns[q.correct].classList.add('ok');
-    btns[i].classList.add('bad');
-    const fb=document.getElementById('fb');
-    fb.className='feedback v-bad';
-    fb.textContent=BADLINES[Math.floor(Math.random()*BADLINES.length)];
   }
-  const w=document.createElement('div');
-  w.className='why';
-  w.innerHTML=`<b>${LV_NAMES[q.l]}</b> - `+WHY[q.l];
-  document.getElementById('fb').after(w);
-  stage.querySelector('#m-streak').textContent='x'+run.streak;
-  stage.querySelector('#m-xp').textContent=run.score;
-  const c=stage.querySelector('#cont');
-  c.classList.remove('hidden');
-  c.onclick=()=>{ if(run.idx>=20)renderResult(); else renderQ(); };
+  q.ans={i,ok,gained};
+  stage.querySelector(`#m-streak`).textContent=`x`+run.streak;
+  stage.querySelector(`#m-xp`).textContent=run.score;
+  paintOutcome();
+}
+
+function advance(){
+  if(!awaiting) return;
+  awaiting=false;
   run.idx++;
+  if(run.idx>=20) renderResult(); else renderQ();
 }
 
 /* ---------- RESULTS ---------- */
 function renderResult(){
+  awaiting=false;
+  const T=UI[LANG];
   const correct=Object.values(run.lvl).reduce((s,v)=>s+v[0],0);
   const acc=Math.round(correct/20*100);
-  let rank=RANKS[RANKS.length-1];
-  for(const r of RANKS){if(run.score<r[0]){rank=r;break;}}
+  let rank=T.ranks[T.ranks.length-1];
+  for(const r of T.ranks){ if(run.score<r[0]){ rank=r; break; } }
   const best=loadBest();
-  if(run.score>best)saveBest(run.score);
+  if(run.score>best) saveBest(run.score);
   showBest();
   const rows=Object.keys(run.lvl).map(k=>{
     const[c,t]=run.lvl[k];
-    return`<div class="lvlrow"><span class="swatch l${k}"></span>${LV_NAMES[k]}<b class="mono">${c}/${t}</b></div>`;
-  }).join('');
+    return`<div class="lvlrow"><span class="swatch l${k}"></span>${T.lv[k]}<b class="mono">${c}/${t}</b></div>`;
+  }).join(``);
   stage.innerHTML=`
   <div class="meta">
-    <span><span class="lab">Run complete</span></span>
-    <span><span class="lab">Accuracy</span><b class="mono">${acc}%</b></span>
-    <span><span class="lab">Best streak</span><b class="mono">x${run.bestStreak}</b></span>
+    <span><span class="lab">${T.runComplete}</span></span>
+    <span><span class="lab">${T.accuracy}</span><b class="mono">${acc}%</b></span>
+    <span><span class="lab">${T.bestStreak}</span><b class="mono">x${run.bestStreak}</b></span>
   </div>
-  <p class="kicker">Rank</p>
+  <p class="kicker">${T.rank}</p>
   <div class="big">${rank[1]}</div>
-  <div class="statline">Total XP <b class="mono">${run.score}</b></div>
+  <div class="statline">${T.total} <b class="mono">${run.score}</b></div>
   <div class="statline">${rank[2]}</div>
   <section class="card lvlsum">${rows}</section>
-  <blockquote class="quote">“Without privacy, there is no freedom; without freedom, there is no security worth having.”</blockquote>
-  <button class="cta ghost" id="again">Reboot - new shuffle</button>`;
-  document.getElementById('again').onclick=startRun;
-  stage.scrollIntoView({behavior:'smooth'});
+  <blockquote class="quote">${T.quote}</blockquote>
+  <button class="cta ghost" id="again">${T.again}</button>`;
+  document.getElementById(`again`).onclick=startRun;
+  stage.scrollIntoView({behavior:`smooth`});
+}
+
+/* ---------- LANGUAGE ---------- */
+function setLang(next,persist=true){
+  LANG=next===`pt-PT`?`pt-PT`:`en-US`;
+  document.documentElement.lang=LANG;
+  if(langBtn){
+    langBtn.textContent=LANG===`pt-PT`?`EN`:`PT`;
+    langBtn.setAttribute(`aria-label`,`Idioma / Language`);
+  }
+  if(persist){ try{ localStorage.setItem(`lang`,LANG); }catch(e){} }
+  showBest();
+  if(!run) renderIntro();
+  else if(run.idx>=20) renderResult();
+  else renderQ();
+}
+if(langBtn){
+  langBtn.onclick=()=>{
+    if(!PTBANK){ console.error('PT bank not usable - see the console message above.'); return; }
+    setLang(LANG===`pt-PT`?`en-US`:`pt-PT`);
+  };
 }
 
 /* ---------- INPUT ---------- */
 function keyHandler(e){
   const k=e.key.toLowerCase();
-  if(!awaiting&&!run){
-    if(k==='enter'||k===' '){
-      const s=stage.querySelector('#start');
-      if(s){e.preventDefault();s.click();return;}
+  if(!run){
+    if(k===`enter`||k===` `){
+      const s=stage.querySelector(`#start`);
+      if(s){ e.preventDefault(); s.click(); }
     }
     return;
   }
-  if(!awaiting&&stage.querySelector('.opt')){
+  if(run.idx>=20) return;
+  if(!awaiting&&stage.querySelector(`.opt`)){
     let n=-1;
-    if(['1','2','3','4'].includes(k))n=parseInt(k,10)-1;
-    if(['a','b','c','d'].includes(k))n=k.charCodeAt(0)-97;
-    if(n>-1){answer(n);return;}
+    if([`1`,`2`,`3`,`4`].includes(k)) n=parseInt(k,10)-1;
+    if([`a`,`b`,`c`,`d`].includes(k)) n=k.charCodeAt(0)-97;
+    if(n>-1){ answer(n); return; }
   }
-  if(awaiting&&(k==='enter'||k===' ')){
-    e.preventDefault();
-    if(run.idx>=20)renderResult();else renderQ();
-  }
+  if(awaiting&&(k===`enter`||k===` `)){ e.preventDefault(); advance(); }
 }
-document.addEventListener('keydown',keyHandler);
+document.addEventListener(`keydown`,keyHandler);
 
-renderIntro();showBest();
+setLang(LANG,false);
 </script>
 </body>
 </html>

@@ -2383,7 +2383,7 @@ window.addEventListener("load", centerSlider);
     }
   };
 
-  /* ============================================================
+/* ============================================================
      RENDERER
      ============================================================ */
   const NS = "http://www.w3.org/2000/svg";
@@ -2668,6 +2668,7 @@ window.addEventListener("load", centerSlider);
             sel = { level: lv, branch: b, point: p };
             renderTree();
             updateDetail();
+            openDetailBox();      /* box opens for every sub-point (leaf) */
           }, p.label);
 
           svg.appendChild(pg);
@@ -2679,7 +2680,7 @@ window.addEventListener("load", centerSlider);
   }
 
   /* ---------- detail panel ---------- */
-  function updateDetail() {
+  function detailHTML() {
     const lv = sel.level, b = sel.branch, p = sel.point;
 
     const head =
@@ -2707,8 +2708,85 @@ window.addEventListener("load", centerSlider);
              '<p class="ps-hint">' + T.tree.branchHint + '</p>';
     }
 
-    detailEl.style.borderLeftColor = lv.color;
-    detailEl.innerHTML = head + body;
+    return head + body;
+  }
+
+  function updateDetail() {
+    detailEl.style.borderLeftColor = sel.level.color;
+    detailEl.innerHTML = detailHTML();
+  }
+
+  /* ---------- box for the detail text ---------- */
+  let psBoxOverlay = null;
+
+  function openDetailBox() {
+    const html = detailHTML();
+    const color = sel.level.color;
+    const en = getLang() === "en-US";
+
+    if (psBoxOverlay) {                            /* already open: refresh its content */
+      const host = psBoxOverlay.querySelector(".ps-box-detail");
+      host.innerHTML = html;
+      host.style.borderLeftColor = color;
+      return;
+    }
+
+    const lastFocus = document.activeElement;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay service-overlay ps-box-overlay";
+
+    const box = document.createElement("div");
+    box.className = "modal-box service-box ps-box";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", sel.point ? sel.point.label : sel.level.name);
+
+    const close = document.createElement("button");
+    close.className = "modal-close";
+    close.type = "button";
+    close.textContent = "✕";
+    close.setAttribute("aria-label", en ? "Close" : "Fechar");
+
+    const content = document.createElement("div");
+    content.className = "ps-detail ps-box-detail";
+    content.innerHTML = html;
+    content.style.borderLeftColor = color;
+
+    const onKey = (e) => { if (e.key === "Escape") hide(); };
+    const done = () => {
+      overlay.remove();
+      psBoxOverlay = null;
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+      lastFocus && lastFocus.focus && lastFocus.focus();
+    };
+    const hide = () => {
+      if (reduced) return done();
+      overlay.classList.add("closing");
+      setTimeout(done, 220);
+    };
+
+    overlay.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const f = box.querySelectorAll("button, a[href]");
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+
+    close.addEventListener("click", hide);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) hide(); });
+    document.addEventListener("keydown", onKey);
+
+    box.append(close, content);
+    overlay.append(box);
+    document.body.append(overlay);
+    document.body.style.overflow = "hidden";
+    psBoxOverlay = overlay;
+    close.focus();
   }
 
   /* ---------- chart ---------- */
@@ -2902,13 +2980,15 @@ window.addEventListener("load", centerSlider);
   }
 
   function build(lang) {
+    const host = document.getElementById("psRoot");
+    if (!host) return;
+
     T = TEXT[lang];
     document.title = T.title;
     if (document.documentElement.lang !== lang) document.documentElement.lang = lang;
 
-    const host = document.getElementById("psRoot");
-    if (!host) return;
     host.innerHTML = pageHTML();
+    psBoxOverlay = null;                 /* page re-rendered: drop any stale reference */
 
     svg = host.querySelector(".ps-tree-svg");
     detailEl = host.querySelector(".ps-detail");
