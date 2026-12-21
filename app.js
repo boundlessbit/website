@@ -1513,11 +1513,11 @@ window.addEventListener("load", centerSlider);
       if (!sameOrigin) return;          // aba/link externo: href normal
       e.preventDefault();
       const fallback = a.href;
-      history.back();
-      /* Se o back não navegou (histórico vazio), usa o fallback */
+      history.back();*/
+      /* Se o back não navegou (histórico vazio), usa o fallback 
       setTimeout(() => { location.assign(fallback); }, 350);
-    });*/
-  });
+    });
+  });*/
 })();
 
 /* ================================================================
