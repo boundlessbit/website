@@ -212,7 +212,7 @@ const I18N = {
     devNoticeBtn: "Continuar para o site",
     devNoticeClose: "Fechar aviso",
     devNoticeBadge: "Em aperfeiçoamento",
-    siteTitleFull: "ethics.click - Cibersegurança & Privacidade",
+    siteTitleFull: "ethics.click",
     langLabel: "Mudar o idioma",
     siteTitle: "ethics.click",
     metaDesc: "ethics.click - freelancer independente. Hacking ético, OSINT, forense digital e segurança operacional: formação e soluções.",
@@ -384,7 +384,7 @@ const I18N = {
     devNoticeBtn: "Continue to site",
     devNoticeClose: "Close notice",
     devNoticeBadge: "Actively improving",
-    siteTitleFull: "ethics.click - Cybersecurity & Privacy",
+    siteTitleFull: "ethics.click",
     langLabel: "Change language",
     siteTitle: "ethics.click",
     metaDesc: "ethics.click - independent freelancer. Ethical hacking, OSINT, digital forensics and operational security: training and solutions.",
@@ -1548,7 +1548,7 @@ window.addEventListener("load", centerSlider);
 
     /* ------------------------- PT-PT ------------------------- */
     "pt-PT": {
-      title: "O espectro da privacidade - ethics.click",
+      title: "ethics.click",
 
       hero: {
         kicker: "Explicador · Privacidade",
@@ -1966,7 +1966,7 @@ window.addEventListener("load", centerSlider);
 
     /* ------------------------- EN-US ------------------------- */
     "en-US": {
-      title: "The privacy spectrum - ethics.click",
+      title: "ethics.click",
 
       hero: {
         kicker: "Explainer · Privacy",
