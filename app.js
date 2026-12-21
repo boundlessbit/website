@@ -1502,7 +1502,7 @@ window.addEventListener("load", centerSlider);
 
   /* "← Voltar": volta pelo histórico (restaura a posição); se não houver
      histórico (aba nova), cai no href normal após uma pequena espera.
-     FORA do forEach: os dois links (PT e EN) recebem o listener uma vez. */
+     FORA do forEach: os dois links (PT e EN) recebem o listener uma vez. 
   document.querySelectorAll("a.voltar[href^='index.html']").forEach((a) => {
     a.addEventListener("click", (e) => {
       let sameOrigin;
@@ -1516,7 +1516,7 @@ window.addEventListener("load", centerSlider);
       history.back();
       /* Se o back não navegou (histórico vazio), usa o fallback */
       setTimeout(() => { location.assign(fallback); }, 350);
-    });
+    });*/
   });
 })();
 
