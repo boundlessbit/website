@@ -191,24 +191,24 @@ const I18N = {
   "pt-PT": {
     audioPlay: "▶ Ouvir",
     audioPause: "⏸ Pausar",
-    packTitle: "Pacote inicial — Segurança digital, de ponta a ponta",
-    packIntro: "Acompanho-o, de forma personalizada, na configuração da sua segurança digital — de ponta a ponta. Este pacote inicial foi pensado para a sua vida pessoal, profissional ou para ambas. Começamos por analisar o seu modelo de ameaças: o que pretende proteger e de quem. A partir daí, definimos cada solução em função das suas necessidades:",
+    packTitle: "Pacote inicial — segurança digital de ponta a ponta",
+    packIntro: "Acompanho-o, individualmente, na construção da sua segurança digital, de raiz. Este pacote inicial é adaptado à sua vida pessoal, profissional ou a ambas. Começamos por analisar o seu modelo de ameaças: o que pretende proteger e de quem. A partir daí, escolhemos as soluções mais adequadas às suas necessidades:",
     packT1: "Equipamento",
-    packD1: "computador, telemóvel e acessórios adequados ao seu caso",
-    packT2: "Sistemas",
-    packD2: "soluções seguras e orientadas para a privacidade, como Linux no computador e uma configuração reforçada do Android no telemóvel",
+    packD1: "computador, telemóvel e acessórios adequados à sua situação",
+    packT2: "Sistemas operativos",
+    packD2: "soluções seguras e orientadas para a privacidade, como Linux no computador e uma versão reforçada do Android no telemóvel",
     packT3: "Identidade digital",
-    packD3: "separação de contas e atividades, gestor de palavras-passe offline, chaves de autenticação multifator e email seguro com domínio próprio",
+    packD3: "separação de contas e atividades, gestor de palavras-passe offline, chaves de autenticação multifator e correio eletrónico seguro com domínio próprio",
     packT4: "Dados",
-    packD4: "armazenamento encriptado e cópias de segurança segundo a regra 3-2-1, com restauros testados",
+    packD4: "armazenamento encriptado e cópias de segurança segundo a regra 3-2-1, com a recuperação testada",
     packT5: "Rede e hábitos",
-    packD5: "router configurado de forma segura, VPN própria, navegador reforçado e boas práticas de segurança digital no dia a dia",
-    packClose: "Fica tudo instalado, documentado e explicado passo a passo, para que possa gerir a sua segurança com autonomia — sem depender de mim.",
-    tqTitle: "Questionário sobre o seu modelo de ameaças",
-    tqDesc: "Demora cerca de 15 minutos e é preenchido no seu dispositivo. As respostas só são enviadas quando submete o questionário.",
+    packD5: "router configurado de forma segura, VPN própria, navegador reforçado e boas práticas de segurança no dia a dia",
+    packClose: "Fica tudo instalado, documentado e explicado passo a passo, para que possa gerir a sua segurança com autonomia, sem depender de mim.",
+    tqTitle: "Questionário sobre o modelo de ameaças",
+    tqDesc: "15 minutos. As respostas ficam no seu dispositivo até submeter o questionário.",
     tqBtn: "Preencher o questionário →",
-    devNoticeTitle: "Site 99% completo",
-    devNoticeBody: "Este site foi construído e é mantido por mim. Todas as funcionalidades essenciais estão ativas, e continuo ativamente a melhorá-lo ao longo do tempo.",
+    devNoticeTitle: "Site 99% concluído",
+    devNoticeBody: "Criei este site e sou responsável pela sua manutenção. As principais funcionalidades já estão disponíveis e continuo a melhorá-lo regularmente.",
     devNoticeBtn: "Continuar para o site",
     devNoticeClose: "Fechar aviso",
     devNoticeBadge: "Em aperfeiçoamento",
@@ -363,24 +363,24 @@ const I18N = {
   "en-US": {
     audioPlay: "▶ Listen",
     audioPause: "⏸ Pause",
-    packTitle: "Starter package - Digital security, top to bottom",
-    packIntro: "I guide you one-on-one in building your digital security from top to bottom. This is the starter package - for your personal life, professional life, or both. I first analyze your threat model - what you protect and against whom - and from there we make every decision:",
-    packT1: "Hardware",
-    packD1: "computer and phone suited to your case, plus accessories",
-    packT2: "Systems",
-    packD2: "secure and private: Linux on the computer, hardened and discreet Android on the phone",
+    packTitle: "Starter Package — End-to-End Digital Security",
+    packIntro: "I'll work with you one-on-one to build your digital security from the ground up. This starter package can be tailored to your personal life, professional life, or both. We'll begin by assessing your threat model: what you want to protect and who you want to protect it from. Then we'll choose the right setup for your needs:",
+    packT1: "Devices",
+    packD1: "a computer, phone, and accessories suited to your situation",
+    packT2: "Operating systems",
+    packD2: "secure, privacy-focused options, such as Linux on your computer and a hardened version of Android on your phone",
     packT3: "Digital identity",
-    packD3: "compartmentalization, offline password manager, MFA keys, secure email with your own domain",
+    packD3: "separate accounts and activities, an offline password manager, multi-factor authentication keys, and secure email with your own domain",
     packT4: "Data",
-    packD4: "encrypted storage and tested 3-2-1 backups",
+    packD4: "encrypted storage and 3-2-1 backups, with recovery tested",
     packT5: "Network and habits",
-    packD5: "secure router, your own VPN, hardened browser, and everyday OPSEC hygiene",
-    packClose: "All installed, documented and explained step by step - so you end up autonomous, not dependent on me.",
-    tqTitle: "Threat model assessment",
-    tqDesc: "~15 minutes, on your device - your answers leave it only when you send them.",
-    tqBtn: "Fill in the questionnaire →",
+    packD5: "a securely configured router, your own VPN, a hardened browser, and practical everyday security habits",
+    packClose: "Everything is installed, documented, and explained step by step, so you can manage your security independently—with no need to rely on me.",
+    tqTitle: "Threat Model Assessment",
+    tqDesc: "About 15 minutes. Your answers stay on your device until you submit.",
+    tqBtn: "Complete the questionnaire →",
     devNoticeTitle: "Site 99% complete",
-    devNoticeBody: "This site was built and is maintained by me. All core features are live, and I'm actively improving it over time.",
+    devNoticeBody: "I built and maintain this site. All the core features are up and running, and I'm continually working to make it better.",
     devNoticeBtn: "Continue to site",
     devNoticeClose: "Close notice",
     devNoticeBadge: "Actively improving",
@@ -761,59 +761,63 @@ function initLightningStorm() {
 
     const now = performance.now();
 
-    /* ==== MOBILE: topo, base e laterais do próprio cartão ==== */
+        /* ==== MOBILE: arco serrilhado discreto a cruzar o cartão ==== */
     if (STORM_MOBILE_MQ.matches) {
       const r = vis[Math.floor(Math.random() * vis.length)].r;
       const cl = r.left - mr.left;
       const cr = r.right - mr.left;
       const ct = r.top - mr.top;
       const cb = r.bottom - mr.top;
-
-      const side = Math.floor(Math.random() * 4);   // 0=topo 1=base 2=esq 3=dir
       const w = r.width, h = r.height;
 
-      if (side === 0) {
-        const x = cl + w * (0.2 + Math.random() * 0.6);
+      const dir = Math.floor(Math.random() * 4);   // 0=↘ 1=↙ 2=vertical 3=horizontal
+      let x1, y1, x2, y2;
+
+      if (dir === 0) {                 // diagonal
+        x1 = cl - 6;  y1 = ct - 6;
+        x2 = cr + 6;  y2 = cb + 6;
+      } else if (dir === 1) {          // diagonal inversa
+        x1 = cr + 6;  y1 = ct - 6;
+        x2 = cl - 6;  y2 = cb + 6;
+      } else if (dir === 2) {          // vertical, faixa central
+        const x = cl + w * (0.25 + Math.random() * 0.5);
+        x1 = x;  y1 = ct - 8;
+        x2 = x;  y2 = cb + 8;
+      } else {                         // horizontal, faixa central
+        const y = ct + h * (0.25 + Math.random() * 0.5);
+        x1 = cl - 8;  y1 = y;
+        x2 = cr + 8;  y2 = y;
+      }
+
+      const span = Math.hypot(x2 - x1, y2 - y1);
+      const flick = 0.4 + Math.random() * 0.3;     // mais ténue (era 0.55–1.0)
+
+      // arco principal: serrilhado moderado
+      bolts.push({
+        x1, y1, x2, y2,
+        depth: Math.max(34, span * 0.24),          // era 0.42
+        born: now, flick, w: 1
+      });
+
+      // forquilhas: 1–2 ramos curtos (era 2–4, mais longos)
+      const forks = 1 + Math.floor(Math.random() * 2);
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      for (let i = 0; i < forks; i++) {
+        const t  = 0.25 + Math.random() * 0.5;
+        const bx = x1 + (x2 - x1) * t;
+        const by = y1 + (y2 - y1) * t;
+        const bl = span * (0.12 + Math.random() * 0.14);   // era 0.18–0.40
+        const ba = ang + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.6);
         bolts.push({
-          x1: x + (Math.random() - 0.5) * 14,
-          y1: ct + 3,
-          x2: x,
-          y2: ct + h * (0.12 + Math.random() * 0.1),
-          depth: 26 + Math.random() * 16,
-          born: now, flick: 0.55 + Math.random() * 0.45
-        });
-      } else if (side === 1) {
-        const x = cl + w * (0.2 + Math.random() * 0.6);
-        bolts.push({
-          x1: x + (Math.random() - 0.5) * 14,
-          y1: cb - 3,
-          x2: x,
-          y2: cb - h * (0.12 + Math.random() * 0.1),
-          depth: 26 + Math.random() * 16,
-          born: now, flick: 0.55 + Math.random() * 0.45
-        });
-      } else if (side === 2) {
-        const y = ct + h * (0.2 + Math.random() * 0.6);
-        bolts.push({
-          x1: cl + 3,
-          y1: y + (Math.random() - 0.5) * 14,
-          x2: cl + w * (0.1 + Math.random() * 0.08),
-          y2: y,
-          depth: 22 + Math.random() * 14,
-          born: now, flick: 0.55 + Math.random() * 0.45
-        });
-      } else {
-        const y = ct + h * (0.2 + Math.random() * 0.6);
-        bolts.push({
-          x1: cr - 3,
-          y1: y + (Math.random() - 0.5) * 14,
-          x2: cr - w * (0.1 + Math.random() * 0.08),
-          y2: y,
-          depth: 22 + Math.random() * 14,
-          born: now, flick: 0.55 + Math.random() * 0.45
+          x1: bx, y1: by,
+          x2: bx + Math.cos(ba) * bl,
+          y2: by + Math.sin(ba) * bl,
+          depth: Math.max(18, bl * 0.35),          // era 0.5
+          born: now, flick: flick * 0.8, w: 0.5
         });
       }
-      flash = Math.max(flash, 0.3);
+
+      flash = Math.max(flash, 0.22);                 // era 0.4
       return;
     }
 
@@ -1243,20 +1247,14 @@ document.addEventListener("DOMContentLoaded", () => {
     history.scrollRestoration = "manual";
   }
 
-  /* FIX: topo em entradas novas (reload, hash, link externo) — mas se
-     o visitante veio duma subpágina do mesmo site (ex.: questionario.html),
-     restaura a posição onde estava. */
   let returnPos = null;
   try {
-    if (!location.hash && document.referrer) {
-      const ref = new URL(document.referrer, location.href);
-      const samePage = ref.origin === location.origin &&
-                       ref.pathname === location.pathname;
-      if (ref.origin === location.origin && !samePage) {
-        returnPos = sessionStorage.getItem("scroll:" + location.pathname);
-      }
+    const nav = performance.getEntriesByType("navigation")[0];
+    const isBack = nav && nav.type === "back_forward";
+    if (!location.hash && isBack) {
+      returnPos = sessionStorage.getItem("scroll:" + location.pathname);
     }
-  } catch (_) { /* referrer inválido */ }
+  } catch (_) { /* Navigation Timing indisponível */ }
 
   window.scrollTo(0, returnPos ? (parseInt(returnPos, 10) || 0) : 0);
 

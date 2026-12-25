@@ -1330,6 +1330,9 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: .5rem;
 }
+@media (max-width: 720px) {
+  .plat-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .certs-side .tool-card {
   flex-direction: row;
   align-items: center;
