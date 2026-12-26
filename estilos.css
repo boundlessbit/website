@@ -556,9 +556,17 @@ a.cta:hover, button.cta:hover { text-decoration: none; filter: brightness(1.08);
 
 footer {
   border-top: 1px solid var(--border);
-  padding: 1.5rem; text-align: center;
-  color: var(--muted); font-size: .85rem;
+  padding: .9rem 1.25rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: .82rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .15rem .7rem;
 }
+footer p { line-height: 1.35; }
 
 .rss-link {
   display: flex;
@@ -2304,4 +2312,68 @@ html[lang="en-US"] .post-view .lang-en { display: block; }
   .ps-meter-row { gap: .5rem; }
   .ps-take { gap: .75rem; }
   .ps-note { padding: .7rem .9rem; }
+}
+
+/* ---- Dados guardados no dispositivo (remember) --------------------------- */
+.remember-box {
+  max-width: 24rem;
+  padding: 1.6rem 1.75rem 1.4rem;
+}
+.remember-box h2 { font-size: 1.1rem; margin-bottom: .25rem; }
+
+.remember-actions {
+  display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap;
+  margin-top: 1.1rem;
+}
+.remember-actions .cta { margin-top: 0; }
+
+.cta.ghost {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+a.cta.ghost:hover, button.cta.ghost:hover {
+  filter: none;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* barra compacta: fica na mesma linha do texto do rodapé */
+.remember-bar {
+  display: inline-flex; align-items: center;
+  gap: .45rem;
+  margin: 0;
+  line-height: 1;
+}
+
+.remember-info {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.15rem; height: 1.15rem; padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font: inherit; font-size: .68rem; font-weight: 700; font-style: italic;
+  line-height: 1; cursor: pointer;
+  opacity: .8;
+  transition: color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.remember-info:hover,
+.remember-info:focus-visible {
+  border-color: var(--accent); color: var(--accent); opacity: 1;
+}
+.remember-info:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.remember-clear {
+  background: none; border: none; padding: 0;
+  font: inherit; font-size: .76rem;
+  color: var(--muted);
+  text-decoration: underline; text-underline-offset: 2px;
+  cursor: pointer;
+}
+.remember-clear:hover { color: var(--accent); }
+
+@media (max-width: 480px) {
+  footer { gap: .35rem .6rem; }
+  .remember-clear { text-decoration: none; border-bottom: 1px dotted var(--muted); padding-bottom: 1px; }
 }

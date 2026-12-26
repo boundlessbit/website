@@ -290,7 +290,7 @@ const I18N = {
     cmSignalCon1: "Ambos precisam de ter a aplicação instalada",
     cmSignalCon2: "Exige criar conta com um número de telefone",
     quote: "Sem privacidade, não existe liberdade; sem liberdade, nenhuma segurança merece ser desejada",
-    footerNote: "sem cookies e sem rastreio - todo o site é estático.",
+    footerNote: "sem rastreio - todo o site é estático.",
     navTools: "Ferramentas",
     toolsTitle: "Ferramentas",
     toolsIntro: "As ferramentas que uso e recomendo no dia-a-dia - e que apoio. Um clique abre o site oficial de cada uma.",
@@ -462,7 +462,7 @@ const I18N = {
     cmSignalCon1: "Both sides need the app",
     cmSignalCon2: "Requires creating an account with a phone number",
     quote: "Without privacy, there is no freedom; without freedom, there is no security worth having.",
-    footerNote: "no cookies, no tracking - the whole site is static.",
+    footerNote: "no tracking - the whole site is static.",
     navTools: "Tools",
     toolsTitle: "Tools",
     toolsIntro: "The tools I use and stand behind day to day. One click opens each project's official site.",
@@ -3038,4 +3038,419 @@ window.addEventListener("load", centerSlider);
     const lang = getLang();
     if (lang !== last) { last = lang; build(lang); }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+})();
+
+/* ================================================================
+   Memória local — guarda o que escreve e escolhe (só neste aparelho)
+   ================================================================ */
+(function () {
+  "use strict";
+
+  const PREFIX = "ethics:remembered:";
+  const ASK_AFTER = 2 * 60 * 60 * 1000;        // 2 horas sem atividade
+  const SAVE_DELAY = 400;                      // ms (debounce)
+
+  const STR = {
+    "pt-PT": {
+      staleTitle: "Manter o que escreveu?",
+      staleBody: "O que escreveu e escolheu nesta página está guardado neste dispositivo há mais de 2 horas. Quer mantê-lo ou apagá-lo?",
+      clearTitle: "Esquecer dados guardados?",
+      clearBody: "Isto apaga o que escreveu e escolheu em todas as páginas, neste dispositivo. Não existe nenhuma cópia.",
+      infoTitle: "O que é guardado neste dispositivo",
+      infoBody: "O que escreve e escolhe neste site fica guardado apenas no seu navegador, neste dispositivo — nada é enviado para a internet. Ao fim de 2 horas sem atividade, o site pergunta se quer mantê-lo ou apagá-lo. Pode apagar tudo quando quiser, no rodapé.",
+      keep: "Manter",
+      clear: "Apagar",
+      ok: "Entendi",
+      forget: "Esquecer dados guardados",
+      infoAria: "Sobre os dados guardados neste dispositivo"
+    },
+    "en-US": {
+      staleTitle: "Keep what you wrote?",
+      staleBody: "What you typed and chose on this page has been saved on this device for more than 2 hours. Would you like to keep it or delete it?",
+      clearTitle: "Forget saved data?",
+      clearBody: "This deletes what you typed and chose across all pages, on this device. No copy exists anywhere else.",
+      infoTitle: "What is stored on this device",
+      infoBody: "What you type and choose on this site is kept only in your browser, on this device — nothing is sent anywhere. After 2 hours without activity, the site asks whether to keep or delete it. You can erase everything at any time, in the footer.",
+      keep: "Keep",
+      clear: "Delete",
+      ok: "Got it",
+      forget: "Forget saved data",
+      infoAria: "About data saved on this device"
+    }
+  };
+
+  const lang = () =>
+    (document.documentElement.lang || "").toLowerCase().indexOf("en") === 0 ? "en-US" : "pt-PT";
+  const t = () => STR[lang()];
+
+  /* ---- armazenamento ---------------------------------------------------- */
+  function pageKey() {
+    const last = (location.pathname.split("/").pop() || "index").replace(/\.html?$/i, "");
+    return last || "index";
+  }
+  function readRecord() {
+    try {
+      const raw = localStorage.getItem(PREFIX + pageKey());
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      return (o && typeof o === "object" && o.fields) ? o : null;
+    } catch (_) { return null; }
+  }
+  function writeRecord(o) {
+    try { localStorage.setItem(PREFIX + pageKey(), JSON.stringify(o)); } catch (_) {}
+  }
+  function removeRecord() {
+    try { localStorage.removeItem(PREFIX + pageKey()); } catch (_) {}
+  }
+  function hasAnyRecord() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        if (String(localStorage.key(i)).indexOf(PREFIX) === 0) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  /* ---- campos ----------------------------------------------------------- */
+  const FIELD_SEL = "textarea, input, select";
+
+  function fieldRoot() {
+    const blocks = Array.prototype.slice.call(
+      document.querySelectorAll("main .lang-pt, main .lang-en"));
+    if (blocks.length) {
+      for (const b of blocks) {
+        if (getComputedStyle(b).display !== "none") return b;
+      }
+      return blocks[0];
+    }
+    return document.querySelector("main");
+  }
+
+  function usable(el) {
+    if (el.readOnly || el.disabled) return false;
+    if (el.tagName === "INPUT") {
+      const ty = el.type;
+      if (ty === "hidden" || ty === "password" || ty === "submit" ||
+          ty === "button" || ty === "reset" || ty === "file" || ty === "image") return false;
+    }
+    return true;
+  }
+
+  function controls() {
+    const root = fieldRoot();
+    if (!root) return [];
+    return Array.prototype.slice.call(root.querySelectorAll(FIELD_SEL)).filter(usable);
+  }
+
+  function isText(el) {
+    if (el.tagName === "TEXTAREA" || el.tagName === "SELECT") return true;
+    if (el.tagName !== "INPUT") return false;
+    return /^(text|email|search|url|tel|number)$/.test(el.type);
+  }
+  function kindOf(el) {
+    if (el.tagName === "TEXTAREA") return "ta";
+    if (el.tagName === "SELECT") return "sel";
+    return el.type === "checkbox" ? "cb" : el.type === "radio" ? "rd" : "tx";
+  }
+
+  /* ---- guardar / repor -------------------------------------------------- */
+  let applying = false;
+  let timer = null;
+
+  function collect() {
+    const list = controls();
+    const fields = {};
+    list.forEach(function (el, i) {
+      const k = i + ":" + kindOf(el);
+      if (isText(el)) {
+        if (el.value.trim()) fields[k] = el.value;
+      } else if (el.checked) {
+        fields[k] = true;
+      }
+    });
+    return { n: list.length, fields: fields };
+  }
+
+  function save() {
+    const list = controls();
+    if (!list.length) return;
+    const snap = collect();
+    if (!Object.keys(snap.fields).length) {
+      removeRecord();
+    } else {
+      writeRecord({ v: 1, updated: Date.now(), n: snap.n, fields: snap.fields });
+    }
+    syncFooterButton();
+  }
+
+  function scheduleSave() {
+    if (applying) return;
+    clearTimeout(timer);
+    timer = setTimeout(function () { timer = null; save(); }, SAVE_DELAY);
+  }
+
+  function restore(record) {
+    if (!record || !record.fields) return false;
+    const list = controls();
+    if (!list.length) return false;
+    if (typeof record.n === "number" && record.n !== list.length) return false;
+
+    let changed = false;
+    applying = true;
+    try {
+      list.forEach(function (el, i) {
+        const k = i + ":" + kindOf(el);
+        if (!(k in record.fields)) return;
+        const v = record.fields[k];
+
+        if (isText(el)) {
+          if (typeof v === "string" && el.value !== v) {
+            el.value = v;
+            changed = true;
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        } else {
+          const on = !!v;
+          if (el.checked !== on) {
+            el.checked = on;
+            changed = true;
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+      });
+    } finally { applying = false; }
+    return changed;
+  }
+
+  function resetVisibleFields() {
+    const list = controls();
+    applying = true;
+    try {
+      list.forEach(function (el) {
+        if (isText(el)) {
+          if (el.value) {
+            el.value = "";
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        } else if (el.checked) {
+          el.checked = false;
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      });
+    } finally { applying = false; }
+
+    document.querySelectorAll(".tq-result").forEach(function (r) {
+      r.hidden = true;
+      const out = r.querySelector(".tq-output");
+      if (out) out.value = "";
+    });
+  }
+
+  function forgetPage() {
+    removeRecord();
+    resetVisibleFields();
+    syncFooterButton();
+  }
+
+  function forgetAll() {
+    try {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(PREFIX) === 0) keys.push(k);
+      }
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (_) {}
+    resetVisibleFields();
+    syncFooterButton();
+  }
+
+  /* ---- diálogo (genérico: 1 ou 2 botões) -------------------------------- */
+  let openOverlay = null;
+
+  function openDialog(o) {
+    if (openOverlay) { openOverlay.remove(); openOverlay = null; }
+
+    const lastFocus = document.activeElement;
+
+    const overlay = document.createElement("div");
+    overlay.className = "modal-overlay remember-overlay";
+
+    const box = document.createElement("div");
+    box.className = "modal-box remember-box";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+
+    const h = document.createElement("h2");
+    h.id = "rememberDialogTitle";
+    h.textContent = o.title;
+    box.setAttribute("aria-labelledby", "rememberDialogTitle");
+
+    const p = document.createElement("p");
+    p.className = "modal-hint";
+    p.textContent = o.body;
+
+    const row = document.createElement("div");
+    row.className = "remember-actions";
+
+    const onKey = function (e) { if (e.key === "Escape") hide(); };
+    function hide() {
+      overlay.remove();
+      if (openOverlay === overlay) openOverlay = null;
+      document.removeEventListener("keydown", onKey);
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    let firstBtn;
+    if (o.okLabel) {
+      const ok = document.createElement("button");
+      ok.type = "button";
+      ok.className = "cta";
+      ok.textContent = o.okLabel;
+      ok.addEventListener("click", hide);
+      row.append(ok);
+      firstBtn = ok;
+    } else {
+      const keep = document.createElement("button");
+      keep.type = "button";
+      keep.className = "cta";
+      keep.textContent = o.keepLabel;
+      keep.addEventListener("click", function () { hide(); if (o.onKeep) o.onKeep(); });
+
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.className = "cta ghost";
+      clear.textContent = o.clearLabel;
+      clear.addEventListener("click", function () { hide(); if (o.onClear) o.onClear(); });
+
+      row.append(keep, clear);
+      firstBtn = keep;
+    }
+
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) hide(); });
+    document.addEventListener("keydown", onKey);
+
+    box.append(h, p, row);
+    overlay.append(box);
+    document.body.append(overlay);
+    openOverlay = overlay;
+
+    if (typeof trapFocus === "function") trapFocus(box);
+    firstBtn.focus();
+  }
+
+  /* ---- rodapé: (i) sempre visível + "esquecer" quando há dados ---------- */
+  function ensureBar() {
+    let bar = document.getElementById("rememberBar");
+    if (!bar) {
+      const footer = document.querySelector("footer");
+      if (!footer) return null;
+
+      bar = document.createElement("div");
+      bar.id = "rememberBar";
+      bar.className = "remember-bar";
+
+      const info = document.createElement("button");
+      info.type = "button";
+      info.id = "rememberInfo";
+      info.className = "remember-info";
+      info.textContent = "i";
+      info.addEventListener("click", function () {
+        const s = t();
+        openDialog({ title: s.infoTitle, body: s.infoBody, okLabel: s.ok });
+      });
+
+      const clear = document.createElement("button");
+      clear.type = "button";
+      clear.id = "rememberClear";
+      clear.className = "remember-clear";
+      clear.hidden = true;
+      clear.addEventListener("click", function () {
+        const s = t();
+        openDialog({
+          title: s.clearTitle,
+          body: s.clearBody,
+          keepLabel: s.keep,
+          clearLabel: s.clear,
+          onClear: forgetAll
+        });
+      });
+
+      bar.append(info, clear);
+      footer.append(bar);
+    }
+
+    const s = t();
+    const info = document.getElementById("rememberInfo");
+    const clear = document.getElementById("rememberClear");
+    if (info) {
+      info.setAttribute("aria-label", s.infoAria);
+      info.title = s.infoAria;
+    }
+    if (clear) {
+      clear.textContent = s.forget;
+      clear.hidden = !hasAnyRecord();
+    }
+    return bar;
+  }
+
+  function syncFooterButton() { ensureBar(); }
+
+  /* ---- arranque --------------------------------------------------------- */
+  function boot() {
+    const record = readRecord();
+
+    if (record) restore(record);
+
+    if (record && record.updated && (Date.now() - record.updated) >= ASK_AFTER) {
+      const s = t();
+      openDialog({
+        title: s.staleTitle,
+        body: s.staleBody,
+        keepLabel: s.keep,
+        clearLabel: s.clear,
+        onKeep: function () {
+          const r = readRecord();
+          if (r) { r.updated = Date.now(); writeRecord(r); }
+        },
+        onClear: forgetPage
+      });
+    }
+
+    syncFooterButton();
+
+    document.addEventListener("input", function (e) {
+      if (e.target && e.target.nodeType === 1 && e.target.closest &&
+          e.target.closest("main")) scheduleSave();
+    });
+    document.addEventListener("change", function (e) {
+      if (e.target && e.target.nodeType === 1 && e.target.closest &&
+          e.target.closest("main")) scheduleSave();
+    });
+
+    const main = document.querySelector("main");
+    if (main) {
+      let t2 = null;
+      new MutationObserver(function () {
+        clearTimeout(t2);
+        t2 = setTimeout(function () {
+          if (timer || applying) return;
+          const r = readRecord();
+          if (r) restore(r);
+          syncFooterButton();
+        }, 80);
+      }).observe(main, { childList: true, subtree: true });
+    }
+
+    new MutationObserver(function () { syncFooterButton(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
 })();
