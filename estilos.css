@@ -2385,23 +2385,20 @@ a.cta.ghost:hover, button.cta.ghost:hover {
   z-index: 200;                       /* acima do .notice-overlay (100) */
   display: grid;
   place-items: center;
-  padding: 0;                         /* ecrã inteiro, sem margens */
-  background: #000;
+  padding: 1.25rem;
+  background: rgba(15, 15, 18, .92);
 }
 
 .intro-box {
-  position: relative;                 /* âncora para a barra e o número */
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;                     /* acompanha a barra do browser no telemóvel */
+  position: relative;                 /* âncora para a barra */
+  width: min(92vw, 64rem);
   display: grid;
   place-items: center;
-  overflow: hidden;
 }
 
 .intro-loader {
   position: absolute;
-  top: 50%;                           /* centro vertical do ecrã */
+  top: 50%;                           /* centro vertical do vídeo */
   left: 50%;                          /* centro horizontal */
   transform: translate(-50%, -50%);
   z-index: 2;
@@ -2455,13 +2452,10 @@ a.cta.ghost:hover, button.cta.ghost:hover {
 
 .intro-video {
   width: 100%;
-  height: 100%;
-  max-height: none;
-  object-fit: cover;                  /* preenche o ecrã todo, corta o excesso */
-  object-position: center;
-  border-radius: 0;
+  max-height: 88vh;
+  border-radius: 12px;
   background: #000;
-  box-shadow: none;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .45);
 }
 
 /* nunca mostrar os controlos nativos do vídeo de introdução */
