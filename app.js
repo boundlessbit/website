@@ -90,8 +90,9 @@ function startIntro(onDone) {
   const p = video.play();
   if (p && typeof p.catch === "function") {
     p.catch(() => {
+      // Autoplay bloqueado: tenta sem som, mas sempre sem controlos visíveis.
+      video.controls = false;
       video.muted = true;
-      video.controls = true;
       applySpeed();
       video.play().catch(finish);
     });
