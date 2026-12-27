@@ -26,6 +26,78 @@ function effectiveDark() {
   return t === "dark" || (t === "auto" && mqDark.matches);
 }
 
+/* ---- Introdução: vídeo com barra de progresso ao centro ---------------- */
+const INTRO_SPEED = 2;
+
+function startIntro(onDone) {
+  const overlay = $("#introOverlay");
+  const loader  = $("#introLoader");
+  const pctEl   = $("#introPct");
+  const video   = $("#introVideo");
+  if (!overlay || !video) return;
+
+  let closed = false, raf = 0;
+
+  const onKey = (e) => { if (e.key === "Escape") finish(); };
+
+  function finish() {
+    if (closed) return;
+    closed = true;
+    cancelAnimationFrame(raf);
+    document.removeEventListener("keydown", onKey);
+    overlay.hidden = true;
+    try { video.pause(); video.removeAttribute("src"); video.load(); } catch (_) {}
+    if (typeof onDone === "function") onDone();
+  }
+
+  overlay.hidden = false;
+  loader.hidden = false;
+  loader.value = 0;
+  if (pctEl) pctEl.textContent = "0%";
+  video.controls = false;
+  video.muted = false;
+  video.src = "imagens/01.mp4";
+
+  // Velocidade 2×: definida depois de load() e repetida quando os metadados
+  // chegam (alguns browsers repõem playbackRate ao carregar um novo src).
+  const applySpeed = () => { try { video.playbackRate = INTRO_SPEED; } catch (_) {} };
+  video.load();
+  applySpeed();
+  video.addEventListener("loadedmetadata", applySpeed, { once: true });
+
+  // Barra e número = posição de reprodução: 0% no início, 100% no fim.
+  const step = () => {
+    const dur = video.duration;
+    const pct = (isFinite(dur) && dur > 0)
+      ? (video.currentTime / dur) * 100
+      : 0;
+    const clamped = Math.min(100, Math.max(0, pct));
+    loader.value = clamped;
+    if (pctEl) pctEl.textContent = Math.round(clamped) + "%";
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+
+  video.addEventListener("ended", () => {
+    loader.value = 100;
+    if (pctEl) pctEl.textContent = "100%";
+    finish();
+  }, { once: true });
+  video.addEventListener("error", finish, { once: true });
+  document.addEventListener("keydown", onKey);
+
+  applySpeed();
+  const p = video.play();
+  if (p && typeof p.catch === "function") {
+    p.catch(() => {
+      video.muted = true;
+      video.controls = true;
+      applySpeed();
+      video.play().catch(finish);
+    });
+  }
+}
+
 /* ---- Questionário: janela de exemplos de respostas ---------------------- */
 (function () {
   function openExamples(btn) {
@@ -1385,45 +1457,50 @@ document.addEventListener("DOMContentLoaded", () => {
     io.observe(about);
   }
 
-  // Aviso de desenvolvimento
+  // Aviso de desenvolvimento — aparece DEPOIS do vídeo de introdução
   const notice = $("#devNotice");
   if (notice && !localStorage.getItem("devNoticeSeen")) {
-    const lastFocus = document.activeElement;
+    const showNotice = () => {
+      const lastFocus = document.activeElement;
 
-    notice.hidden = false;
+      notice.hidden = false;
 
-    const closeNotice = () => {
-      notice.hidden = true;
-      localStorage.setItem("devNoticeSeen", "1");
-      document.removeEventListener("keydown", onEsc);
-      lastFocus?.focus?.();
-    };
+      const closeNotice = () => {
+        notice.hidden = true;
+        localStorage.setItem("devNoticeSeen", "1");
+        document.removeEventListener("keydown", onEsc);
+        lastFocus?.focus?.();
+      };
 
-    const onEsc = (e) => {
-      if (e.key === "Escape") closeNotice();
-    };
-    document.addEventListener("keydown", onEsc);
+      const onEsc = (e) => {
+        if (e.key === "Escape") closeNotice();
+      };
+      document.addEventListener("keydown", onEsc);
 
-    $("#devNoticeOk").addEventListener("click", closeNotice);
-    $("#devNoticeClose").addEventListener("click", closeNotice);
-    notice.addEventListener("click", (e) => { if (e.target === notice) closeNotice(); });
+      // "Continue to site" / ✕ / clique fora — o vídeo já foi reproduzido
+      $("#devNoticeOk").addEventListener("click", closeNotice);
+      $("#devNoticeClose").addEventListener("click", closeNotice);
+      notice.addEventListener("click", (e) => { if (e.target === notice) closeNotice(); });
 
-    const syncPicker = () => {
+      const syncPicker = () => {
+        notice.querySelectorAll(".lang-opt").forEach((b) =>
+          b.hidden = b.dataset.lang === currentLang);
+      };
+      syncPicker();
+
       notice.querySelectorAll(".lang-opt").forEach((b) =>
-        b.hidden = b.dataset.lang === currentLang);
+        b.addEventListener("click", () => {
+          setLang(b.dataset.lang);
+          syncPicker();
+        }));
+
+      // Foco entra no diálogo e fica preso nele
+      const noticeBox = notice.querySelector(".notice-box") ?? notice;
+      trapFocus(noticeBox);
+      $("#devNoticeOk").focus();
     };
-    syncPicker();
 
-    notice.querySelectorAll(".lang-opt").forEach((b) =>
-      b.addEventListener("click", () => {
-        setLang(b.dataset.lang);
-        syncPicker();
-      }));
-
-    // Foco entra no diálogo e fica preso nele
-    const noticeBox = notice.querySelector(".notice-box") ?? notice;
-    trapFocus(noticeBox);
-    $("#devNoticeOk").focus();
+    startIntro(showNotice);
   }
 
 });

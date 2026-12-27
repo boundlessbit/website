@@ -41,6 +41,17 @@
     </div>
   </div>
 
+  <!-- Introdução: barra de carregamento sobre o vídeo -->
+  <div class="intro-overlay" id="introOverlay" hidden>
+    <div class="intro-box">
+      <progress class="intro-loader" id="introLoader" max="100" value="0"
+                aria-label="A carregar a introdução"></progress>
+      <span class="intro-pct" id="introPct" aria-hidden="true">0%</span>
+      <video class="intro-video" id="introVideo" playsinline preload="auto"
+             tabindex="-1"></video>
+    </div>
+  </div>
+
   <a class="skip" href="#main" data-i18n="skip">Saltar para o conteúdo</a>
 
   <header class="top">

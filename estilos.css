@@ -2377,3 +2377,87 @@ a.cta.ghost:hover, button.cta.ghost:hover {
   footer { gap: .35rem .6rem; }
   .remember-clear { text-decoration: none; border-bottom: 1px dotted var(--muted); padding-bottom: 1px; }
 }
+
+/* ---- Introdução: barra de carregamento + vídeo --------------------------- */
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;                       /* acima do .notice-overlay (100) */
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(15, 15, 18, .92);
+}
+
+.intro-box {
+  position: relative;                 /* âncora para a barra */
+  width: min(92vw, 64rem);
+  display: grid;
+  place-items: center;
+}
+
+.intro-loader {
+  position: absolute;
+  top: 50%;                           /* centro vertical do vídeo */
+  left: 50%;                          /* centro horizontal */
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: block;
+  width: min(60vw, 20rem);
+  height: .5rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .35);
+  overflow: hidden;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .55);
+}
+
+.intro-loader::-webkit-progress-bar {
+  background: rgba(255, 255, 255, .35);
+  border-radius: 999px;
+}
+
+.intro-loader::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.intro-loader::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+/* número da percentagem por baixo da barra */
+.intro-pct {
+  position: absolute;
+  top: calc(50% + 1.15rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader::-webkit-progress-value,
+  .intro-loader::-moz-progress-bar { transition: none; }
+}
+
+.intro-video {
+  width: 100%;
+  max-height: 88vh;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader::after { transition: none; }
+}
