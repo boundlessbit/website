@@ -55,15 +55,23 @@ function startIntro(onDone) {
   loader.value = 0;
   if (pctEl) pctEl.textContent = "0%";
   video.controls = false;
+  video.removeAttribute("controls");
   video.muted = false;
   video.src = "imagens/01.mp4";
 
   // Velocidade 2×: definida depois de load() e repetida quando os metadados
   // chegam (alguns browsers repõem playbackRate ao carregar um novo src).
   const applySpeed = () => { try { video.playbackRate = INTRO_SPEED; } catch (_) {} };
+  const noControls = () => {
+    if (video.controls) video.controls = false;
+    if (video.hasAttribute("controls")) video.removeAttribute("controls");
+  };
   video.load();
   applySpeed();
   video.addEventListener("loadedmetadata", applySpeed, { once: true });
+  // defesa extra: qualquer coisa que volte a ligar os controlos é revertida
+  video.addEventListener("play", noControls);
+  video.addEventListener("playing", noControls);
 
   // Barra e número = posição de reprodução: 0% no início, 100% no fim.
   const step = () => {
@@ -90,8 +98,9 @@ function startIntro(onDone) {
   const p = video.play();
   if (p && typeof p.catch === "function") {
     p.catch(() => {
-      // Autoplay bloqueado: tenta sem som, mas sempre sem controlos visíveis.
+      // Autoplay bloqueado: tenta sem som. Nunca mostra controlos.
       video.controls = false;
+      video.removeAttribute("controls");
       video.muted = true;
       applySpeed();
       video.play().catch(finish);
