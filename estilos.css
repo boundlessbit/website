@@ -2390,8 +2390,9 @@ a.cta.ghost:hover, button.cta.ghost:hover {
 }
 
 .intro-box {
-  position: relative;                 /* âncora para a barra */
-  width: min(92vw, 64rem);
+  position: relative;
+  width: fit-content;        /* was: min(92vw, 64rem) */
+  max-width: 100%;           /* never wider than the (padded) viewport */
   display: grid;
   place-items: center;
 }
@@ -2451,7 +2452,9 @@ a.cta.ghost:hover, button.cta.ghost:hover {
 }
 
 .intro-video {
-  width: 100%;
+  width: auto;               /* was: 100% */
+  height: auto;
+  max-width: 100%;           /* only shrinks when the screen is smaller */
   max-height: 88vh;
   border-radius: 12px;
   background: #000;

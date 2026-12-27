@@ -29,6 +29,23 @@ function effectiveDark() {
 /* ---- Introdução: vídeo com barra de progresso ao centro ---------------- */
 const INTRO_SPEED = 2;
 
+/* Introdução: variante por tamanho de ecrã.
+   Ecrã pequeno -> ficheiro mais leve; ecrã grande -> original.
+   Se uma variante não existir, cai para a seguinte até ao original. */
+const INTRO_SOURCES = [
+  { maxWidth: 640,  src: "imagens/01-480.mp4" },   // telemóveis
+  { maxWidth: 1024, src: "imagens/01-720.mp4" },   // tablets / portáteis pequenos
+  { maxWidth: Infinity, src: "imagens/01.mp4" }    // original
+];
+
+function introSourcesForScreen() {
+  const vw = window.innerWidth || document.documentElement.clientWidth;
+  const sw = (window.screen && window.screen.width) || vw;
+  const w  = Math.min(vw, sw);
+  const i  = INTRO_SOURCES.findIndex(s => w <= s.maxWidth);
+  return INTRO_SOURCES.slice(i === -1 ? INTRO_SOURCES.length - 1 : i).map(s => s.src);
+}
+
 function startIntro(onDone) {
   const overlay = $("#introOverlay");
   const loader  = $("#introLoader");
@@ -57,7 +74,6 @@ function startIntro(onDone) {
   video.controls = false;
   video.removeAttribute("controls");
   video.muted = false;
-  video.src = "imagens/01.mp4";
 
   // Velocidade 2×: definida depois de load() e repetida quando os metadados
   // chegam (alguns browsers repõem playbackRate ao carregar um novo src).
@@ -66,12 +82,41 @@ function startIntro(onDone) {
     if (video.controls) video.controls = false;
     if (video.hasAttribute("controls")) video.removeAttribute("controls");
   };
-  video.load();
-  applySpeed();
-  video.addEventListener("loadedmetadata", applySpeed, { once: true });
-  // defesa extra: qualquer coisa que volte a ligar os controlos é revertida
   video.addEventListener("play", noControls);
   video.addEventListener("playing", noControls);
+
+  const sources = introSourcesForScreen();
+  let srcIdx = 0;
+
+  // Um único handler de erro: variante em falta -> tenta a seguinte; no fim, fecha.
+  video.addEventListener("error", () => {
+    if (closed) return;                    // erros gerados pelo finish() são ignorados
+    if (srcIdx < sources.length - 1) {
+      srcIdx++;
+      loadSource();
+    } else {
+      finish();                            // o próprio original falhou
+    }
+  });
+
+  function loadSource() {
+    video.src = sources[srcIdx];
+    video.addEventListener("loadedmetadata", applySpeed, { once: true });
+    video.load();
+    applySpeed();
+    const p = video.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        if (closed) return;
+        // Autoplay bloqueado: tenta sem som. Nunca mostra controlos.
+        video.controls = false;
+        video.removeAttribute("controls");
+        video.muted = true;
+        applySpeed();
+        video.play().catch(finish);
+      });
+    }
+  }
 
   // Barra e número = posição de reprodução: 0% no início, 100% no fim.
   const step = () => {
@@ -91,21 +136,9 @@ function startIntro(onDone) {
     if (pctEl) pctEl.textContent = "100%";
     finish();
   }, { once: true });
-  video.addEventListener("error", finish, { once: true });
-  document.addEventListener("keydown", onKey);
 
-  applySpeed();
-  const p = video.play();
-  if (p && typeof p.catch === "function") {
-    p.catch(() => {
-      // Autoplay bloqueado: tenta sem som. Nunca mostra controlos.
-      video.controls = false;
-      video.removeAttribute("controls");
-      video.muted = true;
-      applySpeed();
-      video.play().catch(finish);
-    });
-  }
+  document.addEventListener("keydown", onKey);
+  loadSource();
 }
 
 /* ---- Questionário: janela de exemplos de respostas ---------------------- */
