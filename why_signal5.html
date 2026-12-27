@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en-US" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal vs WhatsApp — Privacy &amp; Security Checklist · ethics.click</title>
+<meta name="description" content="Scored, point-by-point privacy and security comparison of Signal and WhatsApp: metadata, collection, identity, legal exposure, AI training, verification and defaults.">
+
+<style>
+/* ---- tokens do site (espelho de estilos.css) ---------------------------- */
+:root{
+  --bg:#f6f5f2; --surface:#fcfbf9; --text:#2e2d29; --muted:#71706a;
+  --accent:#3f9e80; --border:#e4e2dc; --radius:12px;
+  --shadow-sm:0 1px 2px rgba(30,28,22,.04), 0 2px 8px rgba(30,28,22,.05);
+  --shadow-md:0 2px 4px rgba(30,28,22,.05), 0 10px 28px rgba(30,28,22,.08);
+  --play-glow:rgba(109,74,255,.14); --play-border:rgba(109,74,255,.35);
+  --wa:#c0674f; --warn:#b58a2b;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416; --surface:#1c1c1f; --text:#e9e9e6; --muted:#9a9a93;
+    --border:#2a2a2f;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.25), 0 2px 10px rgba(0,0,0,.25);
+    --shadow-md:0 2px 6px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+    --play-glow:rgba(109,74,255,.22); --play-border:rgba(109,74,255,.25);
+    --wa:#ff9078; --warn:#e0b341;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416; --surface:#1c1c1f; --text:#e9e9e6; --muted:#9a9a93;
+  --border:#2a2a2f;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25), 0 2px 10px rgba(0,0,0,.25);
+  --shadow-md:0 2px 6px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+  --play-glow:rgba(109,74,255,.22); --play-border:rgba(109,74,255,.25);
+  --wa:#ff9078; --warn:#e0b341;
+  color-scheme:dark;
+}
+
+/* ---- base -------------------------------------------------------------- */
+*{box-sizing:border-box;margin:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.65;
+  transition:background .25s ease,color .25s ease;
+  display:flex; flex-direction:column; min-height:100dvh;
+}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:.5rem 1rem;border-radius:var(--radius)}
+.skip:focus{left:1rem;top:1rem;z-index:10}
+[hidden]{display:none !important}
+
+/* ---- cabeçalho --------------------------------------------------------- */
+.top{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  max-width:60rem;margin:0 auto;padding:1.25rem 1.5rem;
+  position:sticky;top:0;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+  box-shadow:var(--shadow-sm); z-index:20;
+  width:100%;
+}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:700;color:var(--text);min-width:0}
+.dot{width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.header-right{display:flex;align-items:center;gap:.6rem;flex:0 0 auto}
+.controls{display:flex;gap:.5rem}
+.controls button{
+  font:inherit;cursor:pointer;background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:999px;
+  padding:.3rem .8rem;min-width:2.4rem;box-shadow:var(--shadow-sm);
+}
+.controls button:hover{border-color:var(--accent);color:var(--accent)}
+#themeBtn svg{width:16px;height:16px;display:none;stroke:currentColor}
+[data-theme="light"] #themeBtn .ic-moon{display:block}
+[data-theme="dark"]  #themeBtn .ic-sun{display:block}
+@media (prefers-color-scheme: dark){[data-theme="auto"] #themeBtn .ic-sun{display:block}}
+@media (prefers-color-scheme: light){[data-theme="auto"] #themeBtn .ic-moon{display:block}}
+
+/* ---- secções ----------------------------------------------------------- */
+main{max-width:60rem;width:100%;margin:0 auto;padding:0 1.5rem 1rem;flex:1 0 auto}
+section{padding:3.5rem 0 1rem;scroll-margin-top:5rem}
+.hero{padding:5rem 0 1rem;max-width:46rem}
+.hero h1{font-size:clamp(1.9rem,4vw,2.8rem);line-height:1.15;letter-spacing:-.02em}
+.hero p{margin-top:1rem;color:var(--muted);font-size:1.05rem}
+.post-kicker{color:var(--accent);font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.4rem}
+.ws-h2{font-size:1.4rem;margin:0 0 1rem;letter-spacing:-.01em}
+.ws-lede{color:var(--muted);max-width:74ch;margin:0 0 1rem}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.4rem;box-shadow:var(--shadow-sm);
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.card:hover{border-color:var(--accent);box-shadow:var(--shadow-md)}
+.card h3{font-size:1.05rem;margin:.4rem 0 .5rem}
+.card p{color:var(--muted);font-size:.95rem}
+
+/* ---- tese -------------------------------------------------------------- */
+.ws-thesis{margin:1.25rem 0 0;border-left:3px solid var(--accent)}
+.ws-thesis:hover{border-color:var(--accent)}
+.ws-thesis p{color:var(--muted);font-size:.98rem}
+.ws-thesis strong{color:var(--text)}
+
+/* ---- placar ------------------------------------------------------------ */
+.score-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))}
+.score-card{display:flex;flex-direction:column;gap:.9rem;padding:1.25rem 1.4rem}
+.score-head{display:flex;align-items:center;gap:.5rem}
+.score-dot{width:.65rem;height:.65rem;border-radius:50%;flex:0 0 auto}
+.score-dot.sig{background:var(--accent)}
+.score-dot.wa{background:var(--wa)}
+.score-name{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+.score-card.wa .score-name{color:var(--wa)}
+.score-main{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.score-pct{font-size:2.5rem;font-weight:700;letter-spacing:-.02em;line-height:1}
+.score-sub{color:var(--muted);font-size:.82rem}
+.score-bar{height:10px;border-radius:999px;background:var(--border);overflow:hidden}
+.score-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.score-card.wa .score-bar i{background:var(--wa)}
+
+.ws-stats{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));margin-top:1rem}
+.ws-stats .stat{
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:.75rem .9rem;text-align:center;
+  font-size:.78rem;line-height:1.35;color:var(--muted);
+  background:var(--surface);box-shadow:var(--shadow-sm);
+}
+.ws-stats .stat b{display:block;font-size:1.4rem;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+
+/* ---- gráfico de categorias (barras emparelhadas) ----------------------- */
+.ws-chart{
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface);padding:1.25rem 1.4rem;box-shadow:var(--shadow-sm);
+}
+.ws-chart-legend{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin-bottom:.9rem}
+.ws-chart-legend .lg{display:inline-flex;align-items:center;gap:.4rem}
+.ws-chart-legend i{width:.65rem;height:.65rem;border-radius:50%}
+.ws-chart-legend .lg-sig{background:var(--accent)}
+.ws-chart-legend .lg-wa{background:var(--wa)}
+
+.ws-cats{display:flex;flex-direction:column}
+.cat-row{
+  display:grid;grid-template-columns:8.5rem minmax(0,1fr);
+  gap:.35rem 1rem;align-items:center;
+  padding:.8rem 0;border-bottom:1px solid var(--border);
+}
+.cat-row:last-child{border-bottom:none;padding-bottom:.2rem}
+.cat-row:first-child{padding-top:.2rem}
+.cat-name{font-weight:600;font-size:.9rem;line-height:1.3}
+.cat-bars{display:grid;gap:.4rem}
+.cat-bar{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.55rem;align-items:center}
+.cat-bar .val{font-variant-numeric:tabular-nums;font-weight:700;font-size:.78rem;text-align:right}
+.cat-bar.sig .val{color:var(--accent)}
+.cat-bar.wa .val{color:var(--wa)}
+.cat-bar .track{height:10px;border-radius:999px;background:var(--border);overflow:hidden}
+.cat-bar .track i{display:block;height:100%;border-radius:999px}
+.cat-bar.sig .track i{background:var(--accent)}
+.cat-bar.wa .track i{background:var(--wa)}
+
+/* ---- gráfico radar por categoria --------------------------------------- */
+.ws-radar{
+  margin:0;border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface);padding:1.25rem 1.4rem;box-shadow:var(--shadow-sm);
+}
+.ws-radar svg{width:100%;height:auto;display:block;max-width:760px;margin:0 auto}
+.radar-legend{max-width:560px;margin:1.25rem auto 0;font-size:14.5px}
+.legendhead,.legendrow{display:grid;grid-template-columns:1fr 72px 72px;gap:8px;align-items:center}
+.legendhead{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);
+            padding-bottom:6px;border-bottom:1px solid var(--border)}
+.legendhead span:not(:first-child){text-align:right}
+.legendrow{padding:8px 0;border-bottom:1px solid var(--border)}
+.legendrow:last-child{border-bottom:none}
+.legendrow .ls{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.legendrow .lw{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:var(--wa)}
+@media (max-width:720px){
+  .ws-radar{padding:1rem 1.1rem}
+  .legendhead,.legendrow{grid-template-columns:1fr 60px 60px}
+}
+
+/* ---- checklist: cartões modernos --------------------------------------- */
+.ck-list{display:grid;gap:1rem}
+.ck-item{
+  position:relative;overflow:hidden;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.2rem 1.35rem 1.1rem;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.ck-item::before{
+  content:"";position:absolute;inset:0 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent 5%,var(--accent) 50%,transparent 95%);
+  opacity:.45;pointer-events:none;
+}
+.ck-item:hover{
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--border));
+  box-shadow:var(--shadow-md);
+}
+.ck-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.ck-num{
+  flex:0 0 auto;line-height:1.5;
+  font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+  font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  border-radius:999px;padding:.05rem .5rem;
+}
+.ck-point{margin:0;font-size:1.02rem;font-weight:700;letter-spacing:-.01em;flex:1 1 auto;min-width:0}
+.ck-cmp{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;
+  margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--border);
+}
+.ck-side{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.ck-side.wa{border-left:1px solid var(--border);padding-left:1.1rem}
+.ck-side-head{display:flex;align-items:center;gap:.45rem}
+.ck-dot{width:.6rem;height:.6rem;border-radius:50%;flex:0 0 auto}
+.ck-side.sig .ck-dot{background:var(--accent)}
+.ck-side.wa .ck-dot{background:var(--wa)}
+.ck-app{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.ck-side.sig .ck-app{color:var(--accent)}
+.ck-side.wa .ck-app{color:var(--wa)}
+.ck-score{
+  margin-left:auto;display:inline-flex;align-items:center;gap:.35rem;
+  font-weight:700;font-size:.85rem;font-variant-numeric:tabular-nums;
+}
+.ck-bar{height:6px;border-radius:999px;background:var(--border);overflow:hidden}
+.ck-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.ck-bar i.mid{background:var(--warn)}
+.ck-bar i.bad{background:var(--wa)}
+.ck-text{margin:0;font-size:.9rem;line-height:1.55;color:var(--text)}
+.ck-why{
+  margin-top:1rem;padding:.65rem .85rem;
+  border-left:3px solid var(--accent);
+  border-radius:0 var(--radius) var(--radius) 0;
+  background:color-mix(in srgb,var(--accent) 6%,transparent);
+  font-size:.85rem;color:var(--muted);
+}
+.ck-why-label{
+  display:block;font-size:.66rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--accent);margin-bottom:.2rem;
+}
+.ck-why p{margin:0}
+
+/* ---- marcas, tie e legenda --------------------------------------------- */
+.mark{
+  width:1.1rem;height:1.1rem;border-radius:50%;flex:0 0 auto;
+  display:grid;place-items:center;font-size:.66rem;font-weight:700;line-height:1;color:#fff;
+}
+.mark.ok{background:var(--accent)}
+.mark.mid{background:var(--warn)}
+.mark.bad{background:var(--wa)}
+.tie{
+  display:inline-block;padding:.05rem .5rem;border-radius:999px;
+  font-size:.66rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);
+  vertical-align:middle;
+}
+.ws-legend-inline{display:flex;gap:.7rem 1.1rem;flex-wrap:wrap;margin-top:1rem;font-size:.82rem;color:var(--muted)}
+.ws-legend-inline span{display:inline-flex;align-items:center;gap:.4rem}
+
+/* ---- cartões de ressalva: 2 × 2 fixo ----------------------------------- */
+.caveat-grid{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.caveat-grid .card{display:flex;flex-direction:column;margin:0}
+.caveat-grid .card h3{font-size:1rem;color:var(--text)}
+.caveat-grid .card p{font-size:.92rem}
+.ws-tag{
+  display:inline-block;align-self:flex-start;margin-bottom:.6rem;
+  padding:.15rem .65rem;border-radius:999px;
+  font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+  border:1px solid var(--border);color:var(--muted);
+  background:color-mix(in srgb,var(--muted) 8%,transparent);
+}
+.ws-tag.ok{
+  color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--border));
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+}
+.ws-tag.warn{
+  color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--border));
+  background:color-mix(in srgb,var(--warn) 10%,transparent);
+}
+.ws-tag.unknown{color:#6d4aff;border-color:var(--play-border);background:var(--play-glow)}
+
+/* ---- porquê evitar a Meta: grelha de razões ---------------------------- */
+.reasons-grid{
+  display:grid;gap:.9rem;
+  grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));
+}
+.reason{
+  display:flex;align-items:flex-start;gap:.7rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1rem 1.1rem;
+  box-shadow:var(--shadow-sm);
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.reason:hover{
+  border-color:color-mix(in srgb,var(--wa) 50%,var(--border));
+  box-shadow:var(--shadow-md);
+}
+.reason-num{
+  flex:0 0 auto;margin-top:.1rem;line-height:1.6;
+  font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+  font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--wa);
+  background:color-mix(in srgb,var(--wa) 12%,transparent);
+  border:1px solid color-mix(in srgb,var(--wa) 30%,transparent);
+  border-radius:999px;padding:.02rem .45rem;
+}
+.reason-body{min-width:0}
+.reason-body h3{margin:0 0 .25rem;font-size:.95rem;line-height:1.35;color:var(--text)}
+.reason-body p{margin:0;font-size:.86rem;line-height:1.5;color:var(--muted)}
+
+.reasons-note{
+  margin-top:1rem;
+  padding:.9rem 1.1rem;
+  border-left:3px solid var(--wa);
+  border-radius:0 var(--radius) var(--radius) 0;
+  background:color-mix(in srgb,var(--wa) 6%,transparent);
+  font-size:.88rem;line-height:1.55;color:var(--muted);
+}
+
+/* ---- fontes e método (fora do rodapé) ---------------------------------- */
+.src-note{
+  margin-top:1.5rem;
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface);box-shadow:var(--shadow-sm);
+}
+.src-note summary{
+  cursor:pointer;list-style:none;
+  display:flex;align-items:center;gap:.5rem;
+  padding:.8rem 1.1rem;
+  font-size:.82rem;font-weight:600;color:var(--muted);
+}
+.src-note summary::-webkit-details-marker{display:none}
+.src-note summary::before{
+  content:"▸";color:var(--accent);font-size:.9rem;line-height:1;
+  transition:transform .2s ease;
+}
+.src-note[open] summary::before{transform:rotate(90deg)}
+.src-note summary:hover{color:var(--text)}
+.src-note-body{
+  display:grid;gap:.6rem;
+  padding:0 1.1rem 1rem;
+  font-size:.82rem;color:var(--muted);
+}
+.src-note-body p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+.src-note-body code{
+  font-family:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
+  font-size:.86em;
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+  border:1px solid var(--border);border-radius:6px;
+  padding:.05em .35em;
+  overflow-wrap:anywhere;word-break:break-word;
+}
+
+/* ---- rodapé normal do site --------------------------------------------- */
+footer{
+  flex:0 0 auto;
+  margin-top:2.5rem;
+  border-top:1px solid var(--border);
+  padding:1rem 1.25rem;
+  text-align:center;
+  color:var(--muted);
+  font-size:.82rem;
+  display:flex;flex-wrap:wrap;
+  align-items:center;justify-content:center;gap:.4rem .8rem;
+}
+.foot-brand{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;color:var(--text)}
+.foot-brand .dot{width:.6rem;height:.6rem}
+footer p{margin:0;line-height:1.5}
+
+/* ---- mobile ------------------------------------------------------------ */
+@media (max-width:720px){
+  .top{padding:1rem 1.25rem}
+  .hero{padding:3rem 0 .5rem}
+  section{padding:2.5rem 0 1rem}
+  main{padding:0 1rem .5rem}
+  .ws-lede{font-size:.95rem}
+
+  .score-pct{font-size:2rem}
+  .ws-chart{padding:1rem 1.1rem}
+  .cat-row{grid-template-columns:minmax(0,1fr);gap:.45rem;padding:.7rem 0}
+  .cat-name{font-size:.88rem}
+
+  .ck-item{padding:1.05rem 1.05rem 1rem}
+  .ck-cmp{grid-template-columns:1fr;gap:.9rem;margin-top:.8rem;padding-top:.8rem}
+  .ck-side.wa{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:.85rem}
+  .ck-text{font-size:.88rem}
+  .ck-point{font-size:.98rem}
+
+  .caveat-grid{grid-template-columns:1fr}
+  .reasons-grid{grid-template-columns:1fr}
+  .card{padding:1.15rem 1.2rem}
+
+  .src-note summary{padding:.75rem .9rem;font-size:.78rem}
+  .src-note-body{padding:0 .9rem .9rem}
+
+  footer{padding:.9rem 1rem}
+}
+
+@media (max-width:380px){
+  .score-grid{grid-template-columns:1fr}
+  .ck-head{gap:.5rem}
+  .ck-point{flex-basis:100%;order:3}
+}
+
+/* ---- acessibilidade / impressão ---------------------------------------- */
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important}
+}
+@media print{
+  .top{position:static}
+  .controls{display:none}
+  .caveat-grid{grid-template-columns:1fr 1fr}
+  .src-note{border:none;box-shadow:none}
+  .src-note summary{display:none}
+  .src-note-body{padding:0}
+}
+</style>
+</head>
+<body>
+
+<a class="skip" href="#main" id="skipLink">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="index.html"><span class="dot" aria-hidden="true"></span><span>ethics.click</span></a>
+  <div class="header-right">
+    <div class="controls">
+      <button id="langBtn" type="button" aria-label="Mudar o idioma" aria-pressed="false">PT</button>
+      <button id="themeBtn" type="button" aria-label="Alternar modo escuro">
+        <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <p class="post-kicker">ethics.click · análise</p>
+    <h1 id="h1"></h1>
+    <p id="lede"></p>
+  </section>
+
+  <div class="card ws-thesis" id="thesis"></div>
+
+  <!-- Gráfico radar por categoria -->
+  <section aria-labelledby="figTitle">
+    <h2 id="figTitle" class="ws-h2"></h2>
+    <p class="ws-lede" id="figLede"></p>
+    <figure class="ws-radar">
+      <svg id="radarSvg" viewBox="-380 -290 760 580" role="img"></svg>
+      <div class="radar-legend" id="radarLegend"></div>
+    </figure>
+  </section>
+
+  <!-- Placar -->
+  <section aria-labelledby="scoreTitle">
+    <h2 id="scoreTitle" class="ws-h2">Scoreboard</h2>
+    <div class="score-grid">
+      <article class="card score-card">
+        <header class="score-head">
+          <span class="score-dot sig" aria-hidden="true"></span>
+          <span class="score-name" id="scSigLabel"></span>
+        </header>
+        <div class="score-main">
+          <span class="score-pct" id="scSigPct"></span>
+          <span class="score-sub" id="scSigSub"></span>
+        </div>
+        <div class="score-bar"><i id="scSigBar"></i></div>
+      </article>
+      <article class="card score-card wa">
+        <header class="score-head">
+          <span class="score-dot wa" aria-hidden="true"></span>
+          <span class="score-name" id="scWaLabel"></span>
+        </header>
+        <div class="score-main">
+          <span class="score-pct" id="scWaPct"></span>
+          <span class="score-sub" id="scWaSub"></span>
+        </div>
+        <div class="score-bar"><i id="scWaBar"></i></div>
+      </article>
+    </div>
+    <div class="ws-stats" id="stats"></div>
+  </section>
+
+  <!-- Gráfico por categoria -->
+  <section aria-labelledby="radarTitle">
+    <h2 id="radarTitle" class="ws-h2"></h2>
+    <p class="ws-lede" id="radarLede"></p>
+    <div class="ws-chart">
+      <div class="ws-chart-legend" id="chartLegend"></div>
+      <div class="ws-cats" id="radarHost"></div>
+    </div>
+  </section>
+
+<!-- Lista de verificação -->
+  <section aria-labelledby="tableTitle">
+    <h2 id="tableTitle" class="ws-h2"></h2>
+    <p class="ws-lede" id="caption"></p>
+    <div class="ck-list" id="checklist"></div>
+    <div class="ws-legend-inline" id="markLegend"></div>
+  </section>
+
+  <!-- Ressalva -->
+  <section aria-labelledby="cavTitle">
+    <h2 id="cavTitle" class="ws-h2"></h2>
+    <p class="ws-lede" id="cavLede"></p>
+    <div class="caveat-grid" id="caveatGrid"></div>
+    <div class="card ws-thesis" id="cavClose"></div>
+  </section>
+
+  <!-- Porquê evitar a Meta -->
+  <section aria-labelledby="reasonsTitle">
+    <h2 id="reasonsTitle" class="ws-h2"></h2>
+    <p class="ws-lede" id="reasonsLede"></p>
+    <div class="reasons-grid" id="reasonsGrid"></div>
+    <div class="reasons-note" id="reasonsNote"></div>
+  </section>
+
+  <!-- Fontes e método (fora do rodapé) -->
+  <details class="src-note">
+    <summary id="srcSummary"></summary>
+    <div class="src-note-body" id="srcBody"></div>
+  </details>
+
+</main>
+
+<footer>
+  <p>
+    <span data-i18n="footerNote">sem cookies e sem rastreio - todo o site é estático.</span>
+    © <span id="year">2026</span> <span data-i18n="brand">ethics.click</span>
+  </p>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------ dados */
+const DATA = {
+  en: {
+    title: "Signal vs WhatsApp — privacy and security, scored",
+    skip: "Skip to content",
+    scoreTitle: "Scoreboard",
+    lede: "Content encryption is essentially equivalent: WhatsApp licensed the Signal Protocol. The difference is collection, metadata, defaults, verifiability, AI and incentive — which is what the scores below measure.",
+    thesis: "<strong>The short version:</strong> Signal designs collection out. WhatsApp's data flows follow a Meta-wide advertising, AI and personalisation model that its own privacy policy documents openly.",
+    scoreSig: "Signal", scoreWa: "WhatsApp",
+    subSig: (n, t) => `${n} of ${t} points`,
+    subWa:  (n, t) => `${n} of ${t} points`,
+    statItems: (wins, ties, loses, t) => [
+      `<b>${t}</b> points assessed`,
+      `<b>${wins}</b> favour Signal`,
+      `<b>${ties}</b> tie`,
+      `<b>${loses}</b> favour WhatsApp`
+    ],
+    radarTitle: "Where the gap comes from",
+    radarLede: "Average score per category, 0–100. The two profiles overlap only on content encryption.",
+    radarCatLabel: "Category", radarSigLabel: "Signal", radarWaLabel: "WhatsApp",
+    figTitle: "Where the gap comes from",
+    figLede: "The same category averages as a radar chart, 0–100. The two profiles overlap only on content encryption.",
+    figCat: "Category",
+    figDesc: "Radar chart comparing Signal and WhatsApp privacy scores across eight categories",
+    tableTitle: "The checklist",
+    caption: "Seventeen points where Signal leads, one tie, no WhatsApp advantage.",
+    thPoint: "Point", thSignal: "Signal", thWhatsApp: "WhatsApp", thWhy: "Why it matters",
+    markLegend: [
+      ["ok", "7–10", "strong"],
+      ["mid", "4–6", "partial"],
+      ["bad", "0–3", "weak"]
+    ],
+    tieLabel: "draw",
+    rows: [
+      ["Address book", 10, "No upload, no retention. Contacts are matched with privacy-preserving hashes and nothing is stored server-side.", 2, "Your address book is uploaded to its servers — including numbers of people who never installed WhatsApp.", "Your social graph is the most sensitive dataset you hold; it maps people who never consented."],
+      ["Identity", 9, "Usernames supported; your phone number can be hidden.", 3, "A phone number is mandatory and visible to contacts.", "A phone number is a real-world identifier tied to SIM registration, billing and carrier records."],
+      ["Unique identifier", 10, "No advertising ID, no cross-product identifier.", 2, "Device identifiers plus identifiers that link your device across Meta products.", "Cross-product linking is what turns separate data points into a profile."],
+      ["Device telemetry", 10, "Does not collect device or connection telemetry.", 2, "Per its own policy: hardware model, OS, battery level, signal strength, browser, mobile network, ISP, language, time zone, IP address, device operations information, activity time, frequency and duration.", "Logging battery level and signal strength serves no messaging purpose."],
+      ["Location", 10, "No IP-based location profiling.", 3, "Estimates general location from IP address and area code even if you never grant location.", "Location traces reconstruct home, work and daily routine."],
+      ["Presence", 9, "Online status off by default; read receipts optional.", 4, "Online and last-seen are visible and can be recorded.", "Second-by-second presence data is behavioural data, not just technical."],
+      ["Who talks to whom", 10, "Sealed Sender hides the sender from Signal's own servers by default; no delivery logs.", 4, "Delivery requires the server to see sender and recipient. WhatsApp says it keeps no logs, but can start collecting them for a flagged account on a legal order.", "Metadata proves relationships; content encryption does not hide it."],
+      ["Group membership", 9, "Group state and member list are encrypted end to end — the server cannot enumerate members.", 4, "The server knows group membership and who the admins are.", "Membership lists are sensitive when people organise, protest or unionise."],
+      ["Backups", 9, "Encrypted cloud backup with a 64-digit key only you hold.", 3, "Unencrypted in iCloud or Google Drive unless you set a separate end-to-end passphrase.", "The backup is usually the weakest link in the whole chain."],
+      ["Media and attachments", 9, "Encrypted end to end, metadata included.", 5, "Encrypted in transit; media stored on Meta infrastructure.", "Storage-side systems still see names, sizes and timestamps."],
+      ["Legal exposure", 10, "Almost nothing held to hand over. Registration lock and number-change alerts warn you of takeover attempts.", 3, "A subpoena can yield IP address, device type, last seen, group information and contact list.", "Designing collection out is stronger than promising discretion."],
+      ["Defaults", 9, "Disappearing messages, screen lock, number-change alerts, no cloud dependency.", 4, "Most protections are opt-in or partial.", "Defaults decide what the vast majority of users actually get."],
+      ["Code transparency", 10, "Fully open source, reproducible builds, independent audits of protocol and apps.", 2, "The client is closed; only the protocol specification and library are public.", "You cannot verify what a closed client does with sensor APIs; you can verify Signal's."],
+      ["Third-party code", 10, "No advertising or analytics SDKs in the client.", 2, "Meta SDKs, telemetry, payments and business-tooling surfaces.", "Every SDK is a separate route for data to leave the device."],
+      ["Dependencies", 9, "Runs without Google Play Services; username registration needs no phone number.", 4, "Depends on Google Play Services or APNs; phone number required.", "Fewer dependencies means fewer parties that must be trusted."],
+      ["Governance", 10, "Non-profit foundation, no advertising revenue.", 2, "Subsidiary of an advertising-funded company; the policy explicitly allows sharing with other Meta companies.", "A business model predicts future policy better than a promise does."],
+      ["Content encryption", 10, "Signal Protocol — open specification, audited, reproduced builds.", 10, "Also the Signal Protocol, licensed. Cipher strength is equivalent.", "A draw here is the point: the gap is not the cipher, it is everything around it."],
+      ["AI and model training", 10, "No AI assistant, no training on your messages or media. Nothing you send is used to build or improve a model.", 2, "Meta AI sits in the chat list and cannot be fully removed. Meta's AI terms cover what you send to it and public content, and its image tools upload the photo you edit. Meta says ordinary WhatsApp chats are not used for training.", "AI adds a second use for the same data: what you sent to one person can become training material. The surfaces that do this ship on by default and cannot be switched off."]
+    ],
+    cats: [
+      { name: "Collection",      idx: [0,2,3,4,5,9] },
+      { name: "Identity",        idx: [1] },
+      { name: "Metadata",        idx: [6,7] },
+      { name: "Legal & backups", idx: [8,10] },
+      { name: "Defaults",        idx: [11,15] },
+      { name: "Verification",    idx: [12,13,14] },
+      { name: "Content",         idx: [16] },
+      { name: "AI & training",   idx: [17] }
+    ],
+    cavTitle: "The sensor claim: what is verified and what is not",
+    cavLede: "This is where the argument is strongest — and where it is easiest to overstate.",
+    caveat: [
+      { tag:"Confirmed", cls:"ok", h:"WhatsApp's own privacy policy",
+        p:"The list of device and connection data — battery level, signal strength, hardware model, OS, IP address, network, activity timing — is WhatsApp's own wording. The same policy allows sharing with other Meta companies." },
+      { tag:"Reported", cls:"warn", h:"Permissions in the manifest",
+        p:"A developer audit reports activity-recognition and call-log permissions in WhatsApp's Android manifest. That source is secondary, so check it on your own device below." },
+      { tag:"Capability", cls:"warn", h:"Zero-permission sensors on any Android phone",
+        p:"Accelerometer, gyroscope, magnetometer and barometer can be read with no permission prompt and no notification. Research (TapLogger; SENSORID, IEEE S&P 2019; ARMOUR, 2025) shows such data can infer keystrokes, speech, identity and location. That is a capability, not evidence that a specific app does it." },
+      { tag:"Unresolvable", cls:"unknown", h:"Why the gap cannot be settled by argument",
+        p:"Whether WhatsApp reads motion sensors cannot be checked from outside, because the client is closed source. Motion sensors need no permission at all, so no messenger can be trusted to abstain on the basis of prompts — only code you can read, or the absence of a reason to collect." }
+    ],
+    cavClose: "<strong>The part that needs no trust:</strong> the address-book upload, Meta-company sharing and Meta AI terms are written into WhatsApp's own policies. That is a fact about policy, not a speculation about sensors.",
+    reasonsTitle: "Top reasons to avoid Meta products such as WhatsApp",
+    reasonsLede: "The recurring arguments for choosing something else, stated as plainly as possible.",
+    reasons: [
+      ["Extensive data collection", "Meta may collect information about your account, device, usage, contacts, and interactions. What's collected varies by product, settings, and location."],
+      ["Metadata remains visible", "WhatsApp messages are end-to-end encrypted by default in personal chats, but details such as who you contact and when you communicate may still be processed. Encryption doesn't hide all activity."],
+      ["Data sharing across Meta services", "Some information may be used across Meta products or shared with service providers, depending on the service, settings, and applicable law."],
+      ["Business chats and backups need care", "End-to-end encryption protections can differ for business interactions, and cloud backups may require separate encryption settings."],
+      ["Limited control over the platform", "Meta sets the rules, features, and account policies. Changes can affect how a service works or what data it processes."],
+      ["Centralized ownership", "Using several Meta products concentrates more of your social activity within one company's ecosystem."],
+      ["Engagement-focused design", "Features such as notifications, feeds, and recommendations can encourage frequent use and make it harder to limit screen time."],
+      ["Scams, misinformation, and abuse", "Large messaging and social platforms can be used for fraud, harassment, and misleading content; moderation and enforcement may not catch everything."],
+      ["Record of fines and reversed promises", "Regulators have repeatedly ruled Meta's practices unlawful: a €1.2 billion GDPR fine, a $5 billion FTC settlement and a $100 million SEC order. Some are under appeal, but the pattern spans more than a decade."]
+    ],
+    reasonsNote: "These are reasons someone might choose alternatives — not proof that every Meta product or feature is unsafe. For a practical switch, compare alternatives' encryption, metadata practices, backup settings, and contact-network effects.",
+    srcSummary: "Sources and method",
+    footNote: "Sources: WhatsApp Privacy Policy; Meta AI Terms and 'AI at Meta' privacy policy; Google Play data-safety disclosures; academic sensor-privacy research (TapLogger, SENSORID, ARMOUR); Irish Data Protection Commission fines register; FTC settlement records (2019); SEC administrative order (2019).",
+    footMethod: "Method: scores 0–10 are editorial assessments of documented behaviour on each axis, weighted equally — not measurements. Verify on Android: <code>adb shell dumpsys package com.whatsapp | grep -i permission</code>"
+  },
+
+  pt: {
+    title: "Signal vs WhatsApp — privacidade e segurança, com pontuação",
+    skip: "Saltar para o conteúdo",
+    scoreTitle: "Placar",
+    lede: "A cifra do conteúdo é praticamente equivalente: o WhatsApp licenciou o Protocolo Signal. A diferença está na recolha, nos metadados, nos valores por defeito, na verificabilidade, na IA e no incentivo — é isso que as pontuações medem.",
+    thesis: "<strong>Em resumo:</strong> o Signal concebe o produto para não recolher. Os fluxos de dados do WhatsApp seguem um modelo de publicidade, IA e personalização da Meta que a própria política de privacidade documenta abertamente.",
+    scoreSig: "Signal", scoreWa: "WhatsApp",
+    subSig: (n, t) => `${n} de ${t} pontos`,
+    subWa:  (n, t) => `${n} de ${t} pontos`,
+    statItems: (wins, ties, loses, t) => [
+      `<b>${t}</b> pontos avaliados`,
+      `<b>${wins}</b> favorecem o Signal`,
+      `<b>${ties}</b> empate`,
+      `<b>${loses}</b> favorecem o WhatsApp`
+    ],
+    radarTitle: "De onde vem a diferença",
+    radarLede: "Pontuação média por categoria, 0–100. Os dois perfis só se cruzam na cifra do conteúdo.",
+    radarCatLabel: "Categoria", radarSigLabel: "Signal", radarWaLabel: "WhatsApp",
+    figTitle: "De onde vem a diferença",
+    figLede: "As mesmas médias por categoria em gráfico radar, 0–100. Os dois perfis só se cruzam na cifra do conteúdo.",
+    figCat: "Categoria",
+    figDesc: "Gráfico radar que compara as pontuações de privacidade do Signal e do WhatsApp em oito categorias",
+    tableTitle: "A lista de verificação",
+    caption: "Dezassete pontos em que o Signal lidera, um empate, nenhuma vantagem do WhatsApp.",
+    thPoint: "Ponto", thSignal: "Signal", thWhatsApp: "WhatsApp", thWhy: "Porque importa",
+    markLegend: [
+      ["ok", "7–10", "forte"],
+      ["mid", "4–6", "parcial"],
+      ["bad", "0–3", "fraco"]
+    ],
+    tieLabel: "empate",
+    rows: [
+      ["Lista de contactos", 10, "Não envia nem retém nada. Os contactos são comparados com hashes que preservam a privacidade e nada fica guardado no servidor.", 2, "A sua lista de contactos é enviada para os servidores — incluindo números de pessoas que nunca instalaram o WhatsApp.", "A sua rede de contactos é o dado mais sensível que tem; mapeia pessoas que nunca deram consentimento."],
+      ["Identidade", 9, "Suporta nomes de utilizador; o número de telefone pode ficar oculto.", 3, "O número de telefone é obrigatório e visível para os contactos.", "O número é um identificador do mundo real, ligado ao registo do SIM, à faturação e aos registos da operadora."],
+      ["Identificador único", 10, "Sem ID publicitário, sem identificador entre produtos.", 2, "Identificadores do dispositivo e identificadores que ligam o dispositivo a vários produtos da Meta.", "A ligação entre produtos é o que transforma dados soltos num perfil."],
+      ["Telemetria do dispositivo", 10, "Não recolhe telemetria de dispositivo nem de ligação.", 2, "Segundo a própria política: modelo de hardware, sistema operativo, nível de bateria, intensidade do sinal, navegador, rede móvel, ISP, idioma, fuso horário, endereço IP, informação sobre operações do dispositivo, tempo, frequência e duração da atividade.", "Registar o nível da bateria e a intensidade do sinal não serve nenhuma finalidade de mensagens."],
+      ["Localização", 10, "Sem perfilização de localização por IP.", 3, "Estima a localização geral pelo endereço IP e pelo indicativo de área, mesmo sem nunca conceder localização.", "Os rastos de localização reconstroem casa, trabalho e rotinas."],
+      ["Presença", 9, "Estado online desligado por defeito; confirmações de leitura opcionais.", 4, "O estado online e o último acesso são visíveis e podem ser registados.", "Dados de presença minuto a minuto são dados comportamentais, não apenas técnicos."],
+      ["Quem fala com quem", 10, "O Sealed Sender oculta o remetente dos próprios servidores do Signal por defeito; sem registos de entrega.", 4, "A entrega obriga o servidor a ver remetente e destinatário. O WhatsApp diz que não guarda registos, mas pode começar a recolhê-los para uma conta sinalizada por ordem judicial.", "Os metadados provam relações; a cifra do conteúdo não as esconde."],
+      ["Membros de grupos", 9, "O estado do grupo e a lista de membros são cifrados ponto a ponto — o servidor não consegue enumerar membros.", 4, "O servidor conhece a composição do grupo e quem são os administradores.", "Listas de membros são sensíveis quando as pessoas se organizam, protestam ou sindicalizam."],
+      ["Cópias de segurança", 9, "Cópia cifrada na nuvem com uma chave de 64 dígitos que só você tem.", 3, "Sem cifra no iCloud ou no Google Drive, a menos que defina uma frase-passe separada ponto a ponto.", "A cópia de segurança é normalmente o elo mais fraco de toda a cadeia."],
+      ["Media e anexos", 9, "Cifrados ponto a ponto, incluindo metadados.", 5, "Cifrados em trânsito; os ficheiros ficam armazenados em infraestrutura da Meta.", "Os sistemas de armazenamento continuam a ver nomes, tamanhos e datas."],
+      ["Exposição legal", 10, "Quase nada guardado para entregar. O bloqueio de registo e os alertas de mudança de número avisam-no de tentativas de tomada de conta.", 3, "Um mandado pode obter endereço IP, tipo de dispositivo, último acesso, informação de grupos e lista de contactos.", "Não recolher é mais forte do que prometer discrição."],
+      ["Valores por defeito", 9, "Mensagens temporárias, bloqueio de ecrã, alertas de mudança de número, sem dependência da nuvem.", 4, "A maioria das proteções é opcional ou parcial.", "Os valores por defeito decidem o que a esmagadora maioria dos utilizadores realmente tem."],
+      ["Transparência do código", 10, "Código totalmente aberto, builds reprodutíveis, auditorias independentes ao protocolo e às aplicações.", 2, "O cliente é fechado; apenas a especificação e a biblioteca do protocolo são públicas.", "Não pode verificar o que um cliente fechado faz com as APIs dos sensores; pode verificar o do Signal."],
+      ["Código de terceiros", 10, "Sem SDK de publicidade ou de análise no cliente.", 2, "SDK da Meta, telemetria, pagamentos e ferramentas para empresas.", "Cada SDK é uma via separada para os dados saírem do dispositivo."],
+      ["Dependências", 9, "Funciona sem os Serviços Google Play; o registo por nome de utilizador dispensa número de telefone.", 4, "Depende dos Serviços Google Play ou do APNs; número de telefone obrigatório.", "Menos dependências significa menos partes em que é preciso confiar."],
+      ["Governação", 10, "Fundação sem fins lucrativos, sem receita publicitária.", 2, "Subsidiária de uma empresa financiada por publicidade; a política permite explicitamente a partilha com outras empresas da Meta.", "Um modelo de negócio prevê a política futura melhor do que uma promessa."],
+      ["Cifra do conteúdo", 10, "Protocolo Signal — especificação aberta, auditada, builds reprodutíveis.", 10, "Também o Protocolo Signal, licenciado. A força da cifra é equivalente.", "O empate é o ponto: a diferença não está na cifra, mas em tudo à volta dela."],
+      ["IA e treino de modelos", 10, "Sem assistente de IA e sem treino com as suas mensagens ou media. Nada do que envia é usado para criar ou melhorar um modelo.", 2, "O Meta AI está na lista de conversas e não pode ser totalmente removido. Os termos de IA da Meta cobrem o que lhe envia e conteúdo público, e as ferramentas de imagem enviam a fotografia que edita. A Meta afirma que as conversas normais do WhatsApp não são usadas para treino.", "A IA acrescenta uma segunda finalidade aos mesmos dados: o que enviou a uma pessoa pode tornar-se material de treino. As funcionalidades que o fazem vêm ativas por defeito e não podem ser desligadas."]
+    ],
+    cats: [
+      { name: "Recolha",        idx: [0,2,3,4,5,9] },
+      { name: "Identidade",     idx: [1] },
+      { name: "Metadados",      idx: [6,7] },
+      { name: "Legal e cópias", idx: [8,10] },
+      { name: "Predefinições",  idx: [11,15] },
+      { name: "Verificação",    idx: [12,13,14] },
+      { name: "Conteúdo",       idx: [16] },
+      { name: "IA e treino",    idx: [17] }
+    ],
+    cavTitle: "A questão dos sensores: o que está verificado e o que não está",
+    cavLede: "É aqui que o argumento é mais forte — e também onde é mais fácil exagerar.",
+    caveat: [
+      { tag:"Confirmado", cls:"ok", h:"A própria política de privacidade do WhatsApp",
+        p:"A lista de dados de dispositivo e ligação — nível de bateria, intensidade do sinal, modelo de hardware, sistema operativo, endereço IP, rede, horários de atividade — é texto do próprio WhatsApp. A mesma política permite a partilha com outras empresas da Meta." },
+      { tag:"Noticiado", cls:"warn", h:"Permissões no manifesto",
+        p:"Uma auditoria de programador refere permissões de reconhecimento de atividade e de registo de chamadas no manifesto Android do WhatsApp. Essa fonte é secundária, por isso verifique no seu próprio dispositivo." },
+      { tag:"Capacidade", cls:"warn", h:"Sensores sem permissão em qualquer Android",
+        p:"Acelerómetro, giroscópio, magnetómetro e barómetro podem ser lidos sem pedido de permissão e sem notificação. Investigação académica (TapLogger; SENSORID, IEEE S&P 2019; ARMOUR, 2025) mostra que esses dados permitem inferir teclas, fala, identidade e localização. Isso é uma capacidade, não prova de que uma aplicação concreta o faça." },
+      { tag:"Indeterminável", cls:"unknown", h:"Porque esta diferença não se resolve com argumentos",
+        p:"Se o WhatsApp lê sensores de movimento não pode ser verificado de fora, porque o cliente é de código fechado. Os sensores de movimento não exigem permissão, por isso nenhuma aplicação de mensagens pode ser considerada confiável com base em pedidos de permissão — apenas código que pode ler, ou a ausência de motivo para recolher." }
+    ],
+    cavClose: "<strong>A parte que não exige confiança:</strong> o envio da lista de contactos, a partilha com empresas da Meta e os termos do Meta AI estão escritos nas próprias políticas do WhatsApp. É um facto sobre a política, não uma especulação sobre sensores.",
+    reasonsTitle: "Principais razões para evitar produtos da Meta como o WhatsApp",
+    reasonsLede: "Os argumentos recorrentes para escolher outra alternativa, ditos com a maior clareza possível.",
+    reasons: [
+      ["Recolha extensa de dados", "A Meta pode recolher informação sobre a sua conta, dispositivo, utilização, contactos e interações. O que é recolhido varia consoante o produto, as definições e a localização."],
+      ["Os metadados continuam visíveis", "As mensagens do WhatsApp são cifradas ponto a ponto por defeito nas conversas pessoais, mas detalhes como quem contacta e quando comunica podem continuar a ser tratados. A cifra não esconde toda a atividade."],
+      ["Partilha de dados entre serviços da Meta", "Alguma informação pode ser usada entre produtos da Meta ou partilhada com prestadores de serviços, consoante o serviço, as definições e a lei aplicável."],
+      ["Conversas comerciais e cópias de segurança exigem cuidado", "As proteções de cifra ponto a ponto podem diferir nas interações comerciais, e as cópias na nuvem podem exigir definições de cifra separadas."],
+      ["Controlo limitado sobre a plataforma", "A Meta define as regras, as funcionalidades e as políticas da conta. Alterações podem afetar o funcionamento do serviço ou os dados que trata."],
+      ["Propriedade centralizada", "Usar vários produtos da Meta concentra mais da sua atividade social no ecossistema de uma só empresa."],
+      ["Design focado no envolvimento", "Funcionalidades como notificações, feeds e recomendações podem incentivar o uso frequente e dificultar a limitação do tempo de ecrã."],
+      ["Fraudes, desinformação e abuso", "Grandes plataformas de mensagens e redes sociais podem ser usadas para fraude, assédio e conteúdo enganoso; a moderação e a aplicação das regras podem não detetar tudo."],
+      ["Histórico de coimas e promessas incumpridas", "Os reguladores já consideraram ilegais, por várias vezes, práticas da Meta: 1,2 mil milhões de euros de coima ao abrigo do RGPD, um acordo de 5 mil milhões com a FTC e 100 milhões com a SEC. Algumas decisões estão em recurso, mas o padrão vem de há mais de uma década."]
+    ],
+    reasonsNote: "Estes são motivos para alguém escolher alternativas — não prova de que qualquer produto ou funcionalidade da Meta seja inseguro. Para uma mudança prática, compare a cifra, as práticas de metadados, as definições de cópia de segurança e os efeitos na rede de contactos das alternativas.",
+    srcSummary: "Fontes e método",
+    footNote: "Fontes: Política de Privacidade do WhatsApp; Termos do Meta AI e política de privacidade «AI at Meta»; declarações de segurança de dados da Google Play; investigação académica sobre privacidade de sensores (TapLogger, SENSORID, ARMOUR); registo de coimas da Comissão de Proteção de Dados da Irlanda; registos de acordos da FTC (2019); ordem administrativa da SEC (2019).",
+    footMethod: "Método: as pontuações 0–10 são apreciações editoriais do comportamento documentado em cada eixo, com igual peso — não são medições. Verifique em Android: <code>adb shell dumpsys package com.whatsapp | grep -i permission</code>"
+  }
+};
+
+/* ------------------------------------------------------------------ estado */
+let lang  = (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
+let theme = "auto";
+try { theme = localStorage.getItem("why_signal_theme") || "auto"; } catch (e) {}
+
+const $ = id => document.getElementById(id);
+
+/* ------------------------------------------------------------------ helpers */
+function markClass(score){ return score >= 7 ? "ok" : score >= 4 ? "mid" : "bad"; }
+function markGlyph(score){ return score >= 7 ? "✓" : score >= 4 ? "~" : "✗"; }
+
+function categoryScores(d){
+  return d.cats.map(c => {
+    const s = c.idx.reduce((a,i)=>a + d.rows[i][1], 0) / c.idx.length * 10;
+    const w = c.idx.reduce((a,i)=>a + d.rows[i][3], 0) / c.idx.length * 10;
+    return { label: c.name, s: Math.round(s), w: Math.round(w) };
+  });
+}
+
+/* ------------------------------------------------------------------ gráfico */
+function buildCategories(cats){
+  return cats.map(c => `
+    <div class="cat-row">
+      <div class="cat-name">${c.label}</div>
+      <div class="cat-bars">
+        <div class="cat-bar sig">
+          <span class="val">${c.s}%</span>
+          <span class="track"><i style="width:${c.s}%"></i></span>
+        </div>
+        <div class="cat-bar wa">
+          <span class="val">${c.w}%</span>
+          <span class="track"><i style="width:${c.w}%"></i></span>
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+/* ------------------------------------------------------------------ radar */
+function buildRadar(cats, d){
+  const R = 200, n = cats.length;
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const pt = (i, val) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+    const r = val / 100 * R;
+    return [Math.sin(a) * r, -Math.cos(a) * r];
+  };
+  const ring = v => cats.map((_, i) => pt(i, v).map(c => c.toFixed(1)).join(",")).join(" ");
+  const poly = key => cats.map((c, i) => pt(i, c[key]).map(v => v.toFixed(1)).join(",")).join(" ");
+
+  const rings  = [25, 50, 75, 100].map(v => `<polygon points="${ring(v)}"/>`).join("");
+  const spokes = cats.map((_, i) => {
+    const [x, y] = pt(i, 100);
+    return `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`;
+  }).join("");
+  const labels = cats.map((c, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+    const lx = Math.sin(a) * 248, ly = -Math.cos(a) * 248;
+    const anchor = Math.sin(a) > 0.25 ? "start" : Math.sin(a) < -0.25 ? "end" : "middle";
+    return `<text x="${lx.toFixed(1)}" y="${(ly + 5).toFixed(1)}" text-anchor="${anchor}">${esc(c.label)}</text>`;
+  }).join("");
+
+  const svg = `
+    <g fill="none" stroke="var(--border)" stroke-width="1">${rings}${spokes}</g>
+    <polygon points="${poly("w")}" fill="var(--wa)" fill-opacity="0.18"
+             stroke="var(--wa)" stroke-width="2.5" stroke-linejoin="round"/>
+    <polygon points="${poly("s")}" fill="var(--accent)" fill-opacity="0.18"
+             stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+    <g font-size="15" fill="var(--muted)">${labels}</g>`;
+
+  const legend = `
+    <div class="legendhead"><span>${esc(d.figCat)}</span><span class="ls">${esc(d.radarSigLabel)}</span><span class="lw">${esc(d.radarWaLabel)}</span></div>`
+    + cats.map(c => `
+    <div class="legendrow"><span>${esc(c.label)}</span><span class="ls">${c.s}%</span><span class="lw">${c.w}%</span></div>`).join("");
+
+  return { svg, legend };
+}
+
+/* ------------------------------------------------------------------ checklist */
+function buildChecklist(d){
+  const side = (cls, label, score, text) => `
+    <div class="ck-side ${cls}">
+      <div class="ck-side-head">
+        <span class="ck-dot" aria-hidden="true"></span>
+        <span class="ck-app">${label}</span>
+        <span class="ck-score">
+          <span class="mark ${markClass(score)}" aria-hidden="true">${markGlyph(score)}</span>${score}
+        </span>
+      </div>
+      <div class="ck-bar"><i class="${markClass(score)}" style="width:${score * 10}%"></i></div>
+      <p class="ck-text">${text}</p>
+    </div>`;
+
+  return d.rows.map((r, i) => {
+    const tie = r[1] === r[3] ? `<span class="tie">${d.tieLabel}</span>` : "";
+    return `
+      <article class="ck-item">
+        <header class="ck-head">
+          <span class="ck-num">${String(i + 1).padStart(2, "0")}</span>
+          <h3 class="ck-point">${r[0]}</h3>${tie}
+        </header>
+        <div class="ck-cmp">
+          ${side("sig", d.thSignal, r[1], r[2])}
+          ${side("wa",  d.thWhatsApp, r[3], r[4])}
+        </div>
+        <div class="ck-why">
+          <span class="ck-why-label">${d.thWhy}</span>
+          <p>${r[5]}</p>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+/* ------------------------------------------------------------------ razões */
+function buildReasons(d){
+  return d.reasons.map((r, i) => `
+    <article class="reason">
+      <span class="reason-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+      <div class="reason-body">
+        <h3>${r[0]}</h3>
+        <p>${r[1]}</p>
+      </div>
+    </article>`).join("");
+}
+
+/* ------------------------------------------------------------------ render */
+function renderLang(){
+  const d = DATA[lang];
+  document.documentElement.lang = lang === "pt" ? "pt-PT" : "en-US";
+  document.title = d.title + " · ethics.click";
+
+  $("skipLink").textContent = d.skip;
+  $("h1").textContent = d.title;
+  $("lede").textContent = d.lede;
+  $("thesis").innerHTML = d.thesis;
+  $("scoreTitle").textContent = d.scoreTitle;
+
+  /* --- placar --- */
+  const total = d.rows.length * 10;
+  const sSum = d.rows.reduce((a, r) => a + r[1], 0);
+  const wSum = d.rows.reduce((a, r) => a + r[3], 0);
+  const sPct = Math.round(sSum / total * 100);
+  const wPct = Math.round(wSum / total * 100);
+
+  $("scSigLabel").textContent = d.scoreSig;
+  $("scWaLabel").textContent  = d.scoreWa;
+  $("scSigPct").textContent = sPct + "%";
+  $("scWaPct").textContent  = wPct + "%";
+  $("scSigBar").style.width = sPct + "%";
+  $("scWaBar").style.width  = wPct + "%";
+  $("scSigSub").textContent = d.subSig(sSum, total);
+  $("scWaSub").textContent  = d.subWa(wSum, total);
+
+  const wins  = d.rows.filter(r => r[1] > r[3]).length;
+  const ties  = d.rows.filter(r => r[1] === r[3]).length;
+  const loses = d.rows.filter(r => r[1] < r[3]).length;
+  $("stats").innerHTML = d.statItems(wins, ties, loses, d.rows.length)
+    .map(t => `<div class="stat">${t}</div>`).join("");
+
+  /* --- gráfico por categoria --- */
+  const cats = categoryScores(d);
+  $("radarTitle").textContent = d.radarTitle;
+  $("radarLede").textContent  = d.radarLede;
+  $("chartLegend").innerHTML =
+    `<span class="lg"><i class="lg-sig" aria-hidden="true"></i>${d.radarSigLabel}</span>
+     <span class="lg"><i class="lg-wa" aria-hidden="true"></i>${d.radarWaLabel}</span>`;
+  $("radarHost").innerHTML = buildCategories(cats);
+
+  /* --- radar por categoria --- */
+  $("figTitle").textContent = d.figTitle;
+  $("figLede").textContent  = d.figLede;
+  const radar = buildRadar(cats, d);
+  $("radarSvg").setAttribute("aria-label", d.figDesc);
+  $("radarSvg").innerHTML   = radar.svg;
+  $("radarLegend").innerHTML = radar.legend;
+
+  /* --- checklist --- */
+  $("tableTitle").textContent = d.tableTitle;
+  $("caption").textContent    = d.caption;
+  $("checklist").innerHTML    = buildChecklist(d);
+
+  $("markLegend").innerHTML = d.markLegend
+    .map(([cls, range, label]) =>
+      `<span><span class="mark ${cls}" aria-hidden="true">${cls === "ok" ? "✓" : cls === "mid" ? "~" : "✗"}</span>${range} — ${label}</span>`)
+    .join("");
+
+  /* --- ressalva --- */
+  $("cavTitle").textContent = d.cavTitle;
+  $("cavLede").textContent  = d.cavLede;
+  $("caveatGrid").innerHTML = d.caveat.map(c =>
+    `<div class="card">
+       <span class="ws-tag ${c.cls}">${c.tag}</span>
+       <h3>${c.h}</h3>
+       <p>${c.p}</p>
+     </div>`).join("");
+  $("cavClose").innerHTML = d.cavClose;
+
+  /* --- razões --- */
+  $("reasonsTitle").textContent = d.reasonsTitle;
+  $("reasonsLede").textContent  = d.reasonsLede;
+  $("reasonsGrid").innerHTML    = buildReasons(d);
+  $("reasonsNote").textContent  = d.reasonsNote;
+
+  /* --- fontes e método (fora do rodapé) --- */
+  $("srcSummary").textContent = d.srcSummary;
+  $("srcBody").innerHTML = `<p>${d.footNote}</p><p>${d.footMethod}</p>`;
+
+  /* --- rodapé normal --- */
+  const footCopy = $("footCopy");
+  if (footCopy) footCopy.textContent = `© ${new Date().getFullYear()} ethics.click`;
+
+  $("langBtn").textContent = lang === "en" ? "PT" : "EN";
+  $("langBtn").setAttribute("aria-pressed", lang === "pt");
+}
+
+function renderTheme(){
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("why_signal_theme", theme); } catch (e) {}
+}
+
+function nextTheme(){
+  const dark = theme === "dark" ||
+    (theme === "auto" && window.matchMedia &&
+     window.matchMedia("(prefers-color-scheme: dark)").matches);
+  theme = dark ? "light" : "dark";
+  renderTheme();
+}
+
+/* ------------------------------------------------------------------ eventos */
+$("langBtn").addEventListener("click", () => { lang = lang === "en" ? "pt" : "en"; renderLang(); });
+$("themeBtn").addEventListener("click", nextTheme);
+
+renderTheme();
+renderLang();
+</script>
+</body>
+</html>
