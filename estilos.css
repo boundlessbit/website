@@ -2458,6 +2458,17 @@ a.cta.ghost:hover, button.cta.ghost:hover {
   box-shadow: 0 24px 64px rgba(0, 0, 0, .45);
 }
 
+/* nunca mostrar os controlos nativos do vídeo de introdução */
+.intro-video::-webkit-media-controls,
+.intro-video::-webkit-media-controls-panel,
+.intro-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.intro-video { pointer-events: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .intro-loader::after { transition: none; }
 }
