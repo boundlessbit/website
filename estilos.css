@@ -2391,8 +2391,8 @@ a.cta.ghost:hover, button.cta.ghost:hover {
 
 .intro-box {
   position: relative;
-  width: fit-content;        /* was: min(92vw, 64rem) */
-  max-width: 100%;           /* never wider than the (padded) viewport */
+  width: 100%;
+  max-width: 64rem;                  /* o padding do overlay já limita a viewport */
   display: grid;
   place-items: center;
 }
@@ -2413,6 +2413,8 @@ a.cta.ghost:hover, button.cta.ghost:hover {
   appearance: none;
   -webkit-appearance: none;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .55);
+  pointer-events: none;
+  transition: opacity .2s ease;
 }
 
 .intro-loader::-webkit-progress-bar {
@@ -2444,21 +2446,30 @@ a.cta.ghost:hover, button.cta.ghost:hover {
   text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
   pointer-events: none;
   user-select: none;
+  transition: opacity .2s ease;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .intro-loader::-webkit-progress-value,
-  .intro-loader::-moz-progress-bar { transition: none; }
-}
+/* à espera de um toque: barra e percentagem esbatidas */
+.intro-overlay.intro-waiting .intro-loader,
+.intro-overlay.intro-waiting .intro-pct { opacity: .25; }
 
 .intro-video {
-  width: auto;               /* was: 100% */
+  display: block;
+  width: 100%;
   height: auto;
-  max-width: 100%;           /* only shrinks when the screen is smaller */
+  /* reserva 16:9 até os metadados chegarem; depois vale o rácio real */
+  aspect-ratio: auto 16 / 9;
+  max-width: 100%;
   max-height: 88vh;
+  object-fit: contain;
   border-radius: 12px;
   background: #000;
   box-shadow: 0 24px 64px rgba(0, 0, 0, .45);
+}
+
+/* browsers sem aspect-ratio: reserva uma altura mínima para o vídeo */
+@supports not (aspect-ratio: 1 / 1) {
+  .intro-video { min-height: 56vw; }
 }
 
 /* nunca mostrar os controlos nativos do vídeo de introdução */
@@ -2472,6 +2483,58 @@ a.cta.ghost:hover, button.cta.ghost:hover {
 }
 .intro-video { pointer-events: none; }
 
+/* ---- "Saltar" (canto superior direito) ---- */
+.intro-skip {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 3;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  padding: .4rem .95rem;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.intro-skip:hover,
+.intro-skip:focus-visible {
+  background: rgba(255, 255, 255, .22);
+  border-color: #fff;
+  outline: none;
+}
+
+/* ---- "Tocar para ver" (só quando o autoplay é recusado) ---- */
+.intro-tap {
+  position: absolute;
+  left: 50%;
+  bottom: max(2.25rem, calc(env(safe-area-inset-bottom) + 1.5rem));
+  transform: translateX(-50%);
+  z-index: 3;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+  padding: .8rem 1.7rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+}
+.intro-tap:hover,
+.intro-tap:focus-visible {
+  filter: brightness(1.08);
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .intro-loader::after { transition: none; }
+  .intro-loader::-webkit-progress-value,
+  .intro-loader::-moz-progress-bar { transition: none; }
 }

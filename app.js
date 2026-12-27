@@ -46,16 +46,52 @@ function introSourcesForScreen() {
   return INTRO_SOURCES.slice(i === -1 ? INTRO_SOURCES.length - 1 : i).map(s => s.src);
 }
 
+/* Ecrãs táteis/pequenos: o autoplay só é permitido sem som — e mesmo assim
+   pode ser recusado (poupança de energia no iOS, poupança de dados no
+   Android). Nesse caso pedimos um toque em vez de fechar a janela. */
+const INTRO_TOUCH_MQ = matchMedia("(max-width: 720px), (pointer: coarse)");
+
 function startIntro(onDone) {
   const overlay = $("#introOverlay");
   const loader  = $("#introLoader");
   const pctEl   = $("#introPct");
   const video   = $("#introVideo");
-  if (!overlay || !video) return;
+  if (!overlay || !video) { if (typeof onDone === "function") onDone(); return; }
 
   let closed = false, raf = 0;
 
   const onKey = (e) => { if (e.key === "Escape") finish(); };
+
+  /* ---- "Saltar": sempre disponível (touch e rato) ---- */
+  overlay.querySelectorAll(".intro-skip, .intro-tap").forEach((n) => n.remove());
+
+  const skip = document.createElement("button");
+  skip.type = "button";
+  skip.className = "intro-skip";
+  skip.textContent = currentLang === "pt-PT" ? "Saltar ✕" : "Skip ✕";
+  skip.addEventListener("click", finish);
+  overlay.appendChild(skip);
+
+  /* ---- "Tocar para ver": só aparece se o autoplay for recusado ---- */
+  const tap = document.createElement("button");
+  tap.type = "button";
+  tap.className = "intro-tap";
+  tap.hidden = true;
+  tap.textContent = currentLang === "pt-PT" ? "▶ Tocar para ver" : "▶ Tap to play";
+  tap.addEventListener("click", () => {
+    if (closed) return;
+    tap.hidden = true;
+    overlay.classList.remove("intro-waiting");
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute("muted", "");
+    video.controls = false;
+    video.removeAttribute("controls");
+    applySpeed();
+    const p = video.play();
+    if (p && typeof p.catch === "function") p.catch(finish);
+  });
+  overlay.appendChild(tap);
 
   function finish() {
     if (closed) return;
@@ -63,6 +99,9 @@ function startIntro(onDone) {
     cancelAnimationFrame(raf);
     document.removeEventListener("keydown", onKey);
     overlay.hidden = true;
+    overlay.classList.remove("intro-waiting");
+    skip.remove();
+    tap.remove();
     try { video.pause(); video.removeAttribute("src"); video.load(); } catch (_) {}
     if (typeof onDone === "function") onDone();
   }
@@ -71,9 +110,22 @@ function startIntro(onDone) {
   loader.hidden = false;
   loader.value = 0;
   if (pctEl) pctEl.textContent = "0%";
+
+  /* Sem controlos nativos, nunca; e sempre inline (iOS não gosta de fullscreen
+     automático neste contexto). */
   video.controls = false;
   video.removeAttribute("controls");
-  video.muted = false;
+  video.playsInline = true;
+  video.setAttribute("playsinline", "");
+  video.setAttribute("webkit-playsinline", "");
+
+  /* No telefone começa sem som (única forma de o autoplay ser aceite);
+     no desktop começa com som, como antes. */
+  const touchLike = INTRO_TOUCH_MQ.matches;
+  video.defaultMuted = touchLike;
+  video.muted = touchLike;
+  if (touchLike) video.setAttribute("muted", "");
+  else video.removeAttribute("muted");
 
   // Velocidade 2×: definida depois de load() e repetida quando os metadados
   // chegam (alguns browsers repõem playbackRate ao carregar um novo src).
@@ -88,9 +140,11 @@ function startIntro(onDone) {
   const sources = introSourcesForScreen();
   let srcIdx = 0;
 
-  // Um único handler de erro: variante em falta -> tenta a seguinte; no fim, fecha.
+  /* Um único handler de erro: variante em falta -> tenta a seguinte; no fim, fecha. */
   video.addEventListener("error", () => {
     if (closed) return;                    // erros gerados pelo finish() são ignorados
+    console.warn("[intro] falha ao carregar:", sources[srcIdx],
+                 video.error && video.error.code);
     if (srcIdx < sources.length - 1) {
       srcIdx++;
       loadSource();
@@ -99,23 +153,46 @@ function startIntro(onDone) {
     }
   });
 
+  function askForTap() {
+    if (closed) return;
+    overlay.classList.add("intro-waiting");
+    tap.hidden = false;
+  }
+
+  function attemptPlay() {
+    let p;
+    try { p = video.play(); } catch (_) { p = null; }
+    if (!p || typeof p.catch !== "function") return;
+
+    p.catch((err) => {
+      if (closed) return;
+
+      // Ficheiro/codec inválido: quem trata é o handler de "error" (fallback de src)
+      if ((err && err.name === "NotSupportedError") || video.error) return;
+
+      if (err && err.name === "NotAllowedError") {
+        if (!video.muted) {               // 1.ª recusa: repetir sem som
+          video.muted = true;
+          video.defaultMuted = true;
+          video.setAttribute("muted", "");
+          applySpeed();
+          attemptPlay();
+          return;
+        }
+        askForTap();                      // nem sem som deixaram tocar -> toque
+        return;
+      }
+
+      finish();
+    });
+  }
+
   function loadSource() {
     video.src = sources[srcIdx];
     video.addEventListener("loadedmetadata", applySpeed, { once: true });
     video.load();
     applySpeed();
-    const p = video.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(() => {
-        if (closed) return;
-        // Autoplay bloqueado: tenta sem som. Nunca mostra controlos.
-        video.controls = false;
-        video.removeAttribute("controls");
-        video.muted = true;
-        applySpeed();
-        video.play().catch(finish);
-      });
-    }
+    attemptPlay();
   }
 
   // Barra e número = posição de reprodução: 0% no início, 100% no fim.
