@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fedora 45 — Hardening Runbook</title>
+<style>
+/* ---- Fedora 45 Hardening Runbook — tema estilo ethics.click ---- */
+:root{
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;
+  --bg:#f6f5f2; --surface:#fcfbf9; --surface-2:#f0efeb;
+  --text:#2e2d29; --muted:#71706a;
+  --accent:#3f9e80; --accent-2:#34856b; --border:#e4e2dc;
+  --priv:#6d4aff; --priv-bg:rgba(109,74,255,.10);
+  --shadow-sm:0 1px 2px rgba(30,28,22,.04),0 2px 8px rgba(30,28,22,.05);
+  --shadow-md:0 2px 4px rgba(30,28,22,.05),0 10px 28px rgba(30,28,22,.08);
+  --radius:12px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141416; --surface:#1c1c1f; --surface-2:#232327;
+    --text:#e9e9e6; --muted:#9a9a93;
+    --accent:#4bb894; --accent-2:#3f9e80; --border:#2a2a2f;
+    --priv:#8b7bff; --priv-bg:rgba(139,123,255,.15);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.25),0 2px 10px rgba(0,0,0,.25);
+    --shadow-md:0 2px 6px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141416; --surface:#1c1c1f; --surface-2:#232327;
+  --text:#e9e9e6; --muted:#9a9a93;
+  --accent:#4bb894; --accent-2:#3f9e80; --border:#2a2a2f;
+  --priv:#8b7bff; --priv-bg:rgba(139,123,255,.15);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.25),0 2px 10px rgba(0,0,0,.25);
+  --shadow-md:0 2px 6px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.65;
+  max-width:58rem;margin:0 auto;padding:2rem 1.25rem 4rem;
+  transition:background .25s ease,color .25s ease;
+}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:.5rem 1rem;border-radius:var(--radius)}
+.skip:focus{left:1rem;top:1rem;z-index:20}
+
+/* ---- Cabeçalho ---- */
+header.hero{text-align:center;margin-bottom:1.75rem}
+header.hero .kicker{color:var(--accent);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;margin-bottom:.4rem}
+header.hero h1{font-size:clamp(1.7rem,4vw,2.2rem);line-height:1.15;letter-spacing:-.02em}
+header.hero p.sub{color:var(--muted);font-size:.92rem;margin-top:.5rem}
+
+/* ---- Barra fixa de progresso ---- */
+.wrap{
+  position:sticky;top:0;z-index:9;
+  background:color-mix(in srgb,var(--bg) 85%,transparent);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);box-shadow:var(--shadow-sm);
+  padding:.75rem 1.25rem;margin:0 -1.25rem 1.75rem;
+}
+.ctl{display:flex;gap:.6rem;align-items:center;margin-bottom:.6rem;flex-wrap:wrap}
+.ptxt{font-size:.82rem;color:var(--muted);margin-right:auto}
+.tbtn{
+  font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--border);border-radius:999px;
+  padding:.35rem .95rem;box-shadow:var(--shadow-sm);
+  transition:border-color .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn:focus-visible,.cmd button:focus-visible,details.sec>summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+.pbar{height:10px;background:var(--border);border-radius:999px;overflow:hidden}
+.pfill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .3s ease}
+
+/* ---- Secções (cartões) ---- */
+details.sec{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);margin-bottom:.9rem;overflow:hidden;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+details.sec:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--border));box-shadow:var(--shadow-md)}
+details.sec>summary{
+  list-style:none;cursor:pointer;padding:.9rem 1.1rem;
+  display:flex;gap:.75rem;align-items:center;font-weight:600;font-size:1rem;user-select:none;
+}
+details.sec>summary::-webkit-details-marker{display:none}
+.num{
+  flex:0 0 auto;min-width:2rem;height:2rem;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:999px;font-family:var(--mono);font-size:.78rem;font-weight:700;
+  background:color-mix(in srgb,var(--accent) 12%,transparent);
+  color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+}
+.cnt{margin-left:auto;font-family:var(--mono);font-size:.75rem;color:var(--muted);white-space:nowrap}
+.chv{margin-left:.6rem;color:var(--muted);font-size:.75rem;transition:transform .2s ease}
+details[open]>summary .chv{transform:rotate(90deg)}
+
+.body{padding:.2rem 1.1rem 1.15rem}
+.note{
+  color:var(--muted);font-size:.86rem;
+  margin:.4rem 0 1rem;padding:.65rem .9rem;
+  background:color-mix(in srgb,var(--accent) 7%,transparent);
+  border-left:3px solid var(--accent);border-radius:0 var(--radius) var(--radius) 0;
+}
+
+/* ---- Itens ---- */
+.item{padding:.75rem .2rem}
+.item+.item{border-top:1px solid var(--border)}
+.item.done .tt{opacity:.5;text-decoration:line-through}
+.row{display:flex;gap:.65rem;align-items:flex-start}
+.tick{display:flex;gap:.65rem;align-items:flex-start;flex:1;cursor:pointer}
+.tick input{width:17px;height:17px;min-width:17px;margin-top:5px;accent-color:var(--accent);cursor:pointer}
+.tt{font-size:.95rem}
+.tag{
+  display:inline-block;font-family:var(--mono);font-size:.63rem;font-weight:700;
+  padding:.08rem .5rem;border-radius:999px;margin-right:.45rem;letter-spacing:.06em;
+  vertical-align:middle;border:1px solid transparent;
+  background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 30%,transparent);
+}
+.tag.priv{background:var(--priv-bg);color:var(--priv);border-color:color-mix(in srgb,var(--priv) 30%,transparent)}
+.tag.opt{background:var(--surface-2);color:var(--muted);border-color:var(--border)}
+.why{color:var(--muted);font-size:.85rem;margin:.35rem 0 0 2.1rem;line-height:1.55}
+
+/* ---- Blocos de comando ---- */
+.cmd{
+  display:flex;align-items:stretch;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+  margin:.5rem 0 0 2.1rem;overflow:hidden;
+}
+.cmd code{
+  padding:.6rem .8rem;color:var(--text);font-family:var(--mono);font-size:.78rem;
+  line-height:1.55;white-space:pre-wrap;word-break:break-word;flex:1;overflow-x:auto;
+}
+.cmd button{
+  background:transparent;border:none;border-left:1px solid var(--border);
+  color:var(--muted);padding:0 .8rem;cursor:pointer;
+  font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;
+}
+.cmd button:hover{color:var(--accent)}
+
+/* ---- Rodapé ---- */
+footer{
+  text-align:center;color:var(--muted);font-size:.82rem;
+  margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--border);line-height:1.7;
+}
+footer .q{font-style:italic;color:var(--accent);font-weight:600;margin-bottom:.5rem}
+
+@media (max-width:640px){
+  body{padding:1.5rem 1rem 3rem}
+  .wrap{padding:.65rem 1rem;margin:0 -1rem 1.25rem}
+  .why,.cmd{margin-left:0}
+  details.sec>summary{padding:.8rem .9rem}
+  .body{padding:.1rem .9rem 1rem}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#app">Skip to checklist</a>
+
+<header class="hero">
+  <p class="kicker">ethics.click · hardening runbook</p>
+  <h1>Fedora 45 — Hardening Runbook</h1>
+  <p class="sub">Security &amp; privacy hardening · Lenovo Yoga Pro 7 AMD · progress saved in this browser</p>
+</header>
+
+<div class="wrap">
+  <div class="ctl">
+    <span class="ptxt"><span id="ptext"></span>
+      <button class="tbtn" onclick="resetAll()">Reset all</button></span>
+    <button class="tbtn" id="themebtn" onclick="cycleTheme()"></button>
+  </div>
+  <div class="pbar"><div class="pfill" id="fill"></div></div>
+</div>
+
+<main id="app"></main>
+
+<footer>
+  <p class="q">“Without privacy, there is no freedom; without freedom, there is no security worth having.”</p>
+  <p>Deliberately omitted for usability: SELinux confined users · modules_disabled=1 · ptrace_scope=3 (outbound filtering handled by Portmaster)</p>
+</footer>
+
+<script>
+const SECTIONS=[
+{n:"0",title:"Set two variables first",note:"Everything below refers to $PART and $USB. Check with lsblk -f and adjust before you start.",items:[
+ {id:"v-1",tag:"opt",t:"Define the LUKS partition and the mount point of the 2FA stick",
+  why:"Used by the TPM, keyfile and vault steps. If your disk is not LUKS-encrypted, skip those items.",
+  cmd:`PART=/dev/nvme0n1p3
+USB=/run/media/$USER/KEYUSB
+lsblk -f`}
+]},
+{n:"1",title:"Installer-only (cannot be scripted)",note:"Skip if already installed — this happens inside the Anaconda installer.",items:[
+ {id:"0-1",tag:"sec",t:"Choose full-disk encryption (LUKS2) with a long passphrase",
+  why:"The disk is unreadable without the passphrase — the single most valuable control against theft. Fedora uses LUKS2 with Argon2id, which resists GPU/ASIC brute-force."},
+ {id:"0-2",tag:"sec",t:"Leave the root account locked (do not set a root password)",
+  why:"Removes a whole class of brute-force targets: administration goes through sudo with your own password — rate-limitable and attributable."},
+ {id:"0-3",tag:"priv",t:"Decline third-party repos; create an admin user whose name is not your real name",
+  why:"Third-party repos widen your supply chain. Your username is broadcast by DHCP, mDNS and log headers."}
+]},
+{n:"2",title:"Update system and firmware",items:[
+ {id:"1-1",tag:"sec",t:"Upgrade all packages and reboot",
+  why:"Most real compromises exploit already-fixed vulnerabilities.",
+  cmd:`sudo dnf upgrade --refresh && sudo reboot`},
+ {id:"1-2",tag:"sec",t:"Update UEFI/BIOS firmware and the dbx list via fwupd",
+  why:"Lenovo ships firmware and security fixes through LVFS, including dbx — the list of revoked bootloaders. Microcode fixes arrive the same way.",
+  cmd:`sudo fwupdmgr refresh && sudo fwupdmgr update`},
+ {id:"1-3",tag:"sec",t:"UEFI setup: supervisor password, Secure Boot ON, boot-from-USB disabled",
+  why:"The supervisor password stops brief physical access from changing boot settings; Secure Boot makes firmware-to-kernel tampering measurable by the TPM."}
+]},
+{n:"3",title:"Kernel hardening — boot parameters",note:"Skip module.sig_enforce=1 if you rely on unsigned out-of-tree modules (NVIDIA DKMS, VirtualBox).",items:[
+ {id:"2-1",tag:"sec",t:"Append the hardening flags to GRUB_CMDLINE_LINUX in /etc/default/grub",
+  why:"slab_nomerge and page_alloc.shuffle defeat heap grooming; init_on_* zeroes memory; randomize_kstack_offset counters stack sprays; vsyscall=none removes a fixed-address page; oops=panic halts after kernel faults; module.sig_enforce refuses unsigned modules; lockdown=integrity restricts raw kernel-memory access even as root. Existing values (rhgb quiet) are preserved.",
+  cmd:`sudo cp /etc/default/grub /etc/default/grub.bak
+FLAGS="slab_nomerge init_on_alloc=1 init_on_free=1 page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none oops=panic module.sig_enforce=1 lockdown=integrity"
+grep -q slab_nomerge /etc/default/grub || sudo sed -i "s|^GRUB_CMDLINE_LINUX=\\\"\\\\(.*\\\\)\\\"|GRUB_CMDLINE_LINUX=\\\"\\\\1 $FLAGS\\\"|" /etc/default/grub
+grep ^GRUB_CMDLINE_LINUX= /etc/default/grub
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg`},
+ {id:"2-2",tag:"sec",t:"Reboot and load the new kernel",
+  why:"Options only apply to kernels booted afterwards.",
+  cmd:`sudo reboot`},
+ {id:"2-3",tag:"sec",t:"Verify the flags are active",
+  why:"Confirms the bootloader actually passed your options — GRUB mistakes are silent.",
+  cmd:`cat /proc/cmdline`}
+]},
+{n:"4",title:"Kernel hardening — sysctls",note:"Deliberately excluded: disabling user namespaces (breaks Flatpak/Podman/browsers) and ptrace_scope=3 (blocks root debugging).",items:[
+ {id:"3-1",tag:"sec",t:"Create /etc/sysctl.d/99-hardening.conf",
+  why:"kptr/dmesg/perf restrictions cut kernel-info leaks; BPF lockdown closes an exploitation primitive; ptrace_scope=2 limits memory access to your own processes; fs.protected_* blocks symlink and temp-file tricks; network entries reject spoofed routing, redirects and ICMP abuse.",
+  cmd:`sudo tee /etc/sysctl.d/99-hardening.conf >/dev/null <<'EOF'
+kernel.kptr_restrict = 2
+kernel.dmesg_restrict = 1
+kernel.perf_event_paranoid = 3
+kernel.randomize_va_space = 2
+kernel.unprivileged_bpf_disabled = 1
+net.core.bpf_jit_harden = 2
+kernel.yama.ptrace_scope = 2
+fs.protected_symlinks = 1
+fs.protected_hardlinks = 1
+fs.protected_fifos = 2
+fs.protected_regular = 2
+fs.suid_dumpable = 0
+net.ipv4.ip_forward = 0
+net.ipv4.conf.all.send_redirects = 0
+net.ipv4.conf.default.send_redirects = 0
+net.ipv4.conf.all.accept_redirects = 0
+net.ipv4.conf.default.accept_redirects = 0
+net.ipv4.conf.all.accept_source_route = 0
+net.ipv4.conf.default.accept_source_route = 0
+net.ipv4.conf.all.rp_filter = 1
+net.ipv4.conf.default.rp_filter = 1
+net.ipv4.tcp_syncookies = 1
+net.ipv4.icmp_echo_ignore_broadcasts = 1
+net.ipv6.conf.all.accept_redirects = 0
+net.ipv6.conf.default.accept_redirects = 0
+net.ipv6.conf.all.accept_source_route = 0
+net.ipv6.conf.default.accept_source_route = 0
+EOF
+sudo sysctl --system`},
+ {id:"3-2",tag:"sec",t:"Optional: Fedora-maintained, self-updating kernel hardening + deny_ptrace",
+  why:"A symlink to systemd's maintained file (auto-updates with systemd, loads after 99-hardening.conf). deny_ptrace blocks ptrace for confined domains — overlaps on purpose. Breaks gdb/strace; undo temporarily with sysctl kernel.yama.ptrace_scope=0.",
+  cmd:`ls /usr/share/doc/systemd/99-kernel-hardening.conf
+sudo ln -sf /usr/share/doc/systemd/99-kernel-hardening.conf /etc/sysctl.d/99-kernel-hardening.conf
+sudo setsebool -P deny_ptrace on
+sudo sysctl --system >/dev/null`}
+]},
+{n:"5",title:"DNF privacy and automatic updates",note:"Fedora 45 moved repo files from /etc/yum.repos.d to /usr/share/dnf5/repos.d — never edit /usr; use the DNF5 override drop-in so it survives updates.",items:[
+ {id:"4-1",tag:"priv",t:"Disable countme globally",
+  why:"countme adds a weekly per-repo age bucket to mirror requests. Global config is only a default, but keeps later repos off.",
+  cmd:`sudo sh -c 'grep -q "^countme" /etc/dnf/dnf.conf || printf "[main]\\ncountme=0\\n" >> /etc/dnf/dnf.conf'`},
+ {id:"4-2",tag:"priv",t:"Disable countme per-repo via the F45 override drop-in",
+  why:"Writes into /etc/dnf/repos.override.d/, which takes precedence over packaged files and survives fedora-repos updates.",
+  cmd:`sudo dnf config-manager setopt '*.countme=0'
+grep -r countme /etc/dnf/repos.override.d/`},
+ {id:"4-3",tag:"priv",t:"Verify telemetry is off: Settings → Privacy",
+  why:"Fedora's metrics system collects locally but uploads only with consent."},
+ {id:"4-4",tag:"sec",t:"Automatic security updates via dnf5-automatic",
+  why:"F45 ships dnf5-plugin-automatic with defaults in /usr/share/dnf5/dnf5-plugins/automatic.conf — copy it to /etc/dnf/ before editing (the file does not exist by default), then enable dnf5-automatic.timer. Security-only mode avoids surprise feature churn.",
+  cmd:`sudo dnf install -y dnf5-plugin-automatic
+sudo cp /usr/share/dnf5/dnf5-plugins/automatic.conf /etc/dnf/automatic.conf
+sudo sed -i 's/^apply_updates.*/apply_updates = yes/;s/^upgrade_type.*/upgrade_type = security/' /etc/dnf/automatic.conf
+sudo systemctl enable --now dnf5-automatic.timer`},
+ {id:"4-4v",tag:"sec",t:"Verify the timer is enabled and scheduled",
+  why:"is-enabled prints enabled; list-timers shows the next run about 24h out. There is only ONE timer on F45 — the old -install/-download/-notifyonly variants do not exist.",
+  cmd:`systemctl is-enabled dnf5-automatic.timer
+systemctl list-timers dnf5-automatic.timer
+journalctl -u dnf5-automatic.service -n 30`},
+ {id:"4-5",tag:"priv",t:"Drop third-party repo definitions you do not use",
+  why:"fedora-workstation-repositories ships repo files for Google, Steam and others — disabled by default, but unused repo definitions are supply-chain surface you will never audit. Remove the package if you never install from it.",
+  cmd:`sudo dnf remove -y fedora-workstation-repositories 2>/dev/null || true
+dnf repolist --enabled`}
+]},
+{n:"6",title:"Network privacy",note:"Randomized MACs while scanning; stable-but-anonymous per-network MACs when connected, so home DHCP reservations keep working.",items:[
+ {id:"5-1",tag:"priv",t:"Create /etc/NetworkManager/conf.d/privacy.conf",
+  why:"Randomized MAC in probe frames (what tracks you across cafés); stable MAC per network; ip6-privacy=2 prefers temporary IPv6 addresses; hostname preserved.",
+  cmd:`sudo tee /etc/NetworkManager/conf.d/privacy.conf >/dev/null <<'EOF'
+[device]
+wifi.scan-rand-mac-address=yes
+
+[connection]
+wifi.cloned-mac-address=stable
+ethernet.cloned-mac-address=stable
+ipv6.ip6-privacy=2
+
+[main]
+hostname-mode=preserve
+EOF
+sudo systemctl restart NetworkManager`},
+ {id:"5-2",tag:"priv",t:"Set a generic hostname",
+  why:"Sent in DHCP requests, broadcast over mDNS, visible in logs.",
+  cmd:`sudo hostnamectl hostname unknown && hostnamectl status`},
+ {id:"5-3",tag:"priv",t:"Settings → Privacy: turn off Location Services, Automatic Problem Reporting, Recent Files",
+  why:"Location services keep a history database on disk; ABRT can attach system info to crash reports; recent-file history indexes everything you open."},
+ {id:"5-4",tag:"priv",t:"Disable mDNS/Avahi unless you share printers",
+  why:"Avahi announces your machine's name and services to the whole LAN every few seconds.",
+  cmd:`sudo systemctl disable --now avahi-daemon.socket avahi-daemon.service 2>/dev/null`}
+]},
+{n:"7",title:"Firewall and radios",note:"«drop» discards everything unsolicited that comes in. Outbound stays unrestricted — that is the usable line.",items:[
+ {id:"6-1",tag:"sec",t:"Set drop as the firewalld default zone",
+  why:"Silently discards every unsolicited inbound packet — no port scans, no fingerprints, no accidental listeners.",
+  cmd:`sudo firewall-cmd --set-default-zone=drop && sudo firewall-cmd --reload
+sudo firewall-cmd --list-all`},
+ {id:"6-2",tag:"opt",t:"Re-add only the services you actually host",
+  why:"If you run SSH or KDE Connect, add them explicitly. Listing what you allow is how you notice what you do not.",
+  cmd:`sudo firewall-cmd --permanent --add-service=NAME && sudo firewall-cmd --reload`},
+ {id:"6-3",tag:"sec",t:"Persistently block Bluetooth",
+  why:"A reachable radio attack surface with an awkward vulnerability history. Unblock only while pairing.",
+  cmd:`sudo rfkill block bluetooth
+rfkill list`}
+]},
+{n:"8",title:"USBGuard — physical attacks",note:"Plug in only your trusted devices first — the allowlist is generated from whatever is attached. Approve your two-factor USB stick here too, or it will be blocked later.",items:[
+ {id:"7-1",tag:"sec",t:"Install USBGuard, generate the allowlist, enable",
+  why:"Blocks any USB device not in the allowlist until approved — the countermeasure to BadUSB. The policy pins vendor/product/device IDs, so identical-looking impostors fail.",
+  cmd:`sudo dnf install -y usbguard
+sudo usbguard generate-policy | sudo tee /etc/usbguard/rules.conf
+sudo systemctl enable --now usbguard`},
+ {id:"7-2",tag:"sec",t:"Confirm keyboard and mouse are allowed",
+  why:"Sanity check so you never lock yourself out: if an input device is blocked you could not approve anything.",
+  cmd:`usbguard list-devices | grep -v block`},
+ {id:"7-3",tag:"sec",t:"Harden the USBGuard daemon policy itself",
+  why:"The shipped daemon.conf keeps the implicit default and re-inserts devices on service start. ImplicitPolicyTarget=block makes anything not explicitly allowed refused; PresentDevicePolicy=apply-policy re-evaluates whatever is plugged in at start; keep for controllers stops your own root hubs being blocked.",
+  cmd:`sudo cp /etc/usbguard/usbguard-daemon.conf /etc/usbguard/usbguard-daemon.conf.bak
+sudo sed -i 's/^ImplicitPolicyTarget=.*/ImplicitPolicyTarget=block/;s/^PresentDevicePolicy=.*/PresentDevicePolicy=apply-policy/;s/^PresentControllerPolicy=.*/PresentControllerPolicy=keep/' /etc/usbguard/usbguard-daemon.conf
+sudo systemctl restart usbguard
+sudo usbguard list-devices | head`}
+]},
+{n:"9",title:"Encrypted DNS and authenticated time",note:"Encrypted, authenticated infrastructure: your lookups and your clock stop trusting the network.",items:[
+ {id:"8-1",tag:"priv",t:"DoT in /etc/systemd/resolved.conf.d/99-dot.conf",
+  why:"DNS-over-TLS encrypts lookups so the network operator cannot profile or tamper; DNSSEC validates responses; Quad9 also blocks malware domains.",
+  cmd:`sudo mkdir -p /etc/systemd/resolved.conf.d
+sudo tee /etc/systemd/resolved.conf.d/99-dot.conf >/dev/null <<'EOF'
+[Resolve]
+DNS=9.9.9.9#dns.quad9.net 149.112.112.112#dns.quad9.net
+FallbackDNS=1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com
+DNSOverTLS=yes
+DNSSEC=yes
+EOF
+sudo systemctl restart systemd-resolved`},
+ {id:"8-2",tag:"priv",t:"Verify DoT and DNSSEC are negotiated",
+  why:"A misconfiguration fails visibly instead of silently falling back to plaintext. Look for +DNSOverTLS and +DNSSEC.",
+  cmd:`resolvectl status | grep -iA2 -e dot -e dnssec`},
+ {id:"8-2b",tag:"opt",t:"Optional: ignore DNS servers handed out by DHCP (use Quad9 exclusively)",
+  why:"DHCP-supplied resolvers still take priority per link; DNSOverTLS covers them too, but this forces Quad9 everywhere.",
+  cmd:`nmcli connection modify "<name>" ipv4.ignore-auto-dns yes ipv6.ignore-auto-dns yes
+nmcli connection up "<name>"`},
+ {id:"8-3",tag:"sec",t:"NTS in /etc/chrony.conf — replace the pool lines",
+  why:"NTS authenticates time servers with TLS, so an attacker cannot poison your clock — which would undermine TLS certificate validity and log timestamps.",
+  cmd:`sudo cp /etc/chrony.conf /etc/chrony.conf.bak
+sudo sed -i -E 's/^(pool|server)[[:space:]]/#\\1 /' /etc/chrony.conf
+grep -n -E '^(pool|server)' /etc/chrony.conf | grep -v '^[0-9]*:#' || true
+printf 'server time.cloudflare.com iburst nts\\nserver ntppool1.time.nl iburst nts\\n' | sudo tee -a /etc/chrony.conf
+sudo systemctl restart chronyd`},
+ {id:"8-4",tag:"sec",t:"Verify time sources",
+  why:"Confirms chrony accepted the NTS keys and is syncing. A failed source would fall back silently.",
+  cmd:`chronyc sourcestats`}
+]},
+{n:"10",title:"Application sandboxing",note:"If an app breaks after trimming permissions in Flatseal, revert that single permission — do not disable the sandbox wholesale.",items:[
+ {id:"9-1",tag:"sec",t:"Add Flathub and install Flatseal",
+  why:"Flathub is the main source of sandboxed desktop apps; Flatseal lets you audit and trim each app's permissions — most apps over-request.",
+  cmd:`flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install -y flathub com.github.tchx84.Flatseal`},
+ {id:"9-2",tag:"sec",t:"Prefer Flatpaks for browsers, Discord, Steam, VLC, office — native packages only from Fedora repos",
+  why:"Flatpaks run in bubbles with restricted filesystem views; Fedora RPMs are signed and curated. Both beat curl | bash installers from random websites."},
+ {id:"9-3",tag:"sec",t:"In Flatseal: revoke filesystem=home / xdg-config / device=all from apps that do not need them",
+  why:"Revoking home access means a compromised app cannot read your documents, SSH keys and browser profiles."},
+ {id:"9-4",tag:"sec",t:"Remove ALL user-installed GNOME Shell extensions",
+  why:"Shell extensions run unsandboxed with full user privileges; not using them at all eliminates the attack class. System-shipped extensions in /usr/share are unaffected — those come from signed RPMs.",
+  cmd:`gnome-extensions list --user | xargs -rn1 gnome-extensions uninstall
+rm -rf ~/.local/share/gnome-shell/extensions/*
+dconf reset -f /org/gnome/shell/extensions/
+echo 'No user extensions remain'`},
+ {id:"9-5",tag:"sec",t:"Confirm Wayland session",
+  why:"Wayland isolates apps from each other's input and screens. X11 lets any application keylog or screenshot everything — never use it on a hardened machine.",
+  cmd:`echo $XDG_SESSION_TYPE`}
+]},
+{n:"11",title:"Session and disk",note:"Pairs with the two-factor step: TPM-unlock (here) or USB keyfile (later) are two ways to handle disk credentials — pick one.",items:[
+ {id:"10-1",tag:"sec",t:"Auto-lock: 5 min idle + instant screen lock",
+  why:"An unattended, unlocked laptop defeats every control on this page in seconds.",
+  cmd:`gsettings set org.gnome.desktop.session idle-delay 300
+gsettings set org.gnome.desktop.screensaver lock-enabled true
+gsettings set org.gnome.desktop.screensaver lock-delay 0`},
+ {id:"10-2",tag:"sec",t:"Enable TRIM timer",
+  why:"Keeps the SSD fast and lets the drive erase blocks no longer in use.",
+  cmd:`sudo systemctl enable --now fstrim.timer`},
+ {id:"10-3",tag:"opt",t:"TPM2 auto-unlock with PIN (adjust the partition)",
+  why:"Requires both an intact Secure Boot state (PCR 7) and a secret you type — convenience without giving up tamper detection. The passphrase remains as fallback. Choose TPM or the USB keyfile, not both.",
+  cmd:`sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 --tpm2-with-pin=yes "$PART"`},
+ {id:"10-4",tag:"sec",t:"Off-site/offline backup of important data",
+  why:"The only real recovery from ransomware and disk failure. A copy the machine cannot rewrite is a security control, not a convenience."}
+]},
+{n:"12",title:"Privacy and security apps",note:"One browser per job: speed (Brave), privacy (Mullvad), anonymity (Tor). Outbound filtering is handled by Portmaster — start it in monitor mode for a week.",items:[
+ {id:"12-1",tag:"priv",t:"Mullvad VPN — route the whole machine through a trustworthy VPN",
+  why:"Account-number-only model (no email, no name), audited clients, WireGuard, DNS-leak and IPv6 handling built in. A VPN does not make you anonymous, but stops the local network and ISP from watching your traffic.",
+  cmd:`sudo dnf install -y mullvad-vpn 2>/dev/null || sudo dnf install -y https://mullvad.net/download/app/latest/mullvadvpn-x86_64.rpm`},
+ {id:"12-2",tag:"priv",t:"Mullvad Browser — Tor Browser's privacy profile without the Tor network",
+  why:"Same anti-fingerprinting technology as Tor Browser, meant to pair with a VPN. Use it as your default where privacy matters.",
+  cmd:`flatpak install -y flathub net.mullvad.MullvadBrowser`},
+ {id:"12-3",tag:"priv",t:"Brave — hardened Chromium with Shields (ads/tracker blocking) on by default",
+  why:"Fast everyday browser: ad/tracker blocking without extensions, per-site fingerprint resistance, automatic HTTPS upgrades. The Flatpak keeps it sandboxed; skip the crypto-wallet extras.",
+  cmd:`flatpak install -y flathub com.brave.Browser`},
+ {id:"12-4",tag:"priv",t:"Tor Browser — the only option for genuine anonymity",
+  why:"Routes traffic through the Tor network so no single party sees both you and the destination. Follow Tor Project rules: no BitTorrent, do not maximize the window, no extensions.",
+  cmd:`flatpak install -y flathub org.torproject.torbrowser-launcher`},
+ {id:"12-5",tag:"sec",t:"KeePassXC — local encrypted password vault (no cloud), also stores TOTP codes",
+  why:"One encrypted file you control. Use a strong master passphrase, enable the auto-lock timeout, set a long key-derivation benchmark (1s+) in database settings.",
+  cmd:`flatpak install -y flathub org.keepassxc.KeePassXC`},
+ {id:"12-6",tag:"priv",t:"Tuta (Tutanota) — end-to-end encrypted mail and calendar",
+  why:"Email metadata and subjects are encrypted within Tuta accounts. Enable automatic lock. Pair with KeePassXC for credentials.",
+  cmd:`flatpak install -y flathub com.tutao.Tutanota`},
+ {id:"12-7",tag:"priv",t:"Signal desktop — E2E encrypted messenger, pinned to your phone",
+  why:"Link it to your Signal phone app. On desktop, enable the screensaver auto-lock inside Signal's privacy settings.",
+  cmd:`flatpak install -y flathub org.signal.Signal`},
+ {id:"12-8",tag:"sec",t:"Portmaster — monitor and control ALL network connections, per app",
+  why:"The outbound layer the firewall deliberately left open: shows every connection every app makes (DNS included) and allows allow/block/filter per application. Set unknown apps to «ask»; monitor-only for a week before enforcing.",
+  cmd:`flatpak install -y flathub com.safing.Portmaster
+# vendor repository alternative (check https://safing.io/download/):
+# sudo dnf install -y <portmaster-repo-rpm>`}
+]},
+{n:"13",title:"Two-factor login and USB keys",note:"Honest caveat: a USB stick is weaker than a hardware key — its key material can be copied. Combine it with your password so a stolen copy alone gets nobody in. You must be consistent in choosing to use the stick or not.",items:[
+ {id:"tf-1",tag:"sec",t:"pam_usb — log in (or sudo) with a USB device as a factor",
+  why:"Stores a key on the stick and can require it for login or sudo, alone or combined with your password (combine — that is true two-factor). Always run pamusb-check first and test in a second terminal before logging out — a broken PAM stack locks you out. USBGuard must whitelist this stick.",
+  cmd:`sudo dnf install -y pam_usb
+sudo pamusb-conf --add-device=mykey
+sudo pamusb-conf --add-user=$USER
+pamusb-check $USER`},
+ {id:"tf-2",tag:"sec",t:"LUKS keyfile on USB — unlock the disk from the stick",
+  why:"A random keyfile on the stick, added to a free LUKS keyslot and referenced from /etc/crypttab. Keep your passphrase slot intact as fallback. This is the counterpart of the TPM route — pick one, not both.",
+  cmd:`sudo dd if=/dev/urandom of="$USB/luks-key.bin" bs=4096 count=1
+sudo cryptsetup luksAddKey "$PART" "$USB/luks-key.bin"
+# reference it in /etc/crypttab, then:
+sudo dracut -f`},
+ {id:"tf-3",tag:"priv",t:"Encrypted container for TOTP secrets — your KeePassXC database on the drive",
+  why:"KeePassXC already stores TOTP codes next to passwords. Copying the .kdbx to the stick gives a portable, encrypted second-factor store. It is only as strong as your master passphrase, and a copied file equals the original.",
+  cmd:`cp ~/vault.kdbx "$USB/"`},
+ {id:"tf-4",tag:"sec",t:"LUKS-format the stick itself — key material and vault at rest",
+  why:"A plaintext stick holding your LUKS keyfile and TOTP vault is the weakest link. LUKS-formatting means at rest it is just ciphertext; when plugged in, type a passphrase once and it mounts normally. NOTE: replace /dev/sdX with the actual stick device (check with lsblk).",
+  cmd:`lsblk -f
+sudo cryptsetup luksFormat /dev/sdX
+sudo cryptsetup open /dev/sdX luks-USB
+sudo mkfs.ext4 /dev/mapper/luks-USB
+sudo cryptsetup close luks-USB`},
+ {id:"tf-5",tag:"opt",t:"Upgrade path: a real FIDO2 key (~15–25 €) via pam_u2f",
+  why:"Basic FIDO2 keys work for both Linux login (pam_u2f, same pattern as pam_usb) and websites. The secret never leaves the chip, so a lost device means revoke and re-enroll. If the budget allows, this supersedes the items above in this step.",
+  cmd:`sudo dnf install -y pam-u2f`}
+]},
+{n:"14",title:"Opening dangerous files safely",note:"Golden rule: anything suspicious gets opened once, in a machine that is thrown away afterwards. The host never touches it.",items:[
+ {id:"13-1",tag:"sec",t:"Set up disposable VMs (GNOME Boxes / VirtManager)",
+  why:"Keep one clean qcow2 image; for each suspicious file, clone a throwaway machine (backing-file clones are instant), open the file inside, then delete the clone.",
+  cmd:`sudo dnf install -y gnome-boxes virt-manager`},
+ {id:"13-2",tag:"sec",t:"Inspect before opening: file type + hash, check the hash on VirusTotal",
+  why:"file reveals what the payload really is, regardless of extension. sha256sum gives a fingerprint you can check on VirusTotal by uploading only the hash.",
+  cmd:`file "suspect.pdf"
+sha256sum "suspect.pdf"`},
+ {id:"13-3",tag:"sec",t:"Dangerzone — convert untrusted docs into safe PDFs",
+  why:"Takes Office/PDF/image docs, converts to PDF, renders to pixels and rebuilds a clean PDF — stripping macros, embedded files and scripts.",
+  cmd:`flatpak install -y flathub io.github.freedomofpress.Dangerzone`},
+ {id:"13-4",tag:"sec",t:"Live-USB fallback: boot a Fedora live stick and open it there — never mounting your disk",
+  why:"For zero-install triage: boot the live environment, open the file there, shut down. RAM-only, your encrypted disk never touched."},
+ {id:"13-5",tag:"sec",t:"Disable autorun/autoplay for removable media",
+  why:"Stops file managers and the shell from auto-mounting and auto-opening content from an inserted stick. Complements USBGuard.",
+  cmd:`gsettings set org.gnome.desktop.media-handling autorun-never true`}
+]},
+{n:"15",title:"Remove what you do not need",note:"Every package you remove is attack surface you no longer patch, monitor or forget. Read the removal list before confirming.",items:[
+ {id:"14-1",tag:"sec",t:"Audit installed packages — know what is on the machine",
+  why:"You cannot secure what you have not inventoried. Anything you do not recognize, look up.",
+  cmd:`dnf list installed | less`},
+ {id:"14-2",tag:"sec",t:"Check dependencies before removing anything",
+  why:"rpm -e --test is a dry run showing conflicts; repoquery --whatrequires lists what depends on the package. Remove with sudo dnf remove NAME — read the transaction summary before pressing y.",
+  cmd:`rpm -e --test PACKAGE
+dnf repoquery --whatrequires PACKAGE`},
+ {id:"14-3",tag:"sec",t:"Disable services you do not use (printers, NFS, iSCSI, kdump)",
+  why:"Each enabled daemon is a listening target running with privileges. Typical candidates on a laptop: cups, nfs-utils, iscsi-initiator, kdump (complements oops=panic). Verify boot and suspend still work.",
+  cmd:`systemctl list-unit-files --state=enabled --type=service`},
+ {id:"14-4",tag:"sec",t:"Flatpak sweep: remove unused runtimes, update the rest",
+  why:"Unused runtimes linger with known CVEs. Run monthly.",
+  cmd:`flatpak uninstall --unused && flatpak update`},
+ {id:"14-5",tag:"sec",t:"Prune Flatseal again: apps installed months ago often gained permissions",
+  why:"Permissions drift over time as apps update — the only step here that decays without anyone touching your machine."}
+]},
+{n:"16",title:"Malware and intrusion detection",note:"Detection, not prevention — this step buys you awareness of what already happened. Baseline first (rkhunter --propupd), because a baseline taken after compromise bakes the compromise in.",items:[
+ {id:"15-1",tag:"sec",t:"ClamAV — on-demand scan of incoming files (Downloads, USB sticks)",
+  why:"Signature-based scanning on the folders where untrusted files land before you open them. Definitions update via freshclam; clamonacc wastes CPU on a laptop.",
+  cmd:`sudo dnf install -y clamav clamav-update
+sudo freshclam && clamscan -r -i ~/Downloads`},
+ {id:"15-2",tag:"sec",t:"rkhunter — baseline your clean system NOW, before trusting it",
+  why:"Compares binaries, permissions and inodes against a stored baseline plus known rootkit signatures. The baseline must come from a system you already believe clean — that is why it runs first.",
+  cmd:`sudo dnf install -y rkhunter
+sudo rkhunter --update && sudo rkhunter --propupd`},
+ {id:"15-3",tag:"sec",t:"Weekly automated rkhunter check (timer, or manual runs)",
+  why:"If the package ships the systemd timer, enable it for weekly scans logged in /var/log/rkhunter.log; otherwise run --check --sk manually. Cross-check warnings with recent dnf transactions — package updates legitimately change many binaries.",
+  cmd:`sudo systemctl enable --now rkhunter.timer 2>/dev/null || sudo rkhunter --check --sk`},
+ {id:"15-4",tag:"sec",t:"chkrootkit — independent second opinion",
+  why:"A different codebase: where rkhunter uses a database, chkrootkit probes runtime behaviour (promiscuous interfaces, deleted-but-running processes, trojaned commands).",
+  cmd:`sudo dnf install -y chkrootkit && sudo chkrootkit`},
+ {id:"15-5",tag:"sec",t:"Know your existing IDS: SELinux + auditd are already logging",
+  why:"SELinux enforcing logs every denied access (AVC) and auditd records authentication events — both active by default. Unfamiliar denial bursts or repeated failed USER_AUTH entries are early signals. Weekly, not hourly.",
+  cmd:`ausearch -m AVC,USER_AUTH --start today | tail -20`},
+ {id:"15-6",tag:"sec",t:"Suspicion protocol: if you ever suspect compromise, re-scan from a live USB",
+  why:"A kernel-level rootkit can hide from tools the OS hosts. Boot the Fedora live stick, run rkhunter/chkrootkit against the mounted system from there. At that point the honest answer is usually reinstall-and-restore-from-backup."}
+]},
+{n:"17",title:"Final verification — prove it worked",note:"Last step on purpose: verify only after everything else is in place.",items:[
+ {id:"11-1",tag:"sec",t:"Spot-check the sysctl hardening is live",
+  why:"Reading back a handful of values proves 99-hardening.conf survived reboots and was not shadowed by another file in /etc/sysctl.d.",
+  cmd:`sysctl kernel.kptr_restrict kernel.dmesg_restrict kernel.yama.ptrace_scope fs.protected_regular`},
+ {id:"11-2",tag:"sec",t:"Run Lynis and read the report — aim for Hardening Index 80+",
+  why:"Do not chase 100: some suggestions contradict the usability choices made on purpose earlier (confined users, modules_disabled).",
+  cmd:`sudo dnf install -y lynis && sudo lynis audit system`},
+ {id:"11-3",tag:"sec",t:"USBGuard effective: nothing blocked you rely on",
+  why:"Reconcile the allowlist against reality. Everything blocked should be something you deliberately did not approve.",
+  cmd:`sudo usbguard list-devices | grep block`},
+ {id:"11-4",tag:"sec",t:"DNS still encrypted, time still authenticated",
+  why:"Verifies nothing silently regressed — network components are the most fragile part of this checklist, since NM and systemd updates can rewrite configs.",
+  cmd:`resolvectl status | grep -iA2 dot ; chronyc sourcestats | head`},
+ {id:"11-5",tag:"sec",t:"Live test: unplug the two-factor stick, try to boot/login; plug it in, try again",
+  why:"The only proof that second-factor enforcement actually fires when it should."},
+ {id:"11-6",tag:"sec",t:"Reboot once more and walk the whole boot path: passphrase/PIN/factor → desktop in under 30s?",
+  why:"Hardening that costs two minutes at every boot gets silently switched off within a month. If the machine feels hostile, revisit the friction, not the security."},
+ {id:"11-7",tag:"sec",t:"Confirm Secure Boot, SELinux and LUKS state",
+  why:"The three properties that cannot be retrofitted by any command above.",
+  cmd:`getenforce ; mokutil --sb-state ; lsblk -o NAME,FSTYPE | grep -i crypt`}
+]},
+{n:"18",title:"Fedora 45 hardened defaults — check, do not undo",note:"F45 ships several controls already: RPM requires a valid signature, unprivileged ptrace is restricted, oo7 replaces the old secrets service, and DNF5 no longer switches package vendors silently. Your job here is to verify them and avoid breaking them.",items:[
+ {id:"16-1",tag:"sec",t:"Confirm SELinux is Enforcing and the policy is intact",
+  why:"Enforcing is the difference between a logged denial and a successful exploit. Policy files are signed RPM content — a modified policy is a red flag.",
+  cmd:`getenforce
+sudo sestatus
+sudo rpm -V selinux-policy-targeted | head`},
+ {id:"16-2",tag:"sec",t:"Verify package signature enforcement is not overridden anywhere",
+  why:"F45 enforces signatures by default, but a config line like gpgcheck=0 or localpkg_gpgcheck=0 silently reopens the door. Read the effective values, not the defaults you assume.",
+  cmd:`grep -rn -e gpgcheck -e localpkg_gpgcheck /etc/dnf /etc/yum.repos.d 2>/dev/null
+grep -rn gpgcheck /usr/share/dnf5/repos.d 2>/dev/null | grep -v 'gpgcheck=1'`},
+ {id:"16-3",tag:"sec",t:"Verify the ptrace restriction and that your tooling still works",
+  why:"F45 restricts unprivileged ptrace by default (this overlaps with your sysctl in step 4 on purpose). Confirm the value, then check that anything you rely on — sandboxes, container runtimes, browsers — still behaves.",
+  cmd:`sysctl kernel.yama.ptrace_scope
+cat /proc/sys/kernel/yama/ptrace_scope`},
+ {id:"16-4",tag:"sec",t:"Verify the secrets service (oo7) is the one running",
+  why:"F45 moves desktop credential storage to oo7, a Rust implementation. If both oo7 and the legacy keyring daemon are running you have two stores — applications will disagree about where your passwords live.",
+  cmd:`systemctl --user list-units | grep -i -e oo7 -e secret -e keyring
+busctl --user list | grep -i secret`},
+ {id:"16-5",tag:"sec",t:"Verify no vendor switching and no stray repositories",
+  why:"F45 disables automatic vendor changes so dependencies cannot silently jump to a third-party repo. Repolist --enabled is the ground truth: anything you do not recognize is supply-chain risk you did not choose.",
+  cmd:`dnf repolist --enabled
+dnf repolist --disabled | head -20
+grep -rn allow_vendor_change /etc/dnf 2>/dev/null || echo 'default: allow_vendor_change = False (Fedora 45)'`},
+ {id:"16-6",tag:"sec",t:"Turn off weak dependencies so installs pull less",
+  why:"Recommends-style dependencies drag in software you never asked for — each one an unpatched surface. With this off, dnf installs only what is required and tells you what it skipped.",
+  cmd:`sudo dnf config-manager setopt install_weak_deps=False
+grep -i weak /etc/dnf/dnf.conf`},
+ {id:"16-7",tag:"sec",t:"Verify installed files against the RPM database",
+  why:"rpm -Va compares every packaged file's size, digest, permissions and owner with what was installed. Modified configuration files are normal; modified binaries are not — investigate those.",
+  cmd:`sudo rpm -Va --noconfig 2>/dev/null | head -30`},
+ {id:"16-8",tag:"priv",t:"Remove the fedora-workstation-repositories stub package",
+  why:"It ships third-party repo definitions (Google, Steam, etc.). Disabled by default, but a definition you never audit is a definition you eventually enable by accident.",
+  cmd:`sudo dnf remove -y fedora-workstation-repositories 2>/dev/null || true
+ls /etc/yum.repos.d/ /usr/share/dnf5/repos.d/ 2>/dev/null`}
+]},
+{n:"19",title:"Accounts, PAM and sudo",note:"The account layer is where an attacker with a stolen laptop or a leaked password starts. authselect owns PAM on Fedora — never edit /etc/pam.d by hand.",items:[
+ {id:"17-1",tag:"sec",t:"Enable account lockout after failed logins (faillock)",
+  why:"Throttles online guessing. authselect applies it to the system PAM stack in a way that survives updates, which hand-editing pam.d does not.",
+  cmd:`authselect current
+sudo authselect enable-feature with-faillock
+sudo authselect apply-changes`},
+ {id:"17-2",tag:"sec",t:"Tighten faillock thresholds and the lockout window",
+  why:"Defaults allow several tries and forget quickly. 4 attempts, a 15-minute lock and a 10-minute memory window makes guessing noisy and slow without locking you out of your own laptop for the day.",
+  cmd:`sudo cp /etc/security/faillock.conf /etc/security/faillock.conf.bak
+sudo sed -i -E 's/^#?[[:space:]]*deny =.*/deny = 4/' /etc/security/faillock.conf
+sudo sed -i -E 's/^#?[[:space:]]*unlock_time =.*/unlock_time = 900/' /etc/security/faillock.conf
+sudo sed -i -E 's/^#?[[:space:]]*fail_interval =.*/fail_interval = 600/' /etc/security/faillock.conf
+grep -E 'deny|unlock_time|fail_interval' /etc/security/faillock.conf`},
+ {id:"17-3",tag:"sec",t:"Set a password quality floor (pwquality)",
+  why:"Blocks short and dictionary passwords at the point they are set. A 16-character minimum plus the built-in dictionary check costs nothing at typing time and defeats every wordlist attack.",
+  cmd:`sudo authselect enable-feature with-pwquality
+sudo cp /etc/security/pwquality.conf /etc/security/pwquality.conf.bak
+sudo sed -i -E 's/^#?[[:space:]]*minlen =.*/minlen = 16/' /etc/security/pwquality.conf
+sudo sed -i -E 's/^#?[[:space:]]*minclass =.*/minclass = 3/' /etc/security/pwquality.conf
+sudo sed -i -E 's/^#?[[:space:]]*maxrepeat =.*/maxrepeat = 3/' /etc/security/pwquality.conf`},
+ {id:"17-4",tag:"sec",t:"Harden sudo: short credential cache, pty, logging, no root password prompt",
+  why:"timestamp_timeout=5 means a stray terminal does not hold root for 15 minutes; use_pty kills the classic TIOCSTI injection; the logfile gives you an audit trail; targetpw off keeps sudo asking for your own password.",
+  cmd:`sudo tee /etc/sudoers.d/99-hardening >/dev/null <<'EOF'
+Defaults env_reset, timestamp_timeout=5, use_pty, passwd_tries=3
+Defaults logfile="/var/log/sudo.log"
+Defaults !targetpw
+EOF
+sudo chmod 440 /etc/sudoers.d/99-hardening
+sudo visudo -c`},
+ {id:"17-5",tag:"sec",t:"Audit UID 0 accounts and empty passwords",
+  why:"A second UID 0 account is the oldest backdoor. Empty password fields in /etc/shadow mean an account that logs in with no credential at all.",
+  cmd:`awk -F: '$3==0{print "root-like:",$1}' /etc/passwd
+sudo awk -F: '$2==""{print "EMPTY PASSWORD:",$1}' /etc/shadow
+sudo passwd -S $USER`},
+ {id:"17-6",tag:"sec",t:"Default umask 077 for new files and private home directory",
+  why:"Files you create should not be world-readable by default, and your home directory should not even be listable by other local accounts. 077 means new files start private rather than being fixed later.",
+  cmd:`sudo sed -i 's/^UMASK.*/UMASK 077/' /etc/login.defs
+chmod 700 ~
+ls -ld ~
+umask`},
+ {id:"17-7",tag:"sec",t:"Disable core dumps for everyone",
+  why:"A core dump of a browser tab or a password manager is a memory image containing exactly what you were protecting. Turning them off removes that artifact entirely.",
+  cmd:`sudo tee /etc/security/limits.d/99-nocore.conf >/dev/null <<'EOF'
+* hard core 0
+* soft core 0
+EOF
+ulimit -c`},
+ {id:"17-8",tag:"priv",t:"Check what your user account has leaked in its login banner and shell history",
+  why:"/etc/issue and the motd are readable by anyone; shell history holds pasted secrets, tokens and paths. Set HISTSIZE small and enable HISTCONTROL=ignoreboth so repeated and space-prefixed commands are not stored.",
+  cmd:`cat /etc/issue /etc/motd 2>/dev/null
+echo 'HISTCONTROL=ignoreboth' >> ~/.bashrc
+echo 'HISTSIZE=1000' >> ~/.bashrc
+echo 'HISTFILESIZE=2000' >> ~/.bashrc`}
+]},
+{n:"20",title:"Boot chain, DMA and TPM",note:"Boot integrity is what makes every other control verifiable. These steps read state rather than add convenience — do not skip the check on the kernel lockdown value.",items:[
+ {id:"18-1",tag:"sec",t:"Confirm Secure Boot is actually enforcing, not just enabled",
+  why:"Secure Boot ON in firmware is only half the story: what matters is that the running kernel was verified. mokutil reports firmware state; dmesg shows whether the kernel recorded a secure boot handoff.",
+  cmd:`mokutil --sb-state
+sudo dmesg | grep -i -e secure -e lockdown | head`},
+ {id:"18-2",tag:"sec",t:"Confirm kernel lockdown is at integrity or higher",
+  why:"lockdown=integrity from step 3 should appear here. If the file shows none, a later boot parameter or a kernel update dropped your flag — that is a silent downgrade of root-restriction guarantees.",
+  cmd:`cat /sys/kernel/security/lockdown`},
+ {id:"18-3",tag:"sec",t:"Add IOMMU strict mode so DMA cannot bypass memory protections",
+  why:"Without strict IOMMU, a malicious or compromised device with DMA can read arbitrary memory; strict mapping removes the window used by Thunderbolt and PCIe attacks. Append the flags the same way as step 3, then regenerate GRUB and reboot.",
+  cmd:`sudo cp /etc/default/grub /etc/default/grub.bak2
+sudo sed -i 's/^GRUB_CMDLINE_LINUX=\\"\\(.*\\)\\"/GRUB_CMDLINE_LINUX=\\"\\1 iommu.strict=1\\"/' /etc/default/grub
+grep ^GRUB_CMDLINE_LINUX= /etc/default/grub
+sudo grub2-mkconfig -o /boot/grub2/grub.cfg`},
+ {id:"18-4",tag:"sec",t:"Check the firmware security report (fwupd HSI)",
+  why:"fwupd security reports a Host Security ID from 0 to 3 stars based on real measurements: Secure Boot, TPM presence, UEFI version, SPI write protection, dbx freshness. It tells you which firmware gaps a software checklist cannot fix.",
+  cmd:`fwupdmgr security
+sudo fwupdmgr get-devices --show-all | head -40`},
+ {id:"18-5",tag:"sec",t:"Install TPM tooling and read the PCR values",
+  why:"PCR 7 should reflect your Secure Boot state and PCR 0-6 the boot measurements. Recording them now gives you a baseline: an unexpected change means the boot chain changed, not that the disk changed.",
+  cmd:`sudo dnf install -y tpm2-tools
+tpm2_pcrread sha256:0,2,4,7`},
+ {id:"18-6",tag:"sec",t:"List the LUKS keyslots and confirm what can unlock the disk",
+  why:"Every added keyfile or TPM enrollment is an unlock path that persists until you remove it. This listing is the authoritative answer to what can open this disk.",
+  cmd:`sudo cryptsetup luksDump "$PART" | sed -n '1,40p'`},
+ {id:"18-7",tag:"sec",t:"Add a recovery passphrase slot before you need it",
+  why:"A single keyslot plus a TPM enrollment leaves no way in when the TPM state changes or a keyfile is lost. A second passphrase, stored offline on paper, is the difference between a rescue and a reinstall.",
+  cmd:`sudo cryptsetup luksAddKey "$PART" --key-slot 1`},
+ {id:"18-8",tag:"opt",t:"Add the kernel cmdline flags to the rescue entry as well",
+  why:"Fedora generates a separate rescue GRUB entry. If the hardened flags are absent there, an attacker with physical access can boot rescue and appear with a laptop that boots without lockdown. Check and mirror the flags.",
+  cmd:`sudo grubby --info=DEFAULT | head -20
+sudo grubby --info=ALL | grep -e args -e title`}
+]},
+{n:"21",title:"systemd service sandboxing",note:"Each unit is a privilege boundary. systemd exposes per-service isolation as options — the practical gain is on the services you do not otherwise use.",items:[
+ {id:"19-1",tag:"sec",t:"Rank services by exposure with systemd-analyze security",
+  why:"Scores each unit from 1 to 10 on its exposure. Anything near 9 running a network listener is the priority list; the top of the output is where a week of work buys the most.",
+  cmd:`systemd-analyze security --no-pager | sed -n '1,30p'`},
+ {id:"19-2",tag:"sec",t:"Add a sandbox drop-in to one service, measure, then decide",
+  why:"ProtectSystem=strict makes most of the filesystem read-only; ProtectHome hides /home; PrivateTmp and NoNewPrivileges are nearly free. Test one service at a time and revert the drop-in if it breaks — never apply a blanket drop-in.",
+  cmd:`sudo mkdir -p /etc/systemd/system/NAME.service.d
+sudo tee /etc/systemd/system/NAME.service.d/99-sandbox.conf >/dev/null <<'EOF'
+[Service]
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictNamespaces=yes
+EOF
+sudo systemctl daemon-reload && sudo systemctl restart NAME
+systemd-analyze security NAME | tail -5`},
+ {id:"19-3",tag:"sec",t:"Mask services that ship enabled but that you do not use",
+  why:"Masking is stronger than disabling: a package update or a dependency cannot re-enable the unit. Typical laptop candidates are printing, remote file sharing and kdump, which you already have no use for.",
+  cmd:`sudo systemctl list-unit-files --state=enabled --type=service
+sudo systemctl mask cups.service cups.socket 2>/dev/null
+systemctl is-enabled cups.service 2>/dev/null`},
+ {id:"19-4",tag:"sec",t:"Remove the printing stack if you never print",
+  why:"CUPS has a long CVE history and listens on the network. If the laptop never prints, removing the packages removes the daemon, the filters and their update burden together.",
+  cmd:`sudo dnf remove -y cups cups-filters 2>/dev/null || true
+systemctl status cups 2>/dev/null | head -3`},
+ {id:"19-5",tag:"sec",t:"Cap the journal and keep it local",
+  why:"An unbounded journal fills the disk and keeps more history than you intend. A cap plus no forwarding keeps logs for diagnosis without turning the machine into a permanent archive of your activity.",
+  cmd:`sudo mkdir -p /etc/systemd/journald.conf.d
+sudo tee /etc/systemd/journald.conf.d/99-limits.conf >/dev/null <<'EOF'
+[Journal]
+SystemMaxUse=200M
+ForwardToSyslog=no
+ForwardToConsole=no
+EOF
+sudo systemctl restart systemd-journald`},
+ {id:"19-6",tag:"sec",t:"Disable core dumps at the systemd level too",
+  why:"systemd-coredump overrides the shell ulimit. ProcessSizeMax=0 in coredump.conf stops the daemon from writing a dump even when a process crashes outside your shell session.",
+  cmd:`sudo sed -i -E 's/^#?[[:space:]]*ProcessSizeMax=.*/ProcessSizeMax=0/' /etc/systemd/coredump.conf
+sudo systemctl restart systemd-coredump.socket systemd-coredump.service
+systemctl status systemd-coredump.socket --no-pager | head -3`}
+]},
+{n:"22",title:"LUKS header, swap and filesystem",note:"The header is the part of LUKS that can be lost as well as attacked. Handle header backups the way you would handle a spare house key: offline, and never on the machine itself.",items:[
+ {id:"20-1",tag:"sec",t:"Back up the LUKS header to offline media, once",
+  why:"Losing the header means losing every byte on the disk permanently — it contains the keyslots and the anti-forensic data. Store the image on a separate encrypted stick, not on the laptop it protects.",
+  cmd:`sudo cryptsetup luksHeaderBackup "$PART" --header-backup-file "$USB/luks-header-$(date +%F).img"
+ls -l "$USB" | grep luks-header`},
+ {id:"20-2",tag:"sec",t:"Confirm the cipher and key derivation are the strong defaults",
+  why:"aes-xts-plain64 with a 512-bit key and argon2id is the current baseline. A disk created on older Fedora may still use luks1 or pbkdf2, which is meaningfully weaker against offline attack — worth re-encrypting.",
+  cmd:`sudo cryptsetup luksDump "$PART" | grep -i -e cipher -e pbkdf -e argon -e Version`},
+ {id:"20-3",tag:"sec",t:"Check that swap is encrypted or zram-backed",
+  why:"Any unencrypted swap partition writes your password manager's memory to disk in plaintext. If swapon shows a plain partition, remove it or recreate it inside LUKS; zram swap stays in memory and is fine.",
+  cmd:`swapon --show
+cat /proc/swaps
+sudo dnf list installed | grep -i zram`},
+ {id:"20-4",tag:"sec",t:"Mount /tmp as tmpfs with noexec, nosuid and nodev",
+  why:"noexec stops anything written to /tmp being run, nosuid stops setuid binaries there, nodev stops crafted device nodes. tmpfs also means /tmp is empty after reboot, which is one fewer place for leftovers.",
+  cmd:`sudo systemctl enable tmp.mount
+sudo mkdir -p /etc/systemd/system/tmp.mount.d
+sudo tee /etc/systemd/system/tmp.mount.d/99-hardening.conf >/dev/null <<'EOF'
+[Mount]
+Options=mode=1777,strictatime,nosuid,nodev,noexec
+EOF
+sudo systemctl daemon-reload
+findmnt /tmp`},
+ {id:"20-5",tag:"sec",t:"Verify noexec actually took effect",
+  why:"A mount option that did not apply is a belief, not a control. findmnt shows the live options for every mount, and findmnt -no OPTIONS /tmp is the single answer you care about.",
+  cmd:`findmnt -no TARGET,OPTIONS /tmp /home /
+mount | grep ' /tmp '`},
+ {id:"20-6",tag:"opt",t:"Restrict non-root users from seeing each other's processes",
+  why:"hidepid=2 on /proc makes other users' process command lines unreadable, which closes a real information leak. It breaks some monitoring and desktop tooling, so treat it as optional: test the remount, reboot, and revert the fstab line if your session misbehaves.",
+  cmd:`sudo mount -o remount,hidepid=2 /proc
+findmnt -no OPTIONS /proc
+# persist across reboot (verify with findmnt after reboot):
+echo 'proc /proc proc hidepid=2 0 0' | sudo tee -a /etc/fstab`},
+ {id:"20-7",tag:"sec",t:"Check for world-writable files outside the standard locations",
+  why:"World-writable directories and files are where local attackers plant binaries or hijack privileges. Standard locations like /tmp and /var/tmp are expected; anything in /usr or /etc is a finding.",
+  cmd:`sudo find /etc /usr /opt -xdev -type f -perm -0002 2>/dev/null | head -20
+sudo find / -xdev -type d -perm -0002 -not -path '/proc/*' -not -path '/sys/*' 2>/dev/null | head`}
+]},
+{n:"23",title:"Backups you can actually restore",note:"A backup that has never been restored is a hope. restic is chosen here because it is encrypted client-side, deduplicated and can verify itself.",items:[
+ {id:"21-1",tag:"sec",t:"Install restic and initialise an encrypted repository on an external disk",
+  why:"The repository is encrypted before anything leaves the machine, so the backup disk — which is much easier to steal than the laptop — reveals nothing. Write the repository password down; without it the repository is noise.",
+  cmd:`sudo dnf install -y restic
+restic init --repo /run/media/$USER/BACKUP/restic-repo`},
+ {id:"21-2",tag:"sec",t:"Back up documents, keys and system config in one run",
+  why:"Certificates, SSH keys, browser profiles and /etc are what make a rebuild painless. --one-file-system keeps the job finite and --exclude-caches skips regenerable data.",
+  cmd:`restic -r /run/media/$USER/BACKUP/restic-repo backup $HOME /etc --one-file-system --exclude-caches
+restic -r /run/media/$USER/BACKUP/restic-repo snapshots`},
+ {id:"21-3",tag:"sec",t:"Set a retention policy and prune",
+  why:"Snapshots grow without limit and eventually outgrow the disk. Keeping a week of dailies, a month of weeklies and half a year of monthlies covers realistic mistakes and ransomware windows.",
+  cmd:`restic -r /run/media/$USER/BACKUP/restic-repo forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+restic -r /run/media/$USER/BACKUP/restic-repo check`},
+ {id:"21-4",tag:"sec",t:"Restore to a scratch directory and open a file — prove it works",
+  why:"Restores fail for permission, path and key reasons that only appear when you try. Doing it now, calmly, is the whole point of having a backup.",
+  cmd:`restic -r /run/media/$USER/BACKUP/restic-repo restore latest --target /tmp/restore-test
+ls -la /tmp/restore-test | head`},
+ {id:"21-5",tag:"sec",t:"Follow 3-2-1: three copies, two media, one off-site or offline",
+  why:"Ransomware and theft hit everything connected at that moment. An unplugged disk or a cloud copy with a different credential is what survives a bad afternoon.",
+  cmd:`# second destination example, same repo encrypted client-side
+restic -r sftp:user@host:/backups/restic-repo init
+restic -r sftp:user@host:/backups/restic-repo backup $HOME`},
+ {id:"21-6",tag:"sec",t:"Schedule the backup and confirm the timer ran",
+  why:"A manual backup is a backup you do not take. A timer plus a visible last-run timestamp is the difference between a plan and a habit.",
+  cmd:`systemctl list-timers --all | grep -i -e backup -e restic
+journalctl -u backup.service -n 20 --no-pager 2>/dev/null`}
+]},
+{n:"24",title:"Browser hardening",note:"The browser is where most of your risk lives. One profile per purpose beats a single heavily-tuned profile — cross-site tracking cannot follow what is not in the same profile.",items:[
+ {id:"22-1",tag:"priv",t:"Set Firefox privacy prefs via user.js so they survive updates",
+  why:"Settings made in about:config can be reset by an update or a stray click; a user.js file in the profile is reapplied at every start. HTTPS-only, no link prefetch and a disabled prefetch predictor cut both tracking and the reachable attack surface.",
+  cmd:`PROFILE=$(ls -d $HOME/.mozilla/firefox/*.default-release 2>/dev/null | head -1)
+cat > "$PROFILE/user.js" <<'EOF'
+user_pref("dom.security.https_only_mode", true);
+user_pref("network.prefetch-next", false);
+user_pref("network.predictor.enabled", false);
+user_pref("network.dns.disablePrefetch", true);
+user_pref("geo.enabled", false);
+user_pref("media.peerconnection.enabled", false);
+EOF
+ls -l "$PROFILE/user.js"`},
+ {id:"22-2",tag:"priv",t:"Set Enhanced Tracking Protection to Strict",
+  why:"Strict blocks trackers in all windows, decorates fingerprinting surfaces and clears data more aggressively. It is the single setting with the largest effect that costs the least time.",
+  cmd:`# Firefox: Settings -> Privacy & Security -> Enhanced Tracking Protection: Strict
+firefox --version 2>/dev/null | head -1`},
+ {id:"22-3",tag:"priv",t:"Run Mullvad Browser or Tor Browser for anything sensitive — with their rules",
+  why:"Their anti-fingerprinting is a package: a default font set, a fixed window size, no extensions, cleared state. Changing one of those undoes the point — do not maximize the window, do not install add-ons, do not log in to personal accounts in Tor Browser.",
+  cmd:`flatpak run net.mullvad.MullvadBrowser --version 2>/dev/null | head -1`},
+ {id:"22-4",tag:"priv",t:"Separate identities into separate Firefox profiles",
+  why:"Cookies, storage and fingerprints do not cross profiles. One profile for banking, one for shopping, one for anything random means a compromised ad network cannot correlate the three.",
+  cmd:`firefox --CreateProfile work 2>/dev/null || true
+firefox -P 2>/dev/null`},
+ {id:"22-5",tag:"sec",t:"Keep the browser inside its sandbox: Flatpak, no host filesystem access",
+  why:"A browser is a document renderer parsing attacker-controlled files all day. The Flatpak sandbox means a renderer exploit lands inside a restricted view, not in your home directory.",
+  cmd:`flatpak override --user --nofilesystem=home --nofilesystem=host com.brave.Browser 2>/dev/null
+flatpak info --show-permissions com.brave.Browser 2>/dev/null`},
+ {id:"22-6",tag:"priv",t:"Turn off browser-side telemetry and search suggestions",
+  why:"Search suggestions send what you type to a search provider before you press enter; telemetry sends usage and crash data. Brave and Firefox both expose these as plain settings and both respect the disable.",
+  cmd:`# Brave: brave://settings/privacy  -> disable telemetry, P3A, spellcheck web service
+# Firefox: about:preferences -> disable search suggestions and telemetry
+echo 'Review both panels manually'`},
+ {id:"22-7",tag:"priv",t:"Review site permissions and clear data on close",
+  why:"Camera, microphone, location and notification grants accumulate invisibly and persist. Clear cookies and site data on close for the profiles that surf unrestrained sites.",
+  cmd:`gsettings set org.gnome.desktop.privacy remember-recent-files false
+gsettings get org.gnome.desktop.privacy disable-microphone 2>/dev/null`}
+]},
+{n:"25",title:"Untrusted software and containers",note:"Never run a network installer pipe. Every package must arrive with a signature or a sandbox around it — dnf and Flatpak both give you that.",items:[
+ {id:"23-1",tag:"sec",t:"Verify a downloaded RPM before installing it",
+  why:"rpm -K checks the signature and digest against the Fedora keys, which tells you the file is the one Fedora signed and has not been altered in transit. dnf enforces this for repo packages; standalone files are on you.",
+  cmd:`rpm -K ./package.rpm
+sudo dnf install ./package.rpm`},
+ {id:"23-2",tag:"sec",t:"Never pipe a remote script into a shell",
+  why:"curl | bash executes whatever the server sends today, with your privileges, with no signature and no version. If a vendor offers only that, download the file, read it, and run it inside a container or VM instead.",
+  cmd:`curl -fsSL -o installer.sh https://example.invalid/installer.sh
+less installer.sh`},
+ {id:"23-3",tag:"sec",t:"Sandbox a binary you cannot trust with bubblewrap",
+  why:"bubblewrap (bwrap) gives a process a read-only view of the system, a private /tmp and no access to your home directory — it is the sandbox Flatpak itself uses. Use it to inspect a binary; for anything you genuinely distrust, use a disposable VM instead.",
+  cmd:`sudo dnf install -y bubblewrap
+bwrap --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/bin /bin --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp --unshare-all --die-with-parent --ro-bind ./suspicious-binary /app/binary /app/binary`},
+ {id:"23-4",tag:"sec",t:"Only enable a COPR if you can name the maintainer and the reason",
+  why:"A COPR is one person's build of a package, signed by them, on your machine. Check the project page for the maintainer's other packages and last build date, and read the spec — then disable the repo after installing.",
+  cmd:`dnf copr list 2>/dev/null
+sudo dnf config-manager setopt 'copr:*.enabled=0' 2>/dev/null || true`},
+ {id:"23-5",tag:"sec",t:"Run containers rootless, read-only, with no capabilities",
+  why:"Rootless keeps the container inside your user namespace; --read-only and --cap-drop=all mean a breakout inside the image does not become root on the host. --privileged throws all of this away — never use it for something you found on the internet.",
+  cmd:`podman run --rm -it --read-only --cap-drop=all --security-opt no-new-privileges image:tag
+podman info --format '{{.Host.Security.Rootless}}'`},
+ {id:"23-6",tag:"sec",t:"Keep container images updated and remove what you stopped using",
+  why:"An image you pulled a year ago still contains that year's CVEs and still sits on your disk. Pull before use and prune afterwards.",
+  cmd:`podman image prune -a
+podman pull image:tag
+flatpak info --show-permissions APPID 2>/dev/null`},
+ {id:"23-7",tag:"sec",t:"Refresh Flatpak app permissions you granted months ago",
+  why:"Flatpak apps request more as they update, and an override you set once can be silently widened. flatpak info --show-permissions and the Flatseal list are the audit that catches it.",
+  cmd:`flatpak list --app --columns=application,version
+flatpak info --show-permissions com.brave.Browser 2>/dev/null`}
+]},
+{n:"26",title:"Outbound control, VPN and leak checks",note:"Inbound is closed by the firewall in step 7; this is the other direction. Measure what leaves, then enforce — in that order.",items:[
+ {id:"24-1",tag:"sec",t:"Install Portmaster and start it in monitor-only mode",
+  why:"Monitor mode builds a picture of every connection each application makes, including DNS, without blocking anything. A week of that data is what makes the enforcement step meaningful instead of guesswork.",
+  cmd:`flatpak run com.safing.Portmaster
+# if installed from the vendor repository instead:
+# sudo systemctl enable --now portmaster`},
+ {id:"24-2",tag:"sec",t:"After monitoring, switch unknown applications to ask and review the prompts",
+  why:"Ask mode turns the outbound firewall into a decision you make once per application. Allow what you recognize, block what you do not, and revisit the list after each app upgrade.",
+  cmd:`# Portmaster UI: Settings -> Application Rules -> default for unknown apps: ask
+ls -l /opt/safing/portmaster 2>/dev/null | head`},
+ {id:"24-3",tag:"sec",t:"Enable Mullvad lockdown mode so the kill switch is real",
+  why:"Lockdown blocks all traffic that would leave outside the tunnel, so a dropped VPN connection cannot leak the request in the clear. Without it, a network interruption quietly falls back to your ISP.",
+  cmd:`mullvad account get
+mullvad lockdown-mode set on
+mullvad auto-connect set on
+mullvad status`},
+ {id:"24-4",tag:"sec",t:"Verify traffic exits through the VPN and nothing leaks",
+  why:"Two measurements: the visible IP must be the VPN exit, and DNS resolution must agree. If the IP matches your ISP, the tunnel is not applied to that interface — usually a route or a firewall rule.",
+  cmd:`curl -s https://am.i.mullvad.net/connected
+curl -s https://ipinfo.io/ip
+resolvectl status | grep -i -e "Current DNS" -e DNSOverTLS`},
+ {id:"24-5",tag:"sec",t:"Test the failure path: disconnect and confirm nothing escapes",
+  why:"With lockdown on and Portmaster enforcing, disconnecting should leave you unable to reach anything. If a request still succeeds, the kill switch is not covering that interface.",
+  cmd:`mullvad disconnect
+curl -m 5 -s https://am.i.mullvad.net/connected || echo 'no leak: blocked as expected'
+mullvad connect`},
+ {id:"24-6",tag:"priv",t:"Check which services bypass the VPN, if any",
+  why:"Split tunnelling and excluded apps are the usual source of leaks. Anything excluded by default quietly uses your real address while you believe the tunnel covers everything.",
+  cmd:`mullvad split-tunnel get 2>/dev/null || echo 'split tunnel not configured'
+mullvad status -v | head -20`},
+ {id:"24-7",tag:"sec",t:"Review what is listening and what is connecting, periodically",
+  why:"This is the recurring check that catches drift: a package update enables a listener, a new app phones home. Two commands give you the whole picture from both directions.",
+  cmd:`ss -tulpn
+ss -tupn state established | head -30`},
+ {id:"24-8",tag:"priv",t:"Keep the timing honest: measure, do not assume",
+  why:"Every privacy control here decays — a config is rewritten, a service is re-enabled, a VPN profile is reset. A monthly re-run of sections 17 and 26 costs ten minutes and is what keeps the rest of this runbook true.",
+  cmd:`sudo lynis audit system --quick 2>/dev/null | tail -15`}
+]}
+];
+const TAG={sec:"SEC",priv:"PRIV",opt:"OPT"};
+const open=new Set();
+let checks=JSON.parse(localStorage.getItem("f45-checks")||"{}");
+let theme=localStorage.getItem("f45-theme")||"auto";
+document.documentElement.dataset.theme=theme;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const total=SECTIONS.reduce((n,s)=>n+s.items.length,0);
+function themeLabel(){
+  const icon=theme==="dark"?"☾":theme==="light"?"☀":"◐";
+  return icon+" "+theme;
+}
+function render(){
+  const app=document.getElementById("app");let h="";
+  SECTIONS.forEach(s=>{
+    const done=s.items.filter(i=>checks[i.id]).length;
+    h+=`<details class="sec" data-n="${s.n}"${open.has(s.n)?" open":""}>
+    <summary><span class="num">${s.n}</span><span>${s.title}</span>
+    <span class="cnt">${done}/${s.items.length}</span>
+    <span class="chv">▶</span></summary><div class="body">`;
+    if(s.note)h+=`<p class="note">${s.note}</p>`;
+    s.items.forEach(i=>{
+      h+=`<div class="item${checks[i.id]?" done":""}">
+      <div class="row"><label class="tick">
+        <input type="checkbox"${checks[i.id]?" checked":""} onchange="toggle('${i.id}')">
+        <span class="tt"><span class="tag ${i.tag}">${TAG[i.tag]}</span>${esc(i.t)}</span></label></div>`;
+      if(i.why)h+=`<p class="why">${esc(i.why)}</p>`;
+      if(i.cmd)h+=`<div class="cmd"><code>${esc(i.cmd)}</code><button onclick="copyCmd(this)">copy</button></div>`;
+      h+=`</div>`;
+    });
+    h+=`</div></details>`;
+  });
+  app.innerHTML=h;
+  app.querySelectorAll("details.sec").forEach(d=>d.addEventListener("toggle",()=>{
+    d.open?open.add(d.dataset.n):open.delete(d.dataset.n);
+  }));
+  const d=SECTIONS.reduce((n,s)=>n+s.items.filter(i=>checks[i.id]).length,0);
+  const p=Math.round(d/total*100);
+  document.getElementById("fill").style.width=p+"%";
+  document.getElementById("ptext").textContent=d+" of "+total+" done ("+p+"%)";
+  document.getElementById("themebtn").textContent=themeLabel();
+}
+function toggle(id){checks[id]?delete checks[id]:checks[id]=1;save();render();}
+function save(){localStorage.setItem("f45-checks",JSON.stringify(checks));}
+function copyCmd(btn){
+  const txt=btn.previousElementSibling.textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    btn.textContent="done ✓";setTimeout(()=>btn.textContent="copy",1500);
+  }).catch(()=>{
+    const r=document.createRange();r.selectNodeContents(btn.previousElementSibling);
+    const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+    btn.textContent="select";setTimeout(()=>btn.textContent="copy",1500);
+  });
+}
+function cycleTheme(){
+  theme=theme==="auto"?"dark":theme==="dark"?"light":"auto";
+  document.documentElement.dataset.theme=theme;
+  localStorage.setItem("f45-theme",theme);
+  document.getElementById("themebtn").textContent=themeLabel();
+}
+function resetAll(){if(confirm("Clear all checkmarks?")){checks={};save();render();}}
+render();
+</script>
+</body>
+</html>

@@ -1099,7 +1099,14 @@ function setLang(lang, persist = true) {
   document.documentElement.lang = currentLang;
 
   // Título completo, não apenas o domínio (ver I18N: siteTitleFull)
-  document.title = dict.siteTitleFull;
+      const b = document.body;
+    if (b && b.getAttribute("data-page")) {
+      const t = currentLang === "pt-PT" ? b.getAttribute("data-title-pt")
+                                        : b.getAttribute("data-title-en");
+      document.title = t ? t + " · ethics.click" : dict.siteTitleFull;
+    } else {
+      document.title = dict.siteTitleFull;
+    }
 
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const key = el.getAttribute("data-i18n");
@@ -3654,4 +3661,464 @@ window.addEventListener("load", centerSlider);
   } else {
     boot();
   }
+})();
+
+/* ================================================================
+   why_signal.html — Signal vs WhatsApp, por pontos.
+   Renderiza o conteúdo bilingue dentro de <main id="main"> e
+   reage à mudança de idioma (atributo lang) feita por app.js.
+   ================================================================ */
+(function () {
+  "use strict";
+
+  const DATA = {
+    en: {
+      title: "Signal vs WhatsApp — privacy and security, scored",
+      kicker: "ethics.click · analysis",
+      metaDesc: "Scored, point-by-point privacy and security comparison of Signal and WhatsApp: metadata, collection, identity, legal exposure, AI training, verification and defaults.",
+      lede: "Content encryption is essentially equivalent: WhatsApp licensed the Signal Protocol. The difference is collection, metadata, defaults, verifiability, AI and incentive — which is what the scores below measure.",
+      thesis: "<strong>The short version:</strong> Signal designs collection out. WhatsApp's data flows follow a Meta-wide advertising, AI and personalisation model that its own privacy policy documents openly.",
+      scoreTitle: "Scoreboard",
+      scoreSig: "Signal", scoreWa: "WhatsApp",
+      subSig: (n, t) => n + " of " + t + " points",
+      subWa:  (n, t) => n + " of " + t + " points",
+      statItems: (wins, ties, loses, t) => [
+        "<b>" + t + "</b> points assessed",
+        "<b>" + wins + "</b> favour Signal",
+        "<b>" + ties + "</b> tie",
+        "<b>" + loses + "</b> favour WhatsApp"
+      ],
+      radarTitle: "Where the gap comes from",
+      radarLede: "Average score per category, 0–100. The two profiles overlap only on content encryption.",
+      radarSigLabel: "Signal", radarWaLabel: "WhatsApp",
+      figTitle: "Where the gap comes from",
+      figLede: "The same category averages as a radar chart, 0–100. The two profiles overlap only on content encryption.",
+      figCat: "Category",
+      figDesc: "Radar chart comparing Signal and WhatsApp privacy scores across eight categories",
+      tableTitle: "The checklist",
+      caption: "Seventeen points where Signal leads, one tie, no WhatsApp advantage.",
+      thSignal: "Signal", thWhatsApp: "WhatsApp", thWhy: "Why it matters",
+      markLegend: [["ok", "7–10", "strong"], ["mid", "4–6", "partial"], ["bad", "0–3", "weak"]],
+      tieLabel: "draw",
+      rows: [
+        ["Address book", 10, "No upload, no retention. Contacts are matched with privacy-preserving hashes and nothing is stored server-side.", 2, "Your address book is uploaded to its servers — including numbers of people who never installed WhatsApp.", "Your social graph is the most sensitive dataset you hold; it maps people who never consented."],
+        ["Identity", 9, "Usernames supported; your phone number can be hidden.", 3, "A phone number is mandatory and visible to contacts.", "A phone number is a real-world identifier tied to SIM registration, billing and carrier records."],
+        ["Unique identifier", 10, "No advertising ID, no cross-product identifier.", 2, "Device identifiers plus identifiers that link your device across Meta products.", "Cross-product linking is what turns separate data points into a profile."],
+        ["Device telemetry", 10, "Does not collect device or connection telemetry.", 2, "Per its own policy: hardware model, OS, battery level, signal strength, browser, mobile network, ISP, language, time zone, IP address, device operations information, activity time, frequency and duration.", "Logging battery level and signal strength serves no messaging purpose."],
+        ["Location", 10, "No IP-based location profiling.", 3, "Estimates general location from IP address and area code even if you never grant location.", "Location traces reconstruct home, work and daily routine."],
+        ["Presence", 9, "Online status off by default; read receipts optional.", 4, "Online and last-seen are visible and can be recorded.", "Second-by-second presence data is behavioural data, not just technical."],
+        ["Who talks to whom", 10, "Sealed Sender hides the sender from Signal's own servers by default; no delivery logs.", 4, "Delivery requires the server to see sender and recipient. WhatsApp says it keeps no logs, but can start collecting them for a flagged account on a legal order.", "Metadata proves relationships; content encryption does not hide it."],
+        ["Group membership", 9, "Group state and member list are encrypted end to end — the server cannot enumerate members.", 4, "The server knows group membership and who the admins are.", "Membership lists are sensitive when people organise, protest or unionise."],
+        ["Backups", 9, "Encrypted cloud backup with a 64-digit key only you hold.", 3, "Unencrypted in iCloud or Google Drive unless you set a separate end-to-end passphrase.", "The backup is usually the weakest link in the whole chain."],
+        ["Media and attachments", 9, "Encrypted end to end, metadata included.", 5, "Encrypted in transit; media stored on Meta infrastructure.", "Storage-side systems still see names, sizes and timestamps."],
+        ["Legal exposure", 10, "Almost nothing held to hand over. Registration lock and number-change alerts warn you of takeover attempts.", 3, "A subpoena can yield IP address, device type, last seen, group information and contact list.", "Designing collection out is stronger than promising discretion."],
+        ["Defaults", 9, "Disappearing messages, screen lock, number-change alerts, no cloud dependency.", 4, "Most protections are opt-in or partial.", "Defaults decide what the vast majority of users actually get."],
+        ["Code transparency", 10, "Fully open source, reproducible builds, independent audits of protocol and apps.", 2, "The client is closed; only the protocol specification and library are public.", "You cannot verify what a closed client does with sensor APIs; you can verify Signal's."],
+        ["Third-party code", 10, "No advertising or analytics SDKs in the client.", 2, "Meta SDKs, telemetry, payments and business-tooling surfaces.", "Every SDK is a separate route for data to leave the device."],
+        ["Dependencies", 9, "Runs without Google Play Services; username registration needs no phone number.", 4, "Depends on Google Play Services or APNs; phone number required.", "Fewer dependencies means fewer parties that must be trusted."],
+        ["Governance", 10, "Non-profit foundation, no advertising revenue.", 2, "Subsidiary of an advertising-funded company; the policy explicitly allows sharing with other Meta companies.", "A business model predicts future policy better than a promise does."],
+        ["Content encryption", 10, "Signal Protocol — open specification, audited, reproduced builds.", 10, "Also the Signal Protocol, licensed. Cipher strength is equivalent.", "A draw here is the point: the gap is not the cipher, it is everything around it."],
+        ["AI and model training", 10, "No AI assistant, no training on your messages or media. Nothing you send is used to build or improve a model.", 2, "Meta AI sits in the chat list and cannot be fully removed. Meta's AI terms cover what you send to it and public content, and its image tools upload the photo you edit. Meta says ordinary WhatsApp chats are not used for training.", "AI adds a second use for the same data: what you sent to one person can become training material. The surfaces that do this ship on by default and cannot be switched off."]
+      ],
+      cats: [
+        { name: "Collection",      idx: [0, 2, 3, 4, 5, 9] },
+        { name: "Identity",        idx: [1] },
+        { name: "Metadata",        idx: [6, 7] },
+        { name: "Legal & backups", idx: [8, 10] },
+        { name: "Defaults",        idx: [11, 15] },
+        { name: "Verification",    idx: [12, 13, 14] },
+        { name: "Content",         idx: [16] },
+        { name: "AI & training",   idx: [17] }
+      ],
+      cavTitle: "The sensor claim: what is verified and what is not",
+      cavLede: "This is where the argument is strongest — and where it is easiest to overstate.",
+      caveat: [
+        { tag: "Confirmed", cls: "ok", h: "WhatsApp's own privacy policy", p: "The list of device and connection data — battery level, signal strength, hardware model, OS, IP address, network, activity timing — is WhatsApp's own wording. The same policy allows sharing with other Meta companies." },
+        { tag: "Reported", cls: "warn", h: "Permissions in the manifest", p: "A developer audit reports activity-recognition and call-log permissions in WhatsApp's Android manifest. That source is secondary, so check it on your own device below." },
+        { tag: "Capability", cls: "warn", h: "Zero-permission sensors on any Android phone", p: "Accelerometer, gyroscope, magnetometer and barometer can be read with no permission prompt and no notification. Research (TapLogger; SENSORID, IEEE S&P 2019; ARMOUR, 2025) shows such data can infer keystrokes, speech, identity and location. That is a capability, not evidence that a specific app does it." },
+        { tag: "Unresolvable", cls: "unknown", h: "Why the gap cannot be settled by argument", p: "Whether WhatsApp reads motion sensors cannot be checked from outside, because the client is closed source. Motion sensors need no permission at all, so no messenger can be trusted to abstain on the basis of prompts — only code you can read, or the absence of a reason to collect." }
+      ],
+      cavClose: "<strong>The part that needs no trust:</strong> the address-book upload, Meta-company sharing and Meta AI terms are written into WhatsApp's own policies. That is a fact about policy, not a speculation about sensors.",
+      reasonsTitle: "Top reasons to avoid Meta products such as WhatsApp",
+      reasonsLede: "The recurring arguments for choosing something else, stated as plainly as possible.",
+      reasons: [
+        ["Extensive data collection", "Meta may collect information about your account, device, usage, contacts, and interactions. What's collected varies by product, settings, and location."],
+        ["Metadata remains visible", "WhatsApp messages are end-to-end encrypted by default in personal chats, but details such as who you contact and when you communicate may still be processed. Encryption doesn't hide all activity."],
+        ["Data sharing across Meta services", "Some information may be used across Meta products or shared with service providers, depending on the service, settings, and applicable law."],
+        ["Business chats and backups need care", "End-to-end encryption protections can differ for business interactions, and cloud backups may require separate encryption settings."],
+        ["Limited control over the platform", "Meta sets the rules, features, and account policies. Changes can affect how a service works or what data it processes."],
+        ["Centralized ownership", "Using several Meta products concentrates more of your social activity within one company's ecosystem."],
+        ["Engagement-focused design", "Features such as notifications, feeds, and recommendations can encourage frequent use and make it harder to limit screen time."],
+        ["Scams, misinformation, and abuse", "Large messaging and social platforms can be used for fraud, harassment, and misleading content; moderation and enforcement may not catch everything."],
+        ["Record of fines and reversed promises", "Regulators have repeatedly ruled Meta's practices unlawful: a €1.2 billion GDPR fine, a $5 billion FTC settlement and a $100 million SEC order. Some are under appeal, but the pattern spans more than a decade."]
+      ],
+      reasonsNote: "These are reasons someone might choose alternatives — not proof that every Meta product or feature is unsafe. For a practical switch, compare alternatives' encryption, metadata practices, backup settings, and contact-network effects.",
+      srcSummary: "Sources and method",
+      footNote: "Sources: WhatsApp Privacy Policy; Meta AI Terms and 'AI at Meta' privacy policy; Google Play data-safety disclosures; academic sensor-privacy research (TapLogger, SENSORID, ARMOUR); Irish Data Protection Commission fines register; FTC settlement records (2019); SEC administrative order (2019).",
+      footMethod: "Method: scores 0–10 are editorial assessments of documented behaviour on each axis, weighted equally — not measurements. Verify on Android: <code>adb shell dumpsys package com.whatsapp | grep -i permission</code>"
+    },
+
+    pt: {
+      title: "Signal vs WhatsApp — privacidade e segurança, com pontuação",
+      kicker: "ethics.click · análise",
+      metaDesc: "Comparação pontuada, ponto por ponto, de privacidade e segurança entre Signal e WhatsApp: metadados, recolha, identidade, exposição legal, treino de IA, verificação e predefinições.",
+      lede: "A cifra do conteúdo é praticamente equivalente: o WhatsApp licenciou o Protocolo Signal. A diferença está na recolha, nos metadados, nos valores por defeito, na verificabilidade, na IA e no incentivo — é isso que as pontuações medem.",
+      thesis: "<strong>Em resumo:</strong> o Signal concebe o produto para não recolher. Os fluxos de dados do WhatsApp seguem um modelo de publicidade, IA e personalização da Meta que a própria política de privacidade documenta abertamente.",
+      scoreTitle: "Placar",
+      scoreSig: "Signal", scoreWa: "WhatsApp",
+      subSig: (n, t) => n + " de " + t + " pontos",
+      subWa:  (n, t) => n + " de " + t + " pontos",
+      statItems: (wins, ties, loses, t) => [
+        "<b>" + t + "</b> pontos avaliados",
+        "<b>" + wins + "</b> favorecem o Signal",
+        "<b>" + ties + "</b> empate",
+        "<b>" + loses + "</b> favorecem o WhatsApp"
+      ],
+      radarTitle: "De onde vem a diferença",
+      radarLede: "Pontuação média por categoria, 0–100. Os dois perfis só se cruzam na cifra do conteúdo.",
+      radarSigLabel: "Signal", radarWaLabel: "WhatsApp",
+      figTitle: "De onde vem a diferença",
+      figLede: "As mesmas médias por categoria em gráfico radar, 0–100. Os dois perfis só se cruzam na cifra do conteúdo.",
+      figCat: "Categoria",
+      figDesc: "Gráfico radar que compara as pontuações de privacidade do Signal e do WhatsApp em oito categorias",
+      tableTitle: "A lista de verificação",
+      caption: "Dezassete pontos em que o Signal lidera, um empate, nenhuma vantagem do WhatsApp.",
+      thSignal: "Signal", thWhatsApp: "WhatsApp", thWhy: "Porque importa",
+      markLegend: [["ok", "7–10", "forte"], ["mid", "4–6", "parcial"], ["bad", "0–3", "fraco"]],
+      tieLabel: "empate",
+      rows: [
+        ["Lista de contactos", 10, "Não envia nem retém nada. Os contactos são comparados com hashes que preservam a privacidade e nada fica guardado no servidor.", 2, "A sua lista de contactos é enviada para os servidores — incluindo números de pessoas que nunca instalaram o WhatsApp.", "A sua rede de contactos é o dado mais sensível que tem; mapeia pessoas que nunca deram consentimento."],
+        ["Identidade", 9, "Suporta nomes de utilizador; o número de telefone pode ficar oculto.", 3, "O número de telefone é obrigatório e visível para os contactos.", "O número é um identificador do mundo real, ligado ao registo do SIM, à faturação e aos registos da operadora."],
+        ["Identificador único", 10, "Sem ID publicitário, sem identificador entre produtos.", 2, "Identificadores do dispositivo e identificadores que ligam o dispositivo a vários produtos da Meta.", "A ligação entre produtos é o que transforma dados soltos num perfil."],
+        ["Telemetria do dispositivo", 10, "Não recolhe telemetria de dispositivo nem de ligação.", 2, "Segundo a própria política: modelo de hardware, sistema operativo, nível de bateria, intensidade do sinal, navegador, rede móvel, ISP, idioma, fuso horário, endereço IP, informação sobre operações do dispositivo, tempo, frequência e duração da atividade.", "Registar o nível da bateria e a intensidade do sinal não serve nenhuma finalidade de mensagens."],
+        ["Localização", 10, "Sem perfilização de localização por IP.", 3, "Estima a localização geral pelo endereço IP e pelo indicativo de área, mesmo sem nunca conceder localização.", "Os rastos de localização reconstroem casa, trabalho e rotinas."],
+        ["Presença", 9, "Estado online desligado por defeito; confirmações de leitura opcionais.", 4, "O estado online e o último acesso são visíveis e podem ser registados.", "Dados de presença minuto a minuto são dados comportamentais, não apenas técnicos."],
+        ["Quem fala com quem", 10, "O Sealed Sender oculta o remetente dos próprios servidores do Signal por defeito; sem registos de entrega.", 4, "A entrega obriga o servidor a ver remetente e destinatário. O WhatsApp diz que não guarda registos, mas pode começar a recolhê-los para uma conta sinalizada por ordem judicial.", "Os metadados provam relações; a cifra do conteúdo não as esconde."],
+        ["Membros de grupos", 9, "O estado do grupo e a lista de membros são cifrados ponto a ponto — o servidor não consegue enumerar membros.", 4, "O servidor conhece a composição do grupo e quem são os administradores.", "Listas de membros são sensíveis quando as pessoas se organizam, protestam ou sindicalizam."],
+        ["Cópias de segurança", 9, "Cópia cifrada na nuvem com uma chave de 64 dígitos que só você tem.", 3, "Sem cifra no iCloud ou no Google Drive, a menos que defina uma frase-passe separada ponto a ponto.", "A cópia de segurança é normalmente o elo mais fraco de toda a cadeia."],
+        ["Media e anexos", 9, "Cifrados ponto a ponto, incluindo metadados.", 5, "Cifrados em trânsito; os ficheiros ficam armazenados em infraestrutura da Meta.", "Os sistemas de armazenamento continuam a ver nomes, tamanhos e datas."],
+        ["Exposição legal", 10, "Quase nada guardado para entregar. O bloqueio de registo e os alertas de mudança de número avisam-no de tentativas de tomada de conta.", 3, "Um mandado pode obter endereço IP, tipo de dispositivo, último acesso, informação de grupos e lista de contactos.", "Não recolher é mais forte do que prometer discrição."],
+        ["Valores por defeito", 9, "Mensagens temporárias, bloqueio de ecrã, alertas de mudança de número, sem dependência da nuvem.", 4, "A maioria das proteções é opcional ou parcial.", "Os valores por defeito decidem o que a esmagadora maioria dos utilizadores realmente tem."],
+        ["Transparência do código", 10, "Código totalmente aberto, builds reprodutíveis, auditorias independentes ao protocolo e às aplicações.", 2, "O cliente é fechado; apenas a especificação e a biblioteca do protocolo são públicas.", "Não pode verificar o que um cliente fechado faz com as APIs dos sensores; pode verificar o do Signal."],
+        ["Código de terceiros", 10, "Sem SDK de publicidade ou de análise no cliente.", 2, "SDK da Meta, telemetria, pagamentos e ferramentas para empresas.", "Cada SDK é uma via separada para os dados saírem do dispositivo."],
+        ["Dependências", 9, "Funciona sem os Serviços Google Play; o registo por nome de utilizador dispensa número de telefone.", 4, "Depende dos Serviços Google Play ou do APNs; número de telefone obrigatório.", "Menos dependências significa menos partes em que é preciso confiar."],
+        ["Governação", 10, "Fundação sem fins lucrativos, sem receita publicitária.", 2, "Subsidiária de uma empresa financiada por publicidade; a política permite explicitamente a partilha com outras empresas da Meta.", "Um modelo de negócio prevê a política futura melhor do que uma promessa."],
+        ["Cifra do conteúdo", 10, "Protocolo Signal — especificação aberta, auditada, builds reprodutíveis.", 10, "Também o Protocolo Signal, licenciado. A força da cifra é equivalente.", "O empate é o ponto: a diferença não está na cifra, mas em tudo à volta dela."],
+        ["IA e treino de modelos", 10, "Sem assistente de IA e sem treino com as suas mensagens ou media. Nada do que envia é usado para criar ou melhorar um modelo.", 2, "O Meta AI está na lista de conversas e não pode ser totalmente removido. Os termos de IA da Meta cobrem o que lhe envia e conteúdo público, e as ferramentas de imagem enviam a fotografia que edita. A Meta afirma que as conversas normais do WhatsApp não são usadas para treino.", "A IA acrescenta uma segunda finalidade aos mesmos dados: o que enviou a uma pessoa pode tornar-se material de treino. As funcionalidades que o fazem vêm ativas por defeito e não podem ser desligadas."]
+      ],
+      cats: [
+        { name: "Recolha",        idx: [0, 2, 3, 4, 5, 9] },
+        { name: "Identidade",     idx: [1] },
+        { name: "Metadados",      idx: [6, 7] },
+        { name: "Legal e cópias", idx: [8, 10] },
+        { name: "Predefinições",  idx: [11, 15] },
+        { name: "Verificação",    idx: [12, 13, 14] },
+        { name: "Conteúdo",       idx: [16] },
+        { name: "IA e treino",    idx: [17] }
+      ],
+      cavTitle: "A questão dos sensores: o que está verificado e o que não está",
+      cavLede: "É aqui que o argumento é mais forte — e também onde é mais fácil exagerar.",
+      caveat: [
+        { tag: "Confirmado", cls: "ok", h: "A própria política de privacidade do WhatsApp", p: "A lista de dados de dispositivo e ligação — nível de bateria, intensidade do sinal, modelo de hardware, sistema operativo, endereço IP, rede, horários de atividade — é texto do próprio WhatsApp. A mesma política permite a partilha com outras empresas da Meta." },
+        { tag: "Noticiado", cls: "warn", h: "Permissões no manifesto", p: "Uma auditoria de programador refere permissões de reconhecimento de atividade e de registo de chamadas no manifesto Android do WhatsApp. Essa fonte é secundária, por isso verifique no seu próprio dispositivo." },
+        { tag: "Capacidade", cls: "warn", h: "Sensores sem permissão em qualquer Android", p: "Acelerómetro, giroscópio, magnetómetro e barómetro podem ser lidos sem pedido de permissão e sem notificação. Investigação académica (TapLogger; SENSORID, IEEE S&P 2019; ARMOUR, 2025) mostra que esses dados permitem inferir teclas, fala, identidade e localização. Isso é uma capacidade, não prova de que uma aplicação concreta o faça." },
+        { tag: "Indeterminável", cls: "unknown", h: "Porque esta diferença não se resolve com argumentos", p: "Se o WhatsApp lê sensores de movimento não pode ser verificado de fora, porque o cliente é de código fechado. Os sensores de movimento não exigem permissão, por isso nenhuma aplicação de mensagens pode ser considerada confiável com base em pedidos de permissão — apenas código que pode ler, ou a ausência de motivo para recolher." }
+      ],
+      cavClose: "<strong>A parte que não exige confiança:</strong> o envio da lista de contactos, a partilha com empresas da Meta e os termos do Meta AI estão escritos nas próprias políticas do WhatsApp. É um facto sobre a política, não uma especulação sobre sensores.",
+      reasonsTitle: "Principais razões para evitar produtos da Meta como o WhatsApp",
+      reasonsLede: "Os argumentos recorrentes para escolher outra alternativa, ditos com a maior clareza possível.",
+      reasons: [
+        ["Recolha extensa de dados", "A Meta pode recolher informação sobre a sua conta, dispositivo, utilização, contactos e interações. O que é recolhido varia consoante o produto, as definições e a localização."],
+        ["Os metadados continuam visíveis", "As mensagens do WhatsApp são cifradas ponto a ponto por defeito nas conversas pessoais, mas detalhes como quem contacta e quando comunica podem continuar a ser tratados. A cifra não esconde toda a atividade."],
+        ["Partilha de dados entre serviços da Meta", "Alguma informação pode ser usada entre produtos da Meta ou partilhada com prestadores de serviços, consoante o serviço, as definições e a lei aplicável."],
+        ["Conversas comerciais e cópias de segurança exigem cuidado", "As proteções de cifra ponto a ponto podem diferir nas interações comerciais, e as cópias na nuvem podem exigir definições de cifra separadas."],
+        ["Controlo limitado sobre a plataforma", "A Meta define as regras, as funcionalidades e as políticas da conta. Alterações podem afetar o funcionamento do serviço ou os dados que trata."],
+        ["Propriedade centralizada", "Usar vários produtos da Meta concentra mais da sua atividade social no ecossistema de uma só empresa."],
+        ["Design focado no envolvimento", "Funcionalidades como notificações, feeds e recomendações podem incentivar o uso frequente e dificultar a limitação do tempo de ecrã."],
+        ["Fraudes, desinformação e abuso", "Grandes plataformas de mensagens e redes sociais podem ser usadas para fraude, assédio e conteúdo enganoso; a moderação e a aplicação das regras podem não detetar tudo."],
+        ["Histórico de coimas e promessas incumpridas", "Os reguladores já consideraram ilegais, por várias vezes, práticas da Meta: 1,2 mil milhões de euros de coima ao abrigo do RGPD, um acordo de 5 mil milhões com a FTC e 100 milhões com a SEC. Algumas decisões estão em recurso, mas o padrão vem de há mais de uma década."]
+      ],
+      reasonsNote: "Estes são motivos para alguém escolher alternativas — não prova de que qualquer produto ou funcionalidade da Meta seja inseguro. Para uma mudança prática, compare a cifra, as práticas de metadados, as definições de cópia de segurança e os efeitos na rede de contactos das alternativas.",
+      srcSummary: "Fontes e método",
+      footNote: "Fontes: Política de Privacidade do WhatsApp; Termos do Meta AI e política de privacidade «AI at Meta»; declarações de segurança de dados da Google Play; investigação académica sobre privacidade de sensores (TapLogger, SENSORID, ARMOUR); registo de coimas da Comissão de Proteção de Dados da Irlanda; registos de acordos da FTC (2019); ordem administrativa da SEC (2019).",
+      footMethod: "Método: as pontuações 0–10 são apreciações editoriais do comportamento documentado em cada eixo, com igual peso — não são medições. Verifique em Android: <code>adb shell dumpsys package com.whatsapp | grep -i permission</code>"
+    }
+  };
+
+  /* ---------------------------------------------------------------- utils */
+  function getLang() {
+    const l = (document.documentElement.lang || "").toLowerCase();
+    return l.indexOf("pt") === 0 ? "pt-PT" : "en-US";
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function markClass(score) { return score >= 7 ? "ok" : score >= 4 ? "mid" : "bad"; }
+  function markGlyph(score) { return score >= 7 ? "✓" : score >= 4 ? "~" : "✗"; }
+
+  function categoryScores(d) {
+    return d.cats.map(function (c) {
+      const s = c.idx.reduce(function (a, i) { return a + d.rows[i][1]; }, 0) / c.idx.length * 10;
+      const w = c.idx.reduce(function (a, i) { return a + d.rows[i][3]; }, 0) / c.idx.length * 10;
+      return { label: c.name, s: Math.round(s), w: Math.round(w) };
+    });
+  }
+
+  /* -------------------------------------------------------------- gráficos */
+  function catRow(c) {
+    return '<div class="ws-cat">' +
+      '<div class="ws-cat-name">' + esc(c.label) + '</div>' +
+      '<div class="ws-cat-bars">' +
+        '<div class="ws-cat-bar"><span class="val">' + c.s + '%</span>' +
+          '<progress class="ws-bar" max="100" value="' + c.s + '"></progress></div>' +
+        '<div class="ws-cat-bar wa"><span class="val">' + c.w + '%</span>' +
+          '<progress class="ws-bar wa" max="100" value="' + c.w + '"></progress></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildRadar(cats, d) {
+    const R = 200, n = cats.length;
+    const pt = function (i, val) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      const r = val / 100 * R;
+      return [Math.sin(a) * r, -Math.cos(a) * r];
+    };
+    const ring = function (v) {
+      return cats.map(function (_, i) { return pt(i, v).map(function (c) { return c.toFixed(1); }).join(","); }).join(" ");
+    };
+    const poly = function (key) {
+      return cats.map(function (c, i) { return pt(i, c[key]).map(function (v) { return v.toFixed(1); }).join(","); }).join(" ");
+    };
+
+    const rings = [25, 50, 75, 100].map(function (v) {
+      return '<polygon points="' + ring(v) + '"/>';
+    }).join("");
+
+    const spokes = cats.map(function (_, i) {
+      const p = pt(i, 100);
+      return '<line x1="0" y1="0" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>';
+    }).join("");
+
+    const labels = cats.map(function (c, i) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      const lx = Math.sin(a) * 248, ly = -Math.cos(a) * 248;
+      const anchor = Math.sin(a) > 0.25 ? "start" : Math.sin(a) < -0.25 ? "end" : "middle";
+      return '<text x="' + lx.toFixed(1) + '" y="' + (ly + 5).toFixed(1) + '" text-anchor="' + anchor + '">' +
+        esc(c.label) + '</text>';
+    }).join("");
+
+    const svg =
+      '<g fill="none" stroke="var(--border)" stroke-width="1">' + rings + spokes + '</g>' +
+      '<polygon points="' + poly("w") + '" fill="var(--ws-wa)" fill-opacity="0.18" stroke="var(--ws-wa)" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<polygon points="' + poly("s") + '" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<g font-size="15" fill="var(--muted)">' + labels + '</g>';
+
+    const legend =
+      '<div class="ws-rhead"><span>' + esc(d.figCat) + '</span>' +
+        '<span class="ws-rs">' + esc(d.radarSigLabel) + '</span>' +
+        '<span class="ws-rw">' + esc(d.radarWaLabel) + '</span></div>' +
+      cats.map(function (c) {
+        return '<div class="ws-rrow"><span>' + esc(c.label) + '</span>' +
+          '<span class="ws-rs">' + c.s + '%</span>' +
+          '<span class="ws-rw">' + c.w + '%</span></div>';
+      }).join("");
+
+    return { svg: svg, legend: legend };
+  }
+
+  function scoreCard(cls, name, pct, sub) {
+    return '<article class="card ws-score ' + cls + '">' +
+      '<header class="ws-score-head">' +
+        '<span class="ws-dot" aria-hidden="true"></span>' +
+        '<span class="ws-name">' + esc(name) + '</span>' +
+      '</header>' +
+      '<div class="ws-main">' +
+        '<span class="ws-pct">' + pct + '%</span>' +
+        '<span class="ws-sub">' + esc(sub) + '</span>' +
+      '</div>' +
+      '<progress class="ws-bar" max="100" value="' + pct + '">' + pct + '%</progress>' +
+    '</article>';
+  }
+
+  /* ------------------------------------------------------------- checklist */
+  function ckSide(cls, label, score, text) {
+    return '<div class="ws-side ' + cls + '">' +
+      '<div class="ws-side-head">' +
+        '<span class="ws-dot" aria-hidden="true"></span>' +
+        '<span class="ws-app">' + esc(label) + '</span>' +
+        '<span class="ws-scorenum">' +
+          '<span class="ws-mark ' + markClass(score) + '" aria-hidden="true">' + markGlyph(score) + '</span>' +
+          score +
+        '</span>' +
+      '</div>' +
+      '<progress class="ws-bar thin ' + markClass(score) + '" max="10" value="' + score + '"></progress>' +
+      '<p class="ws-text">' + esc(text) + '</p>' +
+    '</div>';
+  }
+
+  function buildChecklist(d) {
+    return d.rows.map(function (r, i) {
+      const tie = r[1] === r[3] ? '<span class="ws-tie">' + esc(d.tieLabel) + '</span>' : "";
+      return '<article class="ws-item">' +
+        '<header class="ws-item-head">' +
+          '<span class="ws-num">' + String(i + 1).padStart(2, "0") + '</span>' +
+          '<h3 class="ws-point">' + esc(r[0]) + '</h3>' + tie +
+        '</header>' +
+        '<div class="ws-cmp">' +
+          ckSide("sig", d.thSignal, r[1], r[2]) +
+          ckSide("wa",  d.thWhatsApp, r[3], r[4]) +
+        '</div>' +
+        '<div class="ws-why">' +
+          '<span class="ws-why-label">' + esc(d.thWhy) + '</span>' +
+          '<p>' + esc(r[5]) + '</p>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+  }
+
+  /* --------------------------------------------------------------- página */
+  function pageHTML(d) {
+    const cats = categoryScores(d);
+    const total = d.rows.length * 10;
+    const sSum = d.rows.reduce(function (a, r) { return a + r[1]; }, 0);
+    const wSum = d.rows.reduce(function (a, r) { return a + r[3]; }, 0);
+    const sPct = Math.round(sSum / total * 100);
+    const wPct = Math.round(wSum / total * 100);
+    const wins  = d.rows.filter(function (r) { return r[1] > r[3]; }).length;
+    const ties  = d.rows.filter(function (r) { return r[1] === r[3]; }).length;
+    const loses = d.rows.filter(function (r) { return r[1] < r[3]; }).length;
+    const radar = buildRadar(cats, d);
+
+    const markLegend = d.markLegend.map(function (m) {
+      const g = m[0] === "ok" ? "✓" : m[0] === "mid" ? "~" : "✗";
+      return '<span><span class="ws-mark ' + m[0] + '" aria-hidden="true">' + g + '</span>' +
+        m[1] + ' — ' + m[2] + '</span>';
+    }).join("");
+
+    return (
+      /* herói */
+      '<header class="hero">' +
+        '<p class="post-kicker">' + esc(d.kicker) + '</p>' +
+        '<h1>' + esc(d.title) + '</h1>' +
+        '<p>' + esc(d.lede) + '</p>' +
+      '</header>' +
+
+      '<div class="card ws-thesis"><p>' + d.thesis + '</p></div>' +
+
+      /* radar */
+      '<section class="ws-sec" aria-labelledby="wsFigTitle">' +
+        '<h2 class="ws-h2" id="wsFigTitle">' + esc(d.figTitle) + '</h2>' +
+        '<p class="ws-lede">' + esc(d.figLede) + '</p>' +
+        '<figure class="ws-radar">' +
+          '<svg viewBox="-380 -290 760 580" role="img" aria-label="' + esc(d.figDesc) + '">' +
+            radar.svg +
+          '</svg>' +
+          '<figcaption class="ws-rleg">' + radar.legend + '</figcaption>' +
+        '</figure>' +
+      '</section>' +
+
+      /* placar */
+      '<section class="ws-sec" aria-labelledby="wsScoreTitle">' +
+        '<h2 class="ws-h2" id="wsScoreTitle">' + esc(d.scoreTitle) + '</h2>' +
+        '<div class="ws-scores">' +
+          scoreCard("",   d.scoreSig, sPct, d.subSig(sSum, total)) +
+          scoreCard("wa", d.scoreWa,  wPct, d.subWa(wSum, total)) +
+        '</div>' +
+        '<div class="ws-stats">' +
+          d.statItems(wins, ties, loses, d.rows.length)
+            .map(function (t) { return '<div class="ws-stat">' + t + '</div>'; }).join("") +
+        '</div>' +
+      '</section>' +
+
+      /* categorias */
+      '<section class="ws-sec" aria-labelledby="wsRadarTitle">' +
+        '<h2 class="ws-h2" id="wsRadarTitle">' + esc(d.radarTitle) + '</h2>' +
+        '<p class="ws-lede">' + esc(d.radarLede) + '</p>' +
+        '<div class="ws-chart">' +
+          '<div class="ws-chart-leg">' +
+            '<span class="lg"><span class="ws-dot" aria-hidden="true"></span>' + esc(d.radarSigLabel) + '</span>' +
+            '<span class="lg"><span class="ws-dot wa" aria-hidden="true"></span>' + esc(d.radarWaLabel) + '</span>' +
+          '</div>' +
+          cats.map(catRow).join("") +
+        '</div>' +
+      '</section>' +
+
+      /* lista de verificação */
+      '<section class="ws-sec" aria-labelledby="wsTableTitle">' +
+        '<h2 class="ws-h2" id="wsTableTitle">' + esc(d.tableTitle) + '</h2>' +
+        '<p class="ws-lede">' + esc(d.caption) + '</p>' +
+        '<div class="ws-list">' + buildChecklist(d) + '</div>' +
+        '<div class="ws-legend">' + markLegend + '</div>' +
+      '</section>' +
+
+      /* ressalva */
+      '<section class="ws-sec" aria-labelledby="wsCavTitle">' +
+        '<h2 class="ws-h2" id="wsCavTitle">' + esc(d.cavTitle) + '</h2>' +
+        '<p class="ws-lede">' + esc(d.cavLede) + '</p>' +
+        '<div class="ws-caveats">' +
+          d.caveat.map(function (c) {
+            return '<div class="card">' +
+              '<span class="ws-tag ' + c.cls + '">' + esc(c.tag) + '</span>' +
+              '<h3>' + esc(c.h) + '</h3>' +
+              '<p>' + esc(c.p) + '</p>' +
+            '</div>';
+          }).join("") +
+        '</div>' +
+        '<div class="card ws-thesis"><p>' + d.cavClose + '</p></div>' +
+      '</section>' +
+
+      /* porquê evitar a Meta */
+      '<section class="ws-sec" aria-labelledby="wsReasonsTitle">' +
+        '<h2 class="ws-h2" id="wsReasonsTitle">' + esc(d.reasonsTitle) + '</h2>' +
+        '<p class="ws-lede">' + esc(d.reasonsLede) + '</p>' +
+        '<div class="ws-reasons">' +
+          d.reasons.map(function (r, i) {
+            return '<article class="ws-reason">' +
+              '<span class="ws-rnum" aria-hidden="true">' + String(i + 1).padStart(2, "0") + '</span>' +
+              '<div class="ws-rbody"><h3>' + esc(r[0]) + '</h3><p>' + esc(r[1]) + '</p></div>' +
+            '</article>';
+          }).join("") +
+        '</div>' +
+        '<div class="ws-rnote">' + esc(d.reasonsNote) + '</div>' +
+      '</section>' +
+
+      /* fontes e método */
+      '<details class="ws-src">' +
+        '<summary>' + esc(d.srcSummary) + '</summary>' +
+        '<div class="ws-src-body"><p>' + d.footNote + '</p><p>' + d.footMethod + '</p></div>' +
+      '</details>'
+    );
+  }
+
+  function build(lang) {
+    /* só age na página why_signal — nunca no <main> de outras páginas */
+    if (!document.body || document.body.getAttribute("data-page") !== "why-signal") return;
+
+    const host = document.getElementById("main");
+    if (!host) return;
+    const d = DATA[lang === "pt-PT" ? "pt" : "en"];
+
+    document.title = d.title + " · ethics.click";
+    const meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", d.metaDesc);
+
+    host.innerHTML = pageHTML(d);
+  }
+
+  /* ---------------------------------------------------------------- arranque */
+  let last = null;
+  function boot() {
+    const lang = getLang();
+    if (lang === last) return;
+    last = lang;
+    build(lang);
+  }
+
+  boot();
+  new MutationObserver(function () {
+    const lang = getLang();
+    if (lang !== last) { last = lang; build(lang); }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 })();
